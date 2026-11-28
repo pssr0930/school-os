@@ -3,6 +3,7 @@ import { Routes, Route, Navigate } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext';
 
 import { SchoolCodeEntryPage } from './pages/SchoolCodeEntryPage';
+import { SaasLandingPage } from './pages/SaasLandingPage';
 import { LandingPage } from './pages/LandingPage';
 import { LoginPage } from './pages/LoginPage';
 import { RegisterSchoolPage } from './pages/RegisterSchoolPage';
@@ -40,7 +41,7 @@ export function App() {
     <AuthProvider>
       <Routes>
         {/* Public Gateway & School Entrance Routes */}
-        <Route path="/" element={<SchoolCodeEntryPage />} />
+        <Route path="/" element={<SaasLandingPage />} />
         <Route path="/portal" element={<SchoolCodeEntryPage />} />
         <Route path="/find-school" element={<SchoolCodeEntryPage />} />
         <Route path="/school" element={<LandingPage />} />
