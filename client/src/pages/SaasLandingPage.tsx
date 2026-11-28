@@ -15,6 +15,7 @@ import {
 
 interface ShowcaseItem {
   number: string;
+  category: string;
   title: string;
   description: string;
   image: string;
@@ -25,6 +26,7 @@ interface ShowcaseItem {
 const SHOWCASE_ITEMS: ShowcaseItem[] = [
   {
     number: '01',
+    category: 'Executive Overview',
     title: 'School Dashboard',
     description:
       "Get a clear overview of your school's activities and important information.",
@@ -38,6 +40,7 @@ const SHOWCASE_ITEMS: ShowcaseItem[] = [
   },
   {
     number: '02',
+    category: 'Student Directory',
     title: 'Student Management',
     description:
       'Maintain and manage student information in one organized place.',
@@ -51,6 +54,7 @@ const SHOWCASE_ITEMS: ShowcaseItem[] = [
   },
   {
     number: '03',
+    category: 'Daily Operations',
     title: 'Attendance Management',
     description:
       'Record and monitor student attendance efficiently.',
@@ -64,6 +68,7 @@ const SHOWCASE_ITEMS: ShowcaseItem[] = [
   },
   {
     number: '04',
+    category: 'Finance & Ledgers',
     title: 'Fee Management',
     description:
       'Manage student fee records and payment information with ease.',
@@ -77,6 +82,7 @@ const SHOWCASE_ITEMS: ShowcaseItem[] = [
   },
   {
     number: '05',
+    category: 'Team & Access',
     title: 'Staff Management',
     description:
       'Keep staff information organized and accessible.',
@@ -90,11 +96,87 @@ const SHOWCASE_ITEMS: ShowcaseItem[] = [
   }
 ];
 
+const NAV_SECTIONS = [
+  { id: 'showcase', label: 'Product Tour' },
+  { id: 'module-01', label: 'Dashboard' },
+  { id: 'module-02', label: 'Students' },
+  { id: 'module-03', label: 'Attendance' },
+  { id: 'module-04', label: 'Fees & Staff' }
+];
+
+const ProductFrame: React.FC<{
+  src: string;
+  alt: string;
+  title: string;
+  onOpen: () => void;
+  variant?: 'dark' | 'light';
+  priority?: boolean;
+}> = ({ src, alt, title, onOpen, variant = 'light', priority = false }) => {
+  const isDark = variant === 'dark';
+
+  return (
+    <div
+      onClick={onOpen}
+      role="button"
+      tabIndex={0}
+      onKeyDown={(e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          onOpen();
+        }
+      }}
+      aria-label={`View ${title} screenshot full screen`}
+      className={`group relative rounded-xl overflow-hidden cursor-zoom-in transition-all duration-300 ${
+        isDark
+          ? 'bg-[#0D1117] border border-slate-700/80 ring-1 ring-white/10 shadow-[0_28px_70px_-15px_rgba(0,0,0,0.75)] hover:border-blue-400/70'
+          : 'bg-[#0D1117] border border-slate-200/90 ring-1 ring-slate-900/5 shadow-[0_20px_50px_-15px_rgba(15,23,42,0.18)] hover:border-blue-500/60 hover:shadow-[0_24px_60px_-12px_rgba(37,99,235,0.22)]'
+      }`}
+    >
+      {/* Subtle Product Window Top Bar */}
+      <div
+        className={`h-8 px-3.5 flex items-center justify-between border-b ${
+          isDark
+            ? 'bg-[#111927] border-slate-800'
+            : 'bg-[#111927] border-slate-800'
+        }`}
+      >
+        <div className="flex items-center gap-1.5">
+          <span className="w-2.5 h-2.5 rounded-full bg-slate-600/80" />
+          <span className="w-2.5 h-2.5 rounded-full bg-slate-600/80" />
+          <span className="w-2.5 h-2.5 rounded-full bg-slate-600/80" />
+        </div>
+        <span className="text-[11px] font-medium text-slate-400 tracking-wide truncate px-2">
+          School OS — {title}
+        </span>
+        <span className="inline-flex items-center gap-1 text-[11px] font-medium text-slate-400 group-hover:text-blue-400 transition-colors">
+          <Maximize2 className="w-3 h-3" />
+          <span className="hidden sm:inline">Expand</span>
+        </span>
+      </div>
+
+      {/* Real Application Screenshot (native 16:10 aspect ratio preserved) */}
+      <div className="relative bg-[#0D1117]">
+        <img
+          src={src}
+          alt={alt}
+          loading={priority ? 'eager' : 'lazy'}
+          className="w-full h-auto block transition-transform duration-300 group-hover:scale-[1.008]"
+        />
+        <div className="absolute bottom-3 right-3 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-slate-950/90 border border-slate-700 text-xs font-medium text-slate-100 opacity-0 group-hover:opacity-100 transition-opacity duration-200 shadow-lg">
+          <Maximize2 className="w-3.5 h-3.5 text-blue-400" />
+          <span>View Full Screen</span>
+        </div>
+      </div>
+    </div>
+  );
+};
+
 export const SaasLandingPage: React.FC = () => {
   const navigate = useNavigate();
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
   const [isDemoModalOpen, setIsDemoModalOpen] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [activeNav, setActiveNav] = useState<string>('showcase');
   const [demoSubmitted, setDemoSubmitted] = useState(false);
   const [demoForm, setDemoForm] = useState({
     name: '',
@@ -104,6 +186,26 @@ export const SaasLandingPage: React.FC = () => {
     studentCount: '250 - 1,000 students'
   });
 
+  // Track active navigation section on scroll
+  useEffect(() => {
+    const sectionIds = ['showcase', 'module-01', 'module-02', 'module-03', 'module-04', 'module-05'];
+    const handleScroll = () => {
+      const scrollY = window.scrollY + 140;
+      let current = 'showcase';
+      for (const id of sectionIds) {
+        const el = document.getElementById(id);
+        if (el && el.offsetTop <= scrollY) {
+          current = id === 'module-05' ? 'module-04' : id;
+        }
+      }
+      setActiveNav(current);
+    };
+
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, []);
+
+  // Keyboard navigation for Lightbox
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (lightboxIndex === null) return;
@@ -127,6 +229,7 @@ export const SaasLandingPage: React.FC = () => {
 
   const scrollToSection = (id: string) => {
     setMobileMenuOpen(false);
+    setActiveNav(id);
     const el = document.getElementById(id);
     if (el) {
       el.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -153,67 +256,59 @@ export const SaasLandingPage: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-white text-slate-900 font-sans antialiased">
+    <div className="min-h-screen bg-white text-slate-900 font-sans antialiased overflow-x-hidden">
       {/* NAVIGATION BAR */}
       <header className="sticky top-0 z-40 bg-[#0A1628]/95 backdrop-blur-md border-b border-slate-800/80">
-        <div className="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between">
+        <div className="max-w-[1320px] mx-auto px-5 sm:px-8 h-16 flex items-center justify-between gap-4">
           {/* Brand */}
           <button
             type="button"
             onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-            className="flex items-center gap-3 text-left focus:outline-none"
+            className="flex items-center gap-3 text-left focus:outline-none shrink-0"
           >
-            <div className="w-9 h-9 rounded-md bg-blue-600 flex items-center justify-center shadow-sm">
+            <div className="w-9 h-9 rounded-lg bg-blue-600 flex items-center justify-center shadow-sm ring-1 ring-blue-400/30">
               <GraduationCap className="w-5 h-5 text-white" />
             </div>
             <div>
-              <span className="font-bold text-base tracking-tight text-white block leading-none">
+              <span className="font-bold text-[15px] tracking-tight text-white block leading-tight">
                 School OS
               </span>
-              <span className="text-[11px] text-slate-400 font-medium">
+              <span className="text-[11px] text-slate-400 font-medium block leading-tight">
                 School Management Platform
               </span>
             </div>
           </button>
 
           {/* Desktop Navigation Links */}
-          <nav className="hidden md:flex items-center gap-8 text-sm font-medium text-slate-300">
-            <button
-              type="button"
-              onClick={() => scrollToSection('showcase')}
-              className="hover:text-white transition-colors"
-            >
-              Product Tour
-            </button>
-            <button
-              type="button"
-              onClick={() => scrollToSection('module-01')}
-              className="hover:text-white transition-colors"
-            >
-              Dashboard
-            </button>
-            <button
-              type="button"
-              onClick={() => scrollToSection('module-02')}
-              className="hover:text-white transition-colors"
-            >
-              Students & Attendance
-            </button>
-            <button
-              type="button"
-              onClick={() => scrollToSection('module-04')}
-              className="hover:text-white transition-colors"
-            >
-              Fees & Staff
-            </button>
+          <nav className="hidden lg:flex items-center gap-1 text-sm font-medium">
+            {NAV_SECTIONS.map((item) => {
+              const isActive = activeNav === item.id;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => scrollToSection(item.id)}
+                  className={`px-3.5 py-2 rounded-md transition-colors relative ${
+                    isActive
+                      ? 'text-white bg-slate-800/70'
+                      : 'text-slate-300 hover:text-white hover:bg-slate-800/40'
+                  }`}
+                >
+                  {item.label}
+                  {isActive && (
+                    <span className="absolute bottom-0.5 left-3.5 right-3.5 h-0.5 bg-blue-500 rounded-full" />
+                  )}
+                </button>
+              );
+            })}
           </nav>
 
           {/* Desktop Actions */}
-          <div className="hidden md:flex items-center gap-3">
+          <div className="hidden md:flex items-center gap-3 shrink-0">
             <button
               type="button"
               onClick={() => navigate('/portal')}
-              className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-slate-200 hover:text-white border border-slate-700 hover:border-slate-500 rounded-md transition-colors"
+              className="h-9 inline-flex items-center gap-2 px-4 text-sm font-medium text-slate-200 hover:text-white bg-slate-900/60 hover:bg-slate-800 border border-slate-700 hover:border-slate-500 rounded-md transition-colors"
             >
               <LogIn className="w-4 h-4 text-blue-400" />
               <span>School Login</span>
@@ -221,7 +316,7 @@ export const SaasLandingPage: React.FC = () => {
             <button
               type="button"
               onClick={() => setIsDemoModalOpen(true)}
-              className="inline-flex items-center gap-2 px-4 py-2 text-sm font-semibold text-white bg-blue-600 hover:bg-blue-500 rounded-md transition-colors shadow-sm"
+              className="h-9 inline-flex items-center gap-2 px-4 text-sm font-semibold text-white bg-blue-600 hover:bg-blue-500 rounded-md transition-colors shadow-sm"
             >
               <span>Request a Demo</span>
             </button>
@@ -231,7 +326,7 @@ export const SaasLandingPage: React.FC = () => {
           <button
             type="button"
             onClick={() => setMobileMenuOpen((prev) => !prev)}
-            className="md:hidden p-2 text-slate-300 hover:text-white"
+            className="md:hidden p-2 rounded-md text-slate-300 hover:text-white hover:bg-slate-800/60 transition-colors"
             aria-label="Toggle navigation menu"
           >
             {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
@@ -240,26 +335,26 @@ export const SaasLandingPage: React.FC = () => {
 
         {/* Mobile Drawer */}
         {mobileMenuOpen && (
-          <div className="md:hidden border-t border-slate-800 bg-[#0A1628] px-6 py-4 space-y-3">
-            <button
-              type="button"
-              onClick={() => scrollToSection('showcase')}
-              className="block w-full text-left py-2 text-sm font-medium text-slate-200 hover:text-white"
-            >
-              Product Tour
-            </button>
-            <button
-              type="button"
-              onClick={() => scrollToSection('module-01')}
-              className="block w-full text-left py-2 text-sm font-medium text-slate-200 hover:text-white"
-            >
-              Modules
-            </button>
-            <div className="pt-2 flex flex-col gap-2.5 border-t border-slate-800">
+          <div className="md:hidden border-t border-slate-800 bg-[#0A1628] px-5 py-4 space-y-1.5">
+            {NAV_SECTIONS.map((item) => (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => scrollToSection(item.id)}
+                className={`block w-full text-left px-3 py-2.5 rounded-md text-sm font-medium transition-colors ${
+                  activeNav === item.id
+                    ? 'text-white bg-slate-800/80'
+                    : 'text-slate-300 hover:text-white hover:bg-slate-800/40'
+                }`}
+              >
+                {item.label}
+              </button>
+            ))}
+            <div className="pt-3 mt-2 flex flex-col gap-2.5 border-t border-slate-800">
               <button
                 type="button"
                 onClick={() => navigate('/portal')}
-                className="w-full py-2.5 px-4 text-sm font-medium text-slate-200 border border-slate-700 rounded-md flex items-center justify-center gap-2"
+                className="w-full h-10 px-4 text-sm font-medium text-slate-200 border border-slate-700 rounded-md flex items-center justify-center gap-2"
               >
                 <LogIn className="w-4 h-4 text-blue-400" />
                 <span>School Login</span>
@@ -270,7 +365,7 @@ export const SaasLandingPage: React.FC = () => {
                   setMobileMenuOpen(false);
                   setIsDemoModalOpen(true);
                 }}
-                className="w-full py-2.5 px-4 text-sm font-semibold text-white bg-blue-600 rounded-md"
+                className="w-full h-10 px-4 text-sm font-semibold text-white bg-blue-600 rounded-md"
               >
                 Request a Demo
               </button>
@@ -279,29 +374,39 @@ export const SaasLandingPage: React.FC = () => {
         )}
       </header>
 
-      {/* 1. HERO SECTION – PRODUCT PREVIEW */}
-      <section className="bg-[#0A1628] text-white border-b border-slate-800">
-        <div className="max-w-7xl mx-auto px-6 py-16 sm:py-20 lg:py-24">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-10 items-center">
-            {/* Left Copy Column */}
-            <div className="lg:col-span-5 space-y-6">
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-md bg-blue-950/70 border border-blue-800/70 text-blue-300 text-xs font-medium tracking-wide uppercase">
-                <span>Built for School Principals & Management</span>
+      {/* 1. HERO SECTION – PRODUCT PREVIEW (42% text / 58% product preview) */}
+      <section className="relative bg-[#0A1628] text-white overflow-hidden">
+        {/* Subtle ambient top glow for depth without heavy gradients */}
+        <div
+          className="absolute inset-x-0 top-0 h-[420px] pointer-events-none opacity-40"
+          style={{
+            background:
+              'radial-gradient(ellipse 70% 50% at 65% 0%, rgba(37, 99, 235, 0.22), transparent)'
+          }}
+        />
+
+        <div className="relative max-w-[1320px] mx-auto px-5 sm:px-8 pt-12 pb-16 sm:pt-16 sm:pb-20 lg:pt-20 lg:pb-24">
+          <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,42fr)_minmax(0,58fr)] gap-10 lg:gap-12 items-center">
+            {/* Left Copy Column (~42%) */}
+            <div className="space-y-6">
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-md bg-blue-950/80 border border-blue-800/70 text-blue-300 text-xs font-semibold tracking-wide uppercase">
+                <span>Built for School Principals &amp; Management</span>
               </div>
 
-              <h1 className="text-3xl sm:text-4xl lg:text-[44px] font-bold tracking-tight text-white leading-[1.15]">
-                Manage Your Entire School. All in One Place.
+              <h1 className="text-3xl sm:text-[40px] lg:text-[44px] xl:text-[48px] font-bold tracking-[-0.025em] text-white leading-[1.12]">
+                Manage Your Entire School.{' '}
+                <span className="text-blue-400 lg:whitespace-nowrap">All in One Place.</span>
               </h1>
 
-              <p className="text-base sm:text-lg text-slate-300 leading-relaxed">
+              <p className="text-base sm:text-[17px] text-slate-300 leading-[1.65] max-w-xl">
                 From student records to attendance and fee management, School OS brings your school&apos;s daily operations together in one simple platform.
               </p>
 
-              <div className="flex flex-wrap items-center gap-4 pt-2">
+              <div className="flex flex-wrap items-center gap-3.5 pt-1">
                 <button
                   type="button"
                   onClick={() => setIsDemoModalOpen(true)}
-                  className="inline-flex items-center gap-2 px-6 py-3 bg-blue-600 hover:bg-blue-500 text-white text-sm font-semibold rounded-md transition-colors shadow-sm"
+                  className="h-11 inline-flex items-center gap-2 px-6 bg-blue-600 hover:bg-blue-500 text-white text-sm font-semibold rounded-md transition-colors shadow-sm"
                 >
                   <span>Request a Demo</span>
                   <ArrowRight className="w-4 h-4" />
@@ -310,108 +415,126 @@ export const SaasLandingPage: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => scrollToSection('showcase')}
-                  className="inline-flex items-center gap-2 px-6 py-3 bg-slate-900 hover:bg-slate-800 text-slate-100 border border-slate-700 text-sm font-medium rounded-md transition-colors"
+                  className="h-11 inline-flex items-center gap-2 px-6 bg-slate-900/80 hover:bg-slate-800 text-slate-100 border border-slate-700 hover:border-slate-500 text-sm font-medium rounded-md transition-colors"
                 >
                   <span>Explore Features</span>
                 </button>
               </div>
 
-              <div className="pt-4 border-t border-slate-800/90 flex flex-wrap items-center gap-x-6 gap-y-2 text-xs text-slate-400">
+              <div className="pt-4 border-t border-slate-800/90 flex flex-wrap items-center gap-x-6 gap-y-2 text-xs font-medium text-slate-400">
                 <span className="inline-flex items-center gap-1.5">
-                  <CheckCircle2 className="w-3.5 h-3.5 text-blue-400" />
+                  <CheckCircle2 className="w-3.5 h-3.5 text-blue-400 shrink-0" />
                   Live Attendance &amp; Fee Ledgers
                 </span>
                 <span className="inline-flex items-center gap-1.5">
-                  <CheckCircle2 className="w-3.5 h-3.5 text-blue-400" />
+                  <CheckCircle2 className="w-3.5 h-3.5 text-blue-400 shrink-0" />
                   Role-Based Admin &amp; Staff Access
                 </span>
               </div>
             </div>
 
-            {/* Right Product Window Preview */}
-            <div className="lg:col-span-7">
-              <div
-                onClick={() => setLightboxIndex(0)}
-                role="button"
-                tabIndex={0}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter' || e.key === ' ') {
-                    e.preventDefault();
-                    setLightboxIndex(0);
-                  }
-                }}
-                aria-label="Enlarge School OS Dashboard screenshot"
-                className="group relative rounded-lg border border-slate-700/80 bg-[#0D1117] shadow-[0_24px_60px_-15px_rgba(0,0,0,0.65)] overflow-hidden cursor-zoom-in transition-all duration-300 hover:border-blue-500/60"
-              >
-                <img
-                  src="/screenshots/dashboard.png"
-                  alt="School OS live administration dashboard"
-                  className="w-full aspect-[16/10] object-cover object-top block"
-                />
-                <div className="absolute bottom-3 right-3 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-slate-950/85 border border-slate-700 text-xs font-medium text-slate-200 opacity-0 group-hover:opacity-100 transition-opacity duration-200">
-                  <Maximize2 className="w-3.5 h-3.5 text-blue-400" />
-                  <span>Click to enlarge</span>
-                </div>
-              </div>
+            {/* Right Product Window Preview (~58%) */}
+            <div className="w-full">
+              <ProductFrame
+                src="/screenshots/dashboard.png"
+                alt="School OS live administration dashboard"
+                title="Admin Dashboard"
+                onOpen={() => setLightboxIndex(0)}
+                variant="dark"
+                priority
+              />
             </div>
           </div>
         </div>
+
+        {/* Smooth transition bridge from Dark Navy Hero to Light Product Tour */}
+        <div className="h-10 sm:h-14 bg-gradient-to-b from-[#0A1628] via-[#17253D]/25 to-[#F8FAFC]" />
       </section>
 
-      {/* 2. PRODUCT SCREENSHOTS SHOWCASE */}
-      <section id="showcase" className="bg-white py-20 sm:py-24 lg:py-28">
-        <div className="max-w-7xl mx-auto px-6">
-          {/* Section Header */}
-          <div className="max-w-3xl mx-auto text-center space-y-4 mb-16 sm:mb-20">
+      {/* 2. PRODUCT TOUR SECTION HEADER */}
+      <section id="showcase" className="bg-[#F8FAFC] pt-10 pb-12 sm:pt-12 sm:pb-14 border-b border-slate-200/80 scroll-mt-16">
+        <div className="max-w-[1320px] mx-auto px-5 sm:px-8">
+          <div className="max-w-3xl mx-auto text-center space-y-3.5">
             <p className="text-xs font-semibold uppercase tracking-widest text-blue-600">
-              Inside School OS
+              Product Tour
             </p>
-            <h2 className="text-3xl sm:text-4xl font-bold text-[#0A1628] tracking-tight">
+            <h2 className="text-3xl sm:text-4xl font-bold text-[#0A1628] tracking-[-0.02em] leading-tight">
               Everything Your School Needs, In One Platform.
             </h2>
-            <p className="text-base sm:text-lg text-slate-600 leading-relaxed">
+            <p className="text-base sm:text-[17px] text-slate-600 leading-relaxed">
               Explore the tools that make everyday school management simpler.
             </p>
           </div>
 
-          {/* Editorial Alternating Showcase Rows */}
-          <div className="space-y-20 sm:space-y-28">
-            {SHOWCASE_ITEMS.map((item, idx) => {
-              const isReversed = idx % 2 === 1;
-              return (
-                <article
-                  key={item.number}
-                  id={`module-${item.number}`}
-                  className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-14 items-center"
+          {/* Module Quick-Jump Pills */}
+          <div className="mt-8 flex flex-wrap items-center justify-center gap-2">
+            {SHOWCASE_ITEMS.map((item) => (
+              <button
+                key={item.number}
+                type="button"
+                onClick={() => scrollToSection(`module-${item.number}`)}
+                className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-md bg-white border border-slate-200 hover:border-blue-400 hover:text-blue-600 text-xs font-medium text-slate-700 transition-colors shadow-2xs"
+              >
+                <span className="font-mono text-[11px] font-bold text-blue-600">
+                  {item.number}
+                </span>
+                <span>{item.title}</span>
+              </button>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* 3. ALTERNATING EDITORIAL PRODUCT MODULES (01–05) */}
+      <div>
+        {SHOWCASE_ITEMS.map((item, idx) => {
+          const isReversed = idx % 2 === 1;
+          const isAltBg = idx % 2 === 0; // 01, 03, 05 on white; 02, 04 on soft slate-50
+
+          return (
+            <section
+              key={item.number}
+              id={`module-${item.number}`}
+              className={`scroll-mt-16 py-14 sm:py-18 lg:py-20 border-b border-slate-200/80 ${
+                isAltBg ? 'bg-white' : 'bg-[#F8FAFC]'
+              }`}
+            >
+              <div className="max-w-[1320px] mx-auto px-5 sm:px-8">
+                <div
+                  className={`grid grid-cols-1 gap-10 lg:gap-12 items-center ${
+                    isReversed
+                      ? 'lg:grid-cols-[minmax(0,58fr)_minmax(0,42fr)]'
+                      : 'lg:grid-cols-[minmax(0,42fr)_minmax(0,58fr)]'
+                  }`}
                 >
-                  {/* Text Column */}
+                  {/* Text Column (~42%) */}
                   <div
-                    className={`lg:col-span-5 space-y-5 ${
+                    className={`space-y-5 ${
                       isReversed ? 'lg:order-2' : 'lg:order-1'
                     }`}
                   >
                     <div className="inline-flex items-center gap-2.5">
-                      <span className="font-mono text-xs font-bold text-blue-600 bg-blue-50 border border-blue-200 px-2.5 py-1 rounded">
+                      <span className="font-mono text-xs font-bold text-blue-700 bg-blue-50 border border-blue-200 px-2.5 py-1 rounded">
                         {item.number}
                       </span>
                       <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">
-                        Core Module
+                        {item.category}
                       </span>
                     </div>
 
-                    <h3 className="text-2xl sm:text-3xl font-bold text-[#0A1628] tracking-tight">
+                    <h3 className="text-2xl sm:text-3xl font-bold text-[#0A1628] tracking-[-0.02em] leading-snug">
                       {item.number}. {item.title}
                     </h3>
 
-                    <p className="text-base text-slate-600 leading-relaxed">
+                    <p className="text-base text-slate-600 leading-[1.65]">
                       {item.description}
                     </p>
 
-                    <ul className="space-y-2.5 pt-2 border-t border-slate-200">
+                    <ul className="space-y-2.5 pt-3 border-t border-slate-200/90">
                       {item.highlights.map((point) => (
                         <li
                           key={point}
-                          className="flex items-start gap-2.5 text-sm text-slate-700"
+                          className="flex items-start gap-2.5 text-sm text-slate-700 leading-relaxed"
                         >
                           <CheckCircle2 className="w-4 h-4 text-blue-600 shrink-0 mt-0.5" />
                           <span>{point}</span>
@@ -419,73 +542,56 @@ export const SaasLandingPage: React.FC = () => {
                       ))}
                     </ul>
 
-                    <div className="pt-1">
+                    <div className="pt-2">
                       <button
                         type="button"
                         onClick={() => setLightboxIndex(idx)}
-                        className="inline-flex items-center gap-1.5 text-sm font-semibold text-blue-600 hover:text-blue-700 transition-colors"
+                        className="h-9 inline-flex items-center gap-2 px-4 rounded-md border border-slate-300 bg-white hover:border-blue-500 hover:text-blue-600 text-xs font-semibold text-slate-700 transition-colors shadow-2xs"
                       >
-                        <Maximize2 className="w-4 h-4" />
-                        <span>View full screen</span>
+                        <Maximize2 className="w-3.5 h-3.5 text-blue-600" />
+                        <span>View Full Screen</span>
                       </button>
                     </div>
                   </div>
 
-                  {/* Screenshot Column */}
+                  {/* Screenshot Column (~58%) */}
                   <div
-                    className={`lg:col-span-7 ${
+                    className={`w-full ${
                       isReversed ? 'lg:order-1' : 'lg:order-2'
                     }`}
                   >
-                    <div
-                      onClick={() => setLightboxIndex(idx)}
-                      role="button"
-                      tabIndex={0}
-                      onKeyDown={(e) => {
-                        if (e.key === 'Enter' || e.key === ' ') {
-                          e.preventDefault();
-                          setLightboxIndex(idx);
-                        }
-                      }}
-                      aria-label={`Enlarge ${item.title} screenshot`}
-                      className="group relative rounded-lg border border-slate-200 bg-[#0D1117] shadow-[0_18px_45px_-12px_rgba(15,23,42,0.18)] overflow-hidden cursor-zoom-in transition-all duration-300 hover:shadow-[0_24px_55px_-12px_rgba(37,99,235,0.22)] hover:border-blue-400"
-                    >
-                      <img
-                        src={item.image}
-                        alt={item.alt}
-                        loading="lazy"
-                        className="w-full aspect-[16/10] object-cover object-top block transition-transform duration-300 group-hover:scale-[1.01]"
-                      />
-                      <div className="absolute bottom-3 right-3 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-slate-950/85 border border-slate-700 text-xs font-medium text-white opacity-0 group-hover:opacity-100 transition-opacity duration-200">
-                        <Maximize2 className="w-3.5 h-3.5 text-blue-400" />
-                        <span>Click to enlarge</span>
-                      </div>
-                    </div>
+                    <ProductFrame
+                      src={item.image}
+                      alt={item.alt}
+                      title={item.title}
+                      onOpen={() => setLightboxIndex(idx)}
+                      variant="light"
+                    />
                   </div>
-                </article>
-              );
-            })}
-          </div>
-        </div>
-      </section>
+                </div>
+              </div>
+            </section>
+          );
+        })}
+      </div>
 
       {/* REQUEST A DEMO CTA SECTION */}
-      <section className="bg-[#0A1628] text-white border-t border-slate-800">
-        <div className="max-w-5xl mx-auto px-6 py-16 sm:py-20 text-center space-y-6">
+      <section className="bg-[#0A1628] text-white">
+        <div className="max-w-4xl mx-auto px-5 sm:px-8 py-16 sm:py-20 text-center space-y-5">
           <p className="text-xs font-semibold uppercase tracking-widest text-blue-400">
             Ready to Simplify School Operations?
           </p>
-          <h2 className="text-3xl sm:text-4xl font-bold tracking-tight text-white">
+          <h2 className="text-3xl sm:text-4xl font-bold tracking-[-0.02em] text-white leading-tight">
             See School OS in Action for Your Institution.
           </h2>
           <p className="text-base text-slate-300 max-w-2xl mx-auto leading-relaxed">
             Schedule a personalized walkthrough for your principal and administrative team, or log in directly to your school&apos;s digital portal.
           </p>
-          <div className="flex flex-wrap items-center justify-center gap-4 pt-2">
+          <div className="flex flex-wrap items-center justify-center gap-3.5 pt-2">
             <button
               type="button"
               onClick={() => setIsDemoModalOpen(true)}
-              className="inline-flex items-center gap-2 px-7 py-3.5 bg-blue-600 hover:bg-blue-500 text-white text-sm font-semibold rounded-md transition-colors shadow-sm"
+              className="h-11 inline-flex items-center gap-2 px-7 bg-blue-600 hover:bg-blue-500 text-white text-sm font-semibold rounded-md transition-colors shadow-sm"
             >
               <span>Request a Demo</span>
               <ArrowRight className="w-4 h-4" />
@@ -493,7 +599,7 @@ export const SaasLandingPage: React.FC = () => {
             <button
               type="button"
               onClick={() => navigate('/portal')}
-              className="inline-flex items-center gap-2 px-7 py-3.5 bg-slate-900 hover:bg-slate-800 text-slate-100 border border-slate-700 text-sm font-medium rounded-md transition-colors"
+              className="h-11 inline-flex items-center gap-2 px-7 bg-slate-900 hover:bg-slate-800 text-slate-100 border border-slate-700 hover:border-slate-500 text-sm font-medium rounded-md transition-colors"
             >
               <LogIn className="w-4 h-4 text-blue-400" />
               <span>School Login</span>
@@ -504,7 +610,7 @@ export const SaasLandingPage: React.FC = () => {
 
       {/* FOOTER */}
       <footer className="bg-[#07101E] text-slate-400 border-t border-slate-800/80">
-        <div className="max-w-7xl mx-auto px-6 py-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs">
+        <div className="max-w-[1320px] mx-auto px-5 sm:px-8 py-7 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs">
           <div className="flex items-center gap-2.5">
             <GraduationCap className="w-4 h-4 text-blue-400" />
             <span className="font-semibold text-slate-200">School OS</span>
@@ -512,7 +618,7 @@ export const SaasLandingPage: React.FC = () => {
             <span>Enterprise School Management Platform</span>
           </div>
 
-          <div className="flex items-center gap-5">
+          <div className="flex flex-wrap items-center justify-center gap-5">
             <button
               type="button"
               onClick={() => navigate('/portal')}
@@ -542,25 +648,25 @@ export const SaasLandingPage: React.FC = () => {
       {/* SCREENSHOT LIGHTBOX MODAL */}
       {lightboxIndex !== null && (
         <div
-          className="fixed inset-0 z-50 bg-slate-950/90 backdrop-blur-sm flex items-center justify-center p-4 sm:p-6"
+          className="fixed inset-0 z-50 bg-slate-950/90 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6"
           onClick={() => setLightboxIndex(null)}
         >
           <div
-            className="relative max-w-6xl w-full bg-[#0D1117] border border-slate-700 rounded-lg overflow-hidden shadow-2xl"
+            className="relative max-w-6xl w-full bg-[#0D1117] border border-slate-700 rounded-xl overflow-hidden shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
             {/* Lightbox Header */}
-            <div className="flex items-center justify-between px-5 py-3.5 border-b border-slate-800 bg-[#0A1628]">
-              <div>
-                <h4 className="text-sm font-semibold text-white">
+            <div className="flex items-center justify-between px-4 sm:px-5 py-3.5 border-b border-slate-800 bg-[#0A1628] gap-4">
+              <div className="min-w-0">
+                <h4 className="text-sm font-semibold text-white truncate">
                   {SHOWCASE_ITEMS[lightboxIndex].number}.{' '}
                   {SHOWCASE_ITEMS[lightboxIndex].title}
                 </h4>
-                <p className="text-xs text-slate-400">
+                <p className="text-xs text-slate-400 truncate">
                   {SHOWCASE_ITEMS[lightboxIndex].description}
                 </p>
               </div>
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-2 shrink-0">
                 <button
                   type="button"
                   onClick={() =>
@@ -569,7 +675,7 @@ export const SaasLandingPage: React.FC = () => {
                         SHOWCASE_ITEMS.length
                     )
                   }
-                  className="p-1.5 rounded border border-slate-700 text-slate-300 hover:text-white hover:bg-slate-800 transition-colors"
+                  className="p-1.5 rounded-md border border-slate-700 text-slate-300 hover:text-white hover:bg-slate-800 transition-colors"
                   aria-label="Previous screenshot"
                 >
                   <ChevronLeft className="w-4 h-4" />
@@ -579,7 +685,7 @@ export const SaasLandingPage: React.FC = () => {
                   onClick={() =>
                     setLightboxIndex((lightboxIndex + 1) % SHOWCASE_ITEMS.length)
                   }
-                  className="p-1.5 rounded border border-slate-700 text-slate-300 hover:text-white hover:bg-slate-800 transition-colors"
+                  className="p-1.5 rounded-md border border-slate-700 text-slate-300 hover:text-white hover:bg-slate-800 transition-colors"
                   aria-label="Next screenshot"
                 >
                   <ChevronRight className="w-4 h-4" />
@@ -587,7 +693,7 @@ export const SaasLandingPage: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setLightboxIndex(null)}
-                  className="p-1.5 rounded border border-slate-700 text-slate-300 hover:text-white hover:bg-slate-800 transition-colors ml-1"
+                  className="p-1.5 rounded-md border border-slate-700 text-slate-300 hover:text-white hover:bg-slate-800 transition-colors ml-1"
                   aria-label="Close preview"
                 >
                   <X className="w-4 h-4" />
@@ -614,7 +720,7 @@ export const SaasLandingPage: React.FC = () => {
           onClick={resetDemoModal}
         >
           <div
-            className="bg-white border border-slate-200 rounded-lg max-w-md w-full p-6 sm:p-7 shadow-2xl relative text-slate-900"
+            className="bg-white border border-slate-200 rounded-xl max-w-md w-full p-6 sm:p-7 shadow-2xl relative text-slate-900"
             onClick={(e) => e.stopPropagation()}
           >
             <button
@@ -638,11 +744,11 @@ export const SaasLandingPage: React.FC = () => {
                   Thank you, <span className="font-semibold">{demoForm.name}</span>. Our onboarding team will contact you shortly to schedule a live walkthrough for{' '}
                   <span className="font-semibold">{demoForm.schoolName}</span>.
                 </p>
-                <div className="pt-2 flex flex-col gap-2">
+                <div className="pt-2">
                   <button
                     type="button"
                     onClick={resetDemoModal}
-                    className="w-full py-2.5 bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold rounded-md transition-colors"
+                    className="w-full h-10 bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold rounded-md transition-colors"
                   >
                     Back to Page
                   </button>
@@ -677,7 +783,7 @@ export const SaasLandingPage: React.FC = () => {
                         setDemoForm({ ...demoForm, name: e.target.value })
                       }
                       placeholder="e.g. Dr. Ramesh Kumar"
-                      className="w-full px-3 py-2 text-sm border border-slate-300 rounded-md focus:outline-none focus:border-blue-600"
+                      className="w-full h-10 px-3 text-sm border border-slate-300 rounded-md focus:outline-none focus:border-blue-600"
                     />
                   </div>
 
@@ -693,7 +799,7 @@ export const SaasLandingPage: React.FC = () => {
                         setDemoForm({ ...demoForm, schoolName: e.target.value })
                       }
                       placeholder="e.g. Vidya Bharati High School"
-                      className="w-full px-3 py-2 text-sm border border-slate-300 rounded-md focus:outline-none focus:border-blue-600"
+                      className="w-full h-10 px-3 text-sm border border-slate-300 rounded-md focus:outline-none focus:border-blue-600"
                     />
                   </div>
 
@@ -707,7 +813,7 @@ export const SaasLandingPage: React.FC = () => {
                         onChange={(e) =>
                           setDemoForm({ ...demoForm, role: e.target.value })
                         }
-                        className="w-full px-3 py-2 text-sm border border-slate-300 rounded-md bg-white focus:outline-none focus:border-blue-600"
+                        className="w-full h-10 px-3 text-sm border border-slate-300 rounded-md bg-white focus:outline-none focus:border-blue-600"
                       >
                         <option>Principal / Management</option>
                         <option>Administrator</option>
@@ -727,7 +833,7 @@ export const SaasLandingPage: React.FC = () => {
                             studentCount: e.target.value
                           })
                         }
-                        className="w-full px-3 py-2 text-sm border border-slate-300 rounded-md bg-white focus:outline-none focus:border-blue-600"
+                        className="w-full h-10 px-3 text-sm border border-slate-300 rounded-md bg-white focus:outline-none focus:border-blue-600"
                       >
                         <option>Under 250 students</option>
                         <option>250 - 1,000 students</option>
@@ -751,13 +857,13 @@ export const SaasLandingPage: React.FC = () => {
                         })
                       }
                       placeholder="principal@school.edu or +91 98765 43210"
-                      className="w-full px-3 py-2 text-sm border border-slate-300 rounded-md focus:outline-none focus:border-blue-600"
+                      className="w-full h-10 px-3 text-sm border border-slate-300 rounded-md focus:outline-none focus:border-blue-600"
                     />
                   </div>
 
                   <button
                     type="submit"
-                    className="w-full py-2.5 px-4 bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold rounded-md transition-colors mt-1"
+                    className="w-full h-10 px-4 bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold rounded-md transition-colors mt-1"
                   >
                     Schedule Walkthrough
                   </button>
