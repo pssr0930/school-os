@@ -394,8 +394,8 @@ export const FeeDashboardPage: React.FC = () => {
       </div>
 
       {/* 5. Class-Wise Fee Collection */}
-      <div className="space-y-3">
-        <div>
+      <div className="bg-[#1F2937] rounded-lg border border-[#303B4D] p-5 space-y-4">
+        <div className="border-b border-[#303B4D] pb-3">
           <h3 className="font-semibold text-sm text-[#F3F4F6] flex items-center gap-2">
             <Layers className="w-4 h-4 text-blue-400" />
             <span>Class-Wise Fee Collection</span>
@@ -403,72 +403,94 @@ export const FeeDashboardPage: React.FC = () => {
           <p className="text-xs text-[#9CA3AF] mt-0.5">Breakdown of fees collected versus outstanding balances per academic grade.</p>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-          {classBreakdown.map((cb) => (
-            <div key={cb.classId} className="bg-[#1F2937] rounded-lg border border-[#303B4D] p-4 space-y-3">
-              <div className="flex items-center justify-between border-b border-[#303B4D] pb-2.5">
-                <div className="flex items-center gap-2.5">
-                  <span className="w-7 h-7 rounded-md bg-[#111827] border border-[#303B4D] text-[#F3F4F6] text-xs font-semibold flex items-center justify-center shrink-0 font-mono">
-                    {getClassBadgeLabel(cb.className)}
-                  </span>
-                  <div>
-                    <h4 className="font-medium text-xs text-[#F3F4F6]">{cb.className}</h4>
-                    <span className="text-[10px] text-[#9CA3AF]">{cb.studentCount} students</span>
-                  </div>
-                </div>
+        <div className="overflow-x-auto border border-[#303B4D] rounded-lg">
+          <table className="w-full text-left border-collapse text-xs">
+            <thead className="bg-[#243244] border-b border-[#303B4D] text-[#9CA3AF] font-medium text-xs">
+              <tr>
+                <th className="py-2.5 px-3.5">Class</th>
+                <th className="py-2.5 px-3.5 text-center">Students</th>
+                <th className="py-2.5 px-3.5 w-48">Collection Progress</th>
+                <th className="py-2.5 px-3.5 text-right">Collected</th>
+                <th className="py-2.5 px-3.5 text-right">Outstanding</th>
+                <th className="py-2.5 px-3.5 text-center">Pending</th>
+                <th className="py-2.5 px-3.5 text-right">Action</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-[#303B4D] bg-[#111827]">
+              {isLoading ? (
+                <tr>
+                  <td colSpan={7} className="py-8 text-center text-xs text-[#9CA3AF]">Loading class-wise breakdown...</td>
+                </tr>
+              ) : classBreakdown.length === 0 ? (
+                <tr>
+                  <td colSpan={7} className="py-8 text-center text-xs text-[#9CA3AF]">No class fee data available.</td>
+                </tr>
+              ) : (
+                classBreakdown.map((cb) => (
+                  <tr key={cb.classId} className="hover:bg-gray-800/40 transition-colors">
+                    <td className="py-2.5 px-3.5">
+                      <div className="flex items-center gap-2.5">
+                        <span className="w-7 h-7 rounded-md bg-[#1F2937] border border-[#303B4D] text-[#F3F4F6] text-[11px] font-semibold flex items-center justify-center shrink-0 tabular-nums">
+                          {getClassBadgeLabel(cb.className)}
+                        </span>
+                        <span className="font-medium text-[#F3F4F6]">{cb.className}</span>
+                      </div>
+                    </td>
 
-                <span className={`px-2 py-0.5 rounded text-[11px] font-medium ${
-                  cb.collectionPercentage >= 80 
-                    ? 'bg-emerald-950/40 text-[#22C55E] border border-emerald-800/40' 
-                    : cb.collectionPercentage >= 50 
-                    ? 'bg-amber-950/40 text-[#F59E0B] border border-amber-800/40' 
-                    : 'bg-red-950/40 text-[#EF4444] border border-red-800/40'
-                }`}>
-                  {cb.collectionPercentage}%
-                </span>
-              </div>
+                    <td className="py-2.5 px-3.5 text-center text-[#9CA3AF] tabular-nums">
+                      {cb.studentCount}
+                    </td>
 
-              {/* Progress Bar */}
-              <div className="w-full h-1.5 bg-[#111827] rounded-full overflow-hidden border border-[#303B4D]">
-                <div 
-                  className="h-full bg-blue-600 rounded-full transition-all duration-300" 
-                  style={{ width: `${Math.min(100, cb.collectionPercentage)}%` }} 
-                />
-              </div>
+                    <td className="py-2.5 px-3.5">
+                      <div className="flex items-center gap-2.5">
+                        <div className="flex-1 h-1.5 bg-[#1F2937] rounded-full overflow-hidden border border-[#303B4D]">
+                          <div
+                            className="h-full bg-blue-600 rounded-full transition-all duration-300"
+                            style={{ width: `${Math.min(100, cb.collectionPercentage)}%` }}
+                          />
+                        </div>
+                        <span className={`px-2 py-0.5 rounded text-[11px] font-medium tabular-nums shrink-0 ${
+                          cb.collectionPercentage >= 80
+                            ? 'bg-emerald-950/40 text-[#22C55E] border border-emerald-800/40'
+                            : cb.collectionPercentage >= 50
+                            ? 'bg-amber-950/40 text-[#F59E0B] border border-amber-800/40'
+                            : 'bg-red-950/40 text-[#EF4444] border border-red-800/40'
+                        }`}>
+                          {cb.collectionPercentage}%
+                        </span>
+                      </div>
+                    </td>
 
-              {/* Financial Metrics */}
-              <div className="grid grid-cols-2 gap-2 text-xs">
-                <div className="bg-[#111827] p-2 rounded-md border border-[#303B4D]">
-                  <span className="text-[10px] font-medium text-[#9CA3AF] block">Collected</span>
-                  <span className="font-semibold text-[#22C55E] font-mono text-xs mt-0.5 block">₹ {cb.totalPaid.toLocaleString()}</span>
-                </div>
+                    <td className="py-2.5 px-3.5 text-right font-semibold text-[#22C55E] tabular-nums">
+                      ₹ {cb.totalPaid.toLocaleString()}
+                    </td>
 
-                <div className="bg-[#111827] p-2 rounded-md border border-[#303B4D]">
-                  <span className="text-[10px] font-medium text-[#9CA3AF] block">Outstanding</span>
-                  <span className="font-semibold text-[#EF4444] font-mono text-xs mt-0.5 block">₹ {cb.totalOutstanding.toLocaleString()}</span>
-                </div>
-              </div>
+                    <td className="py-2.5 px-3.5 text-right font-semibold text-[#EF4444] tabular-nums">
+                      ₹ {cb.totalOutstanding.toLocaleString()}
+                    </td>
 
-              {/* Footer */}
-              <div className="flex items-center justify-between text-xs pt-0.5">
-                <span className="text-[#9CA3AF]">
-                  Pending Fees: <span className="text-[#F3F4F6] font-medium">{cb.defaultersCount}</span>
-                </span>
+                    <td className="py-2.5 px-3.5 text-center font-medium text-[#F3F4F6] tabular-nums">
+                      {cb.defaultersCount}
+                    </td>
 
-                <button
-                  onClick={() => {
-                    setSelectedClassFilter(cb.className);
-                    const el = document.getElementById('defaulters-section');
-                    el?.scrollIntoView({ behavior: 'smooth' });
-                  }}
-                  className="text-xs font-medium text-blue-400 hover:text-blue-300 inline-flex items-center gap-1 transition-colors"
-                >
-                  <span>View Pending Fees</span>
-                  <ArrowUpRight className="w-3 h-3" />
-                </button>
-              </div>
-            </div>
-          ))}
+                    <td className="py-2.5 px-3.5 text-right">
+                      <button
+                        onClick={() => {
+                          setSelectedClassFilter(cb.className);
+                          const el = document.getElementById('defaulters-section');
+                          el?.scrollIntoView({ behavior: 'smooth' });
+                        }}
+                        className="text-xs font-medium text-blue-400 hover:text-blue-300 inline-flex items-center gap-1 transition-colors"
+                      >
+                        <span>View Pending Fees</span>
+                        <ArrowUpRight className="w-3 h-3" />
+                      </button>
+                    </td>
+                  </tr>
+                ))
+              )}
+            </tbody>
+          </table>
         </div>
       </div>
 
