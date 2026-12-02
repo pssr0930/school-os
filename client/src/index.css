@@ -113,6 +113,27 @@ html[data-theme="light"] ::-webkit-scrollbar-thumb:hover {
   background: #94A3B8;
 }
 
+/* Subtle Scroll Reveal Transitions */
+.reveal-section {
+  opacity: 0;
+  transform: translateY(14px);
+  transition: opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+              transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.reveal-section.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal-section {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}
+
 /* Modern Dark Glassmorphism & Shadow Utilities */
 .glass-card {
   background: rgba(15, 23, 42, 0.85);
