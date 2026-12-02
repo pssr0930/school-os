@@ -130,9 +130,9 @@ export const AttendancePage: React.FC = () => {
         </div>
 
         <div className="flex items-center gap-2.5">
-          {/* Header Summary Pill: Roster: X | P: X | A: X | L: X */}
+          {/* Header Summary Pill: Total: X | P: X | A: X | L: X */}
           <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-[#1F2937] border border-[#303B4D] text-xs">
-            <span className="text-[#9CA3AF]">Roster:</span>
+            <span className="text-[#9CA3AF]">Total:</span>
             <span className="font-mono font-medium text-[#F3F4F6] tabular-nums">{studentsAttendance.length}</span>
             <span className="text-[#303B4D]">|</span>
             <span className="text-[#22C55E] font-medium font-mono tabular-nums">P: {presentCount}</span>
@@ -255,7 +255,7 @@ export const AttendancePage: React.FC = () => {
 
         <div className="divide-y divide-[#303B4D] bg-[#1F2937] max-h-[60vh] overflow-y-auto">
           {isLoading ? (
-            <div className="p-6 text-center text-[#9CA3AF] text-xs">Loading student roster...</div>
+            <div className="p-6 text-center text-[#9CA3AF] text-xs">Loading student list...</div>
           ) : studentsAttendance.length === 0 ? (
             <div className="p-8 text-center text-[#9CA3AF] text-xs space-y-1">
               <Users className="w-6 h-6 mx-auto mb-2 text-[#9CA3AF]" />
@@ -334,7 +334,7 @@ export const AttendancePage: React.FC = () => {
               {isLoading ? (
                 <tr>
                   <td colSpan={4} className="py-10 text-center text-xs text-[#9CA3AF]">
-                    Loading student attendance roster...
+                    Loading student attendance list...
                   </td>
                 </tr>
               ) : studentsAttendance.length === 0 ? (
@@ -418,7 +418,7 @@ export const AttendancePage: React.FC = () => {
         {/* Table Footer Summary & Desktop Save Button */}
         <div className="p-3.5 bg-[#1F2937] border-t border-[#303B4D] flex items-center justify-between text-xs text-[#9CA3AF]">
           <div>
-            <span>Roster: <strong className="text-[#F3F4F6] font-medium">{studentsAttendance.length}</strong> {studentsAttendance.length === 1 ? 'student' : 'students'} enrolled</span>
+            <span>Total: <strong className="text-[#F3F4F6] font-medium">{studentsAttendance.length}</strong> {studentsAttendance.length === 1 ? 'student' : 'students'} enrolled</span>
           </div>
 
           <button
@@ -435,7 +435,7 @@ export const AttendancePage: React.FC = () => {
       {/* 5. Mobile Fixed Bottom Save Bar */}
       <div className="fixed md:hidden bottom-0 left-0 right-0 z-40 bg-[#1F2937]/95 backdrop-blur-md border-t border-[#303B4D] p-3 flex items-center justify-between gap-3">
         <div className="text-xs">
-          <span className="text-[#9CA3AF] text-[10px] block">Roster</span>
+          <span className="text-[#9CA3AF] text-[10px] block">Total</span>
           <span className="font-medium text-[#F3F4F6]">{studentsAttendance.length} {studentsAttendance.length === 1 ? 'Student' : 'Students'}</span>
         </div>
 

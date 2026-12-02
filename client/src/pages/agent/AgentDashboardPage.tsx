@@ -485,7 +485,7 @@ export const AgentDashboardPage: React.FC = () => {
                 ? 'CRM Overview'
                 : activeNav === 'enquiries'
                   ? 'Enquiry Management'
-                  : 'Client Schools Roster'}
+                  : 'Client Schools Directory'}
             </h1>
           </div>
 

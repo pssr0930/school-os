@@ -494,7 +494,7 @@ export const StudentProfilePage: React.FC = () => {
           <div className="flex items-center justify-between border-b border-[#303B4D] pb-3">
             <h3 className="font-semibold text-xs text-[#F3F4F6] flex items-center gap-2">
               <Users className="w-4 h-4 text-emerald-400" />
-              <span>Parent Contact Roster</span>
+              <span>Parent Contact Details</span>
             </h3>
           </div>
 

@@ -174,7 +174,7 @@ export const AdminAnalyticsPage: React.FC = () => {
           </div>
           <div className="mt-3">
             <h3 className="text-xl sm:text-2xl font-semibold text-[#F3F4F6] font-mono tabular-nums">{totalTeachersCount}</h3>
-            <p className="text-xs text-[#9CA3AF] mt-0.5">Assigned staff roster</p>
+            <p className="text-xs text-[#9CA3AF] mt-0.5">Active teaching staff</p>
           </div>
           <div className="mt-3 w-full bg-[#243244] rounded-full h-1.5 overflow-hidden">
             <div className="bg-purple-500 h-1.5 rounded-full w-[85%]"></div>

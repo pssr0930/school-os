@@ -217,7 +217,7 @@ export const FeeDashboardPage: React.FC = () => {
             </div>
           </div>
           <div className="mt-3 text-xs text-[#9CA3AF]">
-            {metrics?.defaultersCount || 0} pending defaulters
+            {metrics?.defaultersCount || 0} students with pending fees
           </div>
         </div>
 
@@ -452,7 +452,7 @@ export const FeeDashboardPage: React.FC = () => {
               {/* Footer */}
               <div className="flex items-center justify-between text-xs pt-0.5">
                 <span className="text-[#9CA3AF]">
-                  Defaulters: <span className="text-[#F3F4F6] font-medium">{cb.defaultersCount}</span>
+                  Pending Fees: <span className="text-[#F3F4F6] font-medium">{cb.defaultersCount}</span>
                 </span>
 
                 <button
@@ -463,7 +463,7 @@ export const FeeDashboardPage: React.FC = () => {
                   }}
                   className="text-xs font-medium text-blue-400 hover:text-blue-300 inline-flex items-center gap-1 transition-colors"
                 >
-                  <span>View Defaulters</span>
+                  <span>View Pending Fees</span>
                   <ArrowUpRight className="w-3 h-3" />
                 </button>
               </div>
@@ -472,13 +472,13 @@ export const FeeDashboardPage: React.FC = () => {
         </div>
       </div>
 
-      {/* 6. Pending Fee Defaulters Roster */}
+      {/* 6. Pending Fee Balances */}
       <div id="defaulters-section" className="bg-[#1F2937] rounded-lg border border-[#303B4D] space-y-4 p-5">
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 border-b border-[#303B4D] pb-3">
           <div>
             <h3 className="font-semibold text-sm text-[#F3F4F6] flex items-center gap-2">
               <AlertCircle className="w-4 h-4 text-amber-400" />
-              <span>Pending Fee Defaulters ({filteredDefaulters.length})</span>
+              <span>Pending Fee Balances ({filteredDefaulters.length})</span>
             </h3>
             <p className="text-xs text-[#9CA3AF] mt-0.5">Students with outstanding fee balances requiring parent payment reminder notifications.</p>
           </div>
@@ -489,7 +489,7 @@ export const FeeDashboardPage: React.FC = () => {
             className="flex items-center gap-2 px-3.5 py-2 bg-blue-600 hover:bg-blue-500 disabled:opacity-50 text-white font-medium text-xs rounded-lg transition-colors shrink-0"
           >
             <Send className="w-3.5 h-3.5" />
-            <span>{bulkSmsLoading ? "Sending SMS Reminders..." : "Send Bulk Fee SMS to Defaulters"}</span>
+            <span>{bulkSmsLoading ? "Sending SMS Reminders..." : "Send Bulk Fee SMS"}</span>
           </button>
         </div>
 
@@ -513,7 +513,7 @@ export const FeeDashboardPage: React.FC = () => {
               onChange={(e) => setSelectedClassFilter(e.target.value)}
               className="bg-[#1F2937] border border-[#303B4D] text-xs text-[#F3F4F6] rounded-md px-3 py-1.5 focus:border-blue-500 focus:outline-none cursor-pointer"
             >
-              <option value="">All Defaulter Classes</option>
+              <option value="">All Classes with Pending Fees</option>
               {classBreakdown.map(c => (
                 <option key={c.classId} value={c.className}>{c.className}</option>
               ))}

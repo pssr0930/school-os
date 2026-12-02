@@ -83,7 +83,7 @@ export const NewStaffPage: React.FC = () => {
             className="flex items-center gap-1.5 px-3.5 py-1.5 bg-[#243244] hover:bg-gray-700 text-[#F3F4F6] text-xs font-medium rounded-lg border border-[#303B4D] transition-colors"
           >
             <ArrowLeft className="w-4 h-4" />
-            <span>Back to Staff Roster</span>
+            <span>Back to Staff Directory</span>
           </button>
         }
       />

@@ -614,7 +614,7 @@ export const SaasLandingPage: React.FC = () => {
                 {
                   num: '01',
                   title: 'Scattered student records',
-                  desc: 'Keep admissions, class rosters, registration numbers, and parent contact details in one searchable directory.'
+                  desc: 'Keep admissions, class lists, registration numbers, and parent contact details in one searchable directory.'
                 },
                 {
                   num: '02',
@@ -1315,7 +1315,7 @@ export const SaasLandingPage: React.FC = () => {
                 {
                   step: '02',
                   title: 'Manage information',
-                  desc: 'Organise student records, staff directories, class rosters, and daily attendance in one place.'
+                  desc: 'Organise student records, staff directories, class lists, and daily attendance in one place.'
                 },
                 {
                   step: '03',
