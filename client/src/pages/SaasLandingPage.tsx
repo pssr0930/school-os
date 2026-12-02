@@ -192,7 +192,7 @@ export const SaasLandingPage: React.FC = () => {
 
   // Navigation State
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [activeNav, setActiveNav] = useState<string>('about');
+  const [activeNav, setActiveNav] = useState<string>('');
 
   // Verified Schools State
   const [verifiedSchools, setVerifiedSchools] = useState<VerifiedSchool[]>([
@@ -260,7 +260,7 @@ export const SaasLandingPage: React.FC = () => {
     const handleScroll = () => {
       setHasScrolled(window.scrollY > 16);
       const scrollY = window.scrollY + 140;
-      let current = 'about';
+      let current = '';
       for (const item of NAV_SECTIONS) {
         const el = document.getElementById(item.id);
         if (el && el.offsetTop <= scrollY) {
@@ -402,7 +402,7 @@ export const SaasLandingPage: React.FC = () => {
 
   return (
     <div
-      className={`min-h-screen font-sans antialiased overflow-x-hidden transition-colors ${
+      className={`min-h-screen font-sans antialiased overflow-x-clip transition-colors ${
         isLight ? 'bg-[#F6F5F1] text-[#242B32]' : 'bg-[#191E24] text-[#F6F5F1]'
       }`}
     >
@@ -445,8 +445,8 @@ export const SaasLandingPage: React.FC = () => {
           </button>
 
           {/* Right: Navigation Links & School Login */}
-          <div className="hidden lg:flex items-center gap-1">
-            <nav className="flex items-center gap-1 text-[13px] font-medium mr-3">
+          <div className="hidden lg:flex items-center gap-2">
+            <nav className="flex items-center gap-1 text-[13px] font-medium mr-2">
               {NAV_SECTIONS.map((item) => {
                 const isActive = activeNav === item.id;
                 return (
@@ -455,9 +455,13 @@ export const SaasLandingPage: React.FC = () => {
                     type="button"
                     onClick={() => scrollToSection(item.id)}
                     className={`px-3 py-1.5 rounded transition-colors relative ${
-                      isActive
-                        ? `${headingText} font-semibold`
-                        : `${mutedText} hover:${headingText}`
+                      isLight
+                        ? isActive
+                          ? 'text-[#242B32] font-semibold'
+                          : 'text-[#525B64] hover:text-[#242B32]'
+                        : isActive
+                          ? 'text-white font-semibold'
+                          : 'text-[#B8C0C8] hover:text-white'
                     }`}
                   >
                     {item.label}
@@ -469,12 +473,12 @@ export const SaasLandingPage: React.FC = () => {
               })}
             </nav>
 
-            <ThemeToggle compact />
+            <ThemeToggle compact className="!h-9 !w-9" />
 
             <button
               type="button"
               onClick={() => navigate('/portal')}
-              className="ml-2 h-9 inline-flex items-center gap-2 px-4 text-[13px] font-semibold text-white bg-[#536B80] hover:bg-[#43586A] rounded transition-colors"
+              className="h-9 inline-flex items-center gap-2 px-4 text-[13px] font-semibold text-white bg-[#536B80] hover:bg-[#43586A] rounded transition-colors"
             >
               <LogIn className="w-3.5 h-3.5" />
               <span>School Login</span>
