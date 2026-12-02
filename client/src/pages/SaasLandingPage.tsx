@@ -390,9 +390,7 @@ export const SaasLandingPage: React.FC = () => {
   const surfaceWarm = isLight
     ? 'bg-[#F6F5F1] text-[#242B32] border-[#E4E1D8]'
     : 'bg-[#191E24] text-[#F6F5F1] border-[#323B45]';
-  const surfaceWhite = isLight
-    ? 'bg-white text-[#242B32] border-[#E4E1D8]'
-    : 'bg-[#20262D] text-[#F6F5F1] border-[#323B45]';
+  const surfaceWhite = surfaceWarm;
   const cardSurface = isLight
     ? 'bg-white border-[#E4E1D8]'
     : 'bg-[#242B32] border-[#35404B]';
