@@ -1,4 +1,5 @@
 import { Router, Request, Response, NextFunction } from 'express';
+import crypto from 'crypto';
 import { AuthService } from '../services/auth.service';
 import { dbStore } from '../config/supabase';
 import { updateEnquirySchema } from '../validators/enquiry.validator';
@@ -147,16 +148,50 @@ router.patch('/enquiries/:id', requireAgentAuth, (req, res) => {
     return res.status(404).json({ success: false, message: 'Enquiry not found.' });
   }
 
-  if (parsed.data.status !== undefined) {
+  if (!Array.isArray(enquiry.followUpHistory)) {
+    enquiry.followUpHistory = [];
+  }
+
+  const nowIso = new Date().toISOString();
+
+  if (parsed.data.status !== undefined && parsed.data.status !== enquiry.status) {
+    const prevStatus = enquiry.status;
     enquiry.status = parsed.data.status;
+    enquiry.followUpHistory.unshift({
+      id: crypto.randomUUID(),
+      action: 'Status Updated',
+      note: `Status changed from ${prevStatus} to ${parsed.data.status}`,
+      by: enquiry.assignedAgent || 'agent@pssr.com',
+      createdAt: nowIso
+    });
   }
   if (parsed.data.followUpNotes !== undefined) {
     enquiry.followUpNotes = parsed.data.followUpNotes;
   }
-  if (parsed.data.assignedAgent !== undefined) {
-    enquiry.assignedAgent = parsed.data.assignedAgent;
+  if (parsed.data.internalNotes !== undefined) {
+    enquiry.internalNotes = parsed.data.internalNotes;
   }
-  enquiry.updatedAt = new Date().toISOString();
+  if (parsed.data.followUpEntry) {
+    enquiry.followUpNotes = parsed.data.followUpEntry;
+    enquiry.followUpHistory.unshift({
+      id: crypto.randomUUID(),
+      action: 'Follow-Up Recorded',
+      note: parsed.data.followUpEntry,
+      by: enquiry.assignedAgent || 'agent@pssr.com',
+      createdAt: nowIso
+    });
+  }
+  if (parsed.data.assignedAgent !== undefined && parsed.data.assignedAgent !== enquiry.assignedAgent) {
+    enquiry.assignedAgent = parsed.data.assignedAgent;
+    enquiry.followUpHistory.unshift({
+      id: crypto.randomUUID(),
+      action: 'Agent Assigned',
+      note: `Assigned to ${parsed.data.assignedAgent}`,
+      by: 'agent@pssr.com',
+      createdAt: nowIso
+    });
+  }
+  enquiry.updatedAt = nowIso;
 
   dbStore.saveToDisk();
 

@@ -10,10 +10,8 @@ export const ENQUIRY_TYPES = [
 
 export const ENQUIRY_STATUSES = [
   'New',
-  'In Review',
-  'Contacted',
-  'Converted',
-  'Closed'
+  'In Progress',
+  'Completed'
 ] as const;
 
 export const createEnquirySchema = z.object({
@@ -54,5 +52,7 @@ export const createEnquirySchema = z.object({
 export const updateEnquirySchema = z.object({
   status: z.enum(ENQUIRY_STATUSES).optional(),
   followUpNotes: z.string().trim().max(2000).optional(),
+  internalNotes: z.string().trim().max(2000).optional(),
+  followUpEntry: z.string().trim().min(2).max(1000).optional(),
   assignedAgent: z.string().trim().max(120).optional()
 });

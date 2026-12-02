@@ -1,25 +1,37 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import api from '../../services/api';
 import { Modal } from '../../components/Modal';
-import { 
-  Building, 
-  Plus, 
-  Search, 
-  ShieldCheck, 
-  Users, 
-  CheckCircle2, 
-  ExternalLink, 
-  LogOut, 
-  Clock, 
-  Sparkles,
+import { ThemeToggle } from '../../components/ThemeToggle';
+import {
+  Building,
+  Plus,
+  Search,
+  CheckCircle2,
+  ExternalLink,
+  LogOut,
   Key,
   Inbox,
   Mail,
   Phone,
-  MessageSquareText
+  LayoutDashboard,
+  Clock,
+  ChevronLeft,
+  ChevronRight,
+  UserCheck,
+  FileText,
+  ArrowUpDown,
+  Menu,
+  X
 } from 'lucide-react';
-import { ThemeToggle } from '../../components/ThemeToggle';
+
+interface FollowUpEvent {
+  id: string;
+  action: string;
+  note: string;
+  by: string;
+  createdAt: string;
+}
 
 interface EnquiryRecord {
   id: string;
@@ -30,43 +42,56 @@ interface EnquiryRecord {
   organization: string;
   enquiryType: string;
   description: string;
-  status: 'New' | 'In Review' | 'Contacted' | 'Converted' | 'Closed';
+  status: 'New' | 'In Progress' | 'Completed';
   assignedAgent: string;
   assignedAgentName?: string;
   followUpNotes?: string;
+  internalNotes?: string;
+  followUpHistory?: FollowUpEvent[];
   createdAt: string;
   updatedAt?: string;
 }
+
+const normalizeStatus = (raw: string): 'New' | 'In Progress' | 'Completed' => {
+  if (raw === 'Completed' || raw === 'Converted' || raw === 'Closed') return 'Completed';
+  if (raw === 'In Progress' || raw === 'In Review' || raw === 'Contacted') return 'In Progress';
+  return 'New';
+};
 
 export const AgentDashboardPage: React.FC = () => {
   const navigate = useNavigate();
 
   const [schools, setSchools] = useState<any[]>([]);
   const [enquiries, setEnquiries] = useState<EnquiryRecord[]>([]);
-  const [activeTab, setActiveTab] = useState<'schools' | 'enquiries'>('schools');
-  const [enquiryStatusFilter, setEnquiryStatusFilter] = useState<string>('All');
-  const [enquirySearchTerm, setEnquirySearchTerm] = useState('');
-  const [selectedEnquiry, setSelectedEnquiry] = useState<EnquiryRecord | null>(null);
-  const [followUpNotesDraft, setFollowUpNotesDraft] = useState('');
-  const [isSavingEnquiry, setIsSavingEnquiry] = useState(false);
+  const [activeNav, setActiveNav] = useState<'overview' | 'enquiries' | 'schools'>('overview');
+  const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
-  const [searchTerm, setSearchTerm] = useState('');
-  
-  // Register School Modal State
+
+  // Schools filter
+  const [schoolSearchTerm, setSchoolSearchTerm] = useState('');
+
+  // Enquiries CRM Filters, Sorting & Pagination
+  const [enquirySearch, setEnquirySearch] = useState('');
+  const [statusFilter, setStatusFilter] = useState<'All' | 'New' | 'In Progress' | 'Completed'>('All');
+  const [dateFilter, setDateFilter] = useState<'all' | 'today' | '7d' | '30d'>('all');
+  const [sortOrder, setSortOrder] = useState<'newest' | 'oldest' | 'name'>('newest');
+  const [currentPage, setCurrentPage] = useState(1);
+  const PAGE_SIZE = 8;
+
+  // Enquiry Details Drawer / Modal
+  const [selectedEnquiry, setSelectedEnquiry] = useState<EnquiryRecord | null>(null);
+  const [detailStatus, setDetailStatus] = useState<'New' | 'In Progress' | 'Completed'>('New');
+  const [detailAssignedAgent, setDetailAssignedAgent] = useState('agent@pssr.com');
+  const [detailInternalNotes, setDetailInternalNotes] = useState('');
+  const [newFollowUpEntry, setNewFollowUpEntry] = useState('');
+  const [isSavingDetail, setIsSavingDetail] = useState(false);
+  const [detailSaveMsg, setDetailSaveMsg] = useState('');
+
+  // Provision School Modal State
   const [isRegisterModalOpen, setIsRegisterModalOpen] = useState(false);
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [successMsg, setSuccessMsg] = useState('');
-  const [errorMsg, setErrorMsg] = useState('');
-
-  // Edit Agent Password Modal State
-  const [isEditPasswordOpen, setIsEditPasswordOpen] = useState(false);
-  const [editAgentEmail, setEditAgentEmail] = useState('agent@pssr.com');
-  const [newAgentPassword, setNewAgentPassword] = useState('');
-  const [confirmAgentPassword, setConfirmAgentPassword] = useState('');
-  const [isSavingPassword, setIsSavingPassword] = useState(false);
-  const [passwordSuccessMsg, setPasswordSuccessMsg] = useState('');
-  const [passwordErrorMsg, setPasswordErrorMsg] = useState('');
-
+  const [isSubmittingSchool, setIsSubmittingSchool] = useState(false);
+  const [schoolSuccessMsg, setSchoolSuccessMsg] = useState('');
+  const [schoolErrorMsg, setSchoolErrorMsg] = useState('');
   const [formData, setFormData] = useState({
     schoolName: '',
     schoolCode: '',
@@ -77,27 +102,32 @@ export const AgentDashboardPage: React.FC = () => {
     phone: '',
     email: '',
     website: '',
-    
-    // Admin Details
     adminFullName: '',
     adminEmail: '',
     adminPhone: '',
     adminPassword: '',
     adminConfirmPassword: '',
-
-    // Config
     academicYearName: '2026-2027',
     startDate: '2026-06-01',
     attendanceCutoffTime: '10:30',
     defaultCurrency: 'INR'
   });
 
+  // Change Password Modal State
+  const [isEditPasswordOpen, setIsEditPasswordOpen] = useState(false);
+  const [editAgentEmail, setEditAgentEmail] = useState('agent@pssr.com');
+  const [newAgentPassword, setNewAgentPassword] = useState('');
+  const [confirmAgentPassword, setConfirmAgentPassword] = useState('');
+  const [isSavingPassword, setIsSavingPassword] = useState(false);
+  const [passwordSuccessMsg, setPasswordSuccessMsg] = useState('');
+  const [passwordErrorMsg, setPasswordErrorMsg] = useState('');
+
   const fetchAgentSchools = async () => {
     setIsLoading(true);
     try {
       const res = await api.get('/agent/schools');
       if (res.data.success) {
-        setSchools(res.data.data);
+        setSchools(res.data.data || []);
       }
     } catch (err) {
       console.error('Failed to fetch agent provisioned schools', err);
@@ -110,42 +140,14 @@ export const AgentDashboardPage: React.FC = () => {
     try {
       const res = await api.get('/agent/enquiries');
       if (res.data.success) {
-        setEnquiries(res.data.data || []);
+        const normalized = (res.data.data || []).map((item: any) => ({
+          ...item,
+          status: normalizeStatus(item.status)
+        }));
+        setEnquiries(normalized);
       }
     } catch (err) {
       console.error('Failed to fetch agent enquiries', err);
-    }
-  };
-
-  const handleUpdateEnquiryStatus = async (id: string, status: EnquiryRecord['status']) => {
-    try {
-      const res = await api.patch(`/agent/enquiries/${id}`, { status });
-      if (res.data.success && res.data.data) {
-        setEnquiries((prev) => prev.map((e) => (e.id === id ? res.data.data : e)));
-      }
-    } catch (err) {
-      console.error('Failed to update enquiry status', err);
-    }
-  };
-
-  const handleSaveFollowUpNotes = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!selectedEnquiry) return;
-    setIsSavingEnquiry(true);
-    try {
-      const res = await api.patch(`/agent/enquiries/${selectedEnquiry.id}`, {
-        followUpNotes: followUpNotesDraft
-      });
-      if (res.data.success && res.data.data) {
-        setEnquiries((prev) =>
-          prev.map((item) => (item.id === selectedEnquiry.id ? res.data.data : item))
-        );
-        setSelectedEnquiry(null);
-      }
-    } catch (err) {
-      console.error('Failed to save follow-up notes', err);
-    } finally {
-      setIsSavingEnquiry(false);
     }
   };
 
@@ -158,55 +160,95 @@ export const AgentDashboardPage: React.FC = () => {
     fetchAgentEnquiries();
   }, [navigate]);
 
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
-    setFormData({ ...formData, [e.target.name]: e.target.value });
+  const openEnquiryDetails = (enq: EnquiryRecord) => {
+    setSelectedEnquiry(enq);
+    setDetailStatus(normalizeStatus(enq.status));
+    setDetailAssignedAgent(enq.assignedAgent || 'agent@pssr.com');
+    setDetailInternalNotes(enq.internalNotes || enq.followUpNotes || '');
+    setNewFollowUpEntry('');
+    setDetailSaveMsg('');
+  };
+
+  const handleSaveEnquiryDetails = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!selectedEnquiry) return;
+    setIsSavingDetail(true);
+    setDetailSaveMsg('');
+
+    try {
+      const payload: any = {
+        status: detailStatus,
+        assignedAgent: detailAssignedAgent.trim() || 'agent@pssr.com',
+        internalNotes: detailInternalNotes.trim()
+      };
+      if (newFollowUpEntry.trim().length >= 2) {
+        payload.followUpEntry = newFollowUpEntry.trim();
+      }
+
+      const res = await api.patch(`/agent/enquiries/${selectedEnquiry.id}`, payload);
+      if (res.data.success && res.data.data) {
+        const updated: EnquiryRecord = {
+          ...res.data.data,
+          status: normalizeStatus(res.data.data.status)
+        };
+        setEnquiries((prev) => prev.map((item) => (item.id === updated.id ? updated : item)));
+        setSelectedEnquiry(updated);
+        setNewFollowUpEntry('');
+        setDetailSaveMsg('Changes saved.');
+      }
+    } catch (err) {
+      console.error('Failed to update enquiry', err);
+    } finally {
+      setIsSavingDetail(false);
+    }
+  };
+
+  const handleQuickStatusChange = async (id: string, nextStatus: 'New' | 'In Progress' | 'Completed') => {
+    try {
+      const res = await api.patch(`/agent/enquiries/${id}`, { status: nextStatus });
+      if (res.data.success && res.data.data) {
+        const updated: EnquiryRecord = {
+          ...res.data.data,
+          status: normalizeStatus(res.data.data.status)
+        };
+        setEnquiries((prev) => prev.map((item) => (item.id === id ? updated : item)));
+        if (selectedEnquiry?.id === id) {
+          setSelectedEnquiry(updated);
+          setDetailStatus(updated.status);
+        }
+      }
+    } catch (err) {
+      console.error('Failed to update status', err);
+    }
   };
 
   const handleRegisterSchoolSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setErrorMsg('');
-    setSuccessMsg('');
+    setSchoolErrorMsg('');
+    setSchoolSuccessMsg('');
 
     if (formData.adminPassword !== formData.adminConfirmPassword) {
-      setErrorMsg('Admin passwords do not match.');
+      setSchoolErrorMsg('Admin passwords do not match.');
       return;
     }
 
-    setIsSubmitting(true);
+    setIsSubmittingSchool(true);
     try {
       const res = await api.post('/agent/schools/register', formData);
       if (res.data.success) {
-        setSuccessMsg(res.data.message || `🎉 School "${formData.schoolName}" successfully provisioned!`);
+        setSchoolSuccessMsg(
+          res.data.message || `School "${formData.schoolName}" successfully provisioned.`
+        );
         fetchAgentSchools();
         setTimeout(() => {
           setIsRegisterModalOpen(false);
-          setSuccessMsg('');
-          setFormData({
-            schoolName: '',
-            schoolCode: '',
-            address: '',
-            city: 'Hyderabad',
-            state: 'Telangana',
-            postalCode: '500001',
-            phone: '',
-            email: '',
-            website: '',
-            adminFullName: '',
-            adminEmail: '',
-            adminPhone: '',
-            adminPassword: '',
-            adminConfirmPassword: '',
-            academicYearName: '2026-2027',
-            startDate: '2026-06-01',
-            attendanceCutoffTime: '10:30',
-            defaultCurrency: 'INR'
-          });
-        }, 2000);
+          setSchoolSuccessMsg('');
+        }, 1800);
       }
     } catch (err: any) {
-      setErrorMsg(err.response?.data?.message || 'Failed to provision new school.');
+      setSchoolErrorMsg(err.response?.data?.message || 'Failed to provision new school.');
     } finally {
-      setIsSubmitting(false);
+      setIsSubmittingSchool(false);
     }
   };
 
@@ -215,13 +257,12 @@ export const AgentDashboardPage: React.FC = () => {
     setPasswordErrorMsg('');
     setPasswordSuccessMsg('');
 
-    if (newAgentPassword !== confirmAgentPassword) {
-      setPasswordErrorMsg('New passwords do not match.');
+    if (!newAgentPassword || newAgentPassword.length < 4) {
+      setPasswordErrorMsg('Password must be at least 4 characters long.');
       return;
     }
-
-    if (newAgentPassword.trim().length < 4) {
-      setPasswordErrorMsg('New password must be at least 4 characters long.');
+    if (newAgentPassword !== confirmAgentPassword) {
+      setPasswordErrorMsg('Passwords do not match.');
       return;
     }
 
@@ -231,15 +272,14 @@ export const AgentDashboardPage: React.FC = () => {
         email: editAgentEmail,
         newPassword: newAgentPassword
       });
-
       if (res.data.success) {
-        setPasswordSuccessMsg(res.data.message || '🎉 Agent password updated successfully!');
+        setPasswordSuccessMsg(res.data.message || 'Password updated successfully.');
         setTimeout(() => {
           setIsEditPasswordOpen(false);
           setPasswordSuccessMsg('');
           setNewAgentPassword('');
           setConfirmAgentPassword('');
-        }, 1500);
+        }, 1600);
       }
     } catch (err: any) {
       setPasswordErrorMsg(err.response?.data?.message || 'Failed to update password.');
@@ -248,389 +288,834 @@ export const AgentDashboardPage: React.FC = () => {
     }
   };
 
-  const filteredSchools = schools.filter(s => 
-    s.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    s.schoolCode.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    s.adminEmail.toLowerCase().includes(searchTerm.toLowerCase())
+  // Real DB-driven Metrics
+  const newCount = enquiries.filter((e) => e.status === 'New').length;
+  const inProgressCount = enquiries.filter((e) => e.status === 'In Progress').length;
+  const completedCount = enquiries.filter((e) => e.status === 'Completed').length;
+  const pendingFollowUps = enquiries.filter((e) => e.status !== 'Completed');
+
+  const recentActivity = useMemo(() => {
+    const events: Array<FollowUpEvent & { enquiryId: string; fullName: string }> = [];
+    enquiries.forEach((enq) => {
+      if (Array.isArray(enq.followUpHistory) && enq.followUpHistory.length > 0) {
+        enq.followUpHistory.forEach((ev) => {
+          events.push({ ...ev, enquiryId: enq.enquiryId, fullName: enq.fullName });
+        });
+      } else {
+        events.push({
+          id: `${enq.id}-created`,
+          action: 'Enquiry Received',
+          note: `${enq.enquiryType} enquiry from ${enq.fullName}`,
+          by: 'System',
+          createdAt: enq.createdAt,
+          enquiryId: enq.enquiryId,
+          fullName: enq.fullName
+        });
+      }
+    });
+    return events
+      .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
+      .slice(0, 6);
+  }, [enquiries]);
+
+  // Filtered & Sorted Enquiries
+  const filteredEnquiries = useMemo(() => {
+    const now = Date.now();
+    const startOfToday = new Date();
+    startOfToday.setHours(0, 0, 0, 0);
+
+    const list = enquiries.filter((enq) => {
+      if (statusFilter !== 'All' && enq.status !== statusFilter) return false;
+
+      const createdMs = new Date(enq.createdAt).getTime();
+      if (dateFilter === 'today' && createdMs < startOfToday.getTime()) return false;
+      if (dateFilter === '7d' && createdMs < now - 7 * 86400000) return false;
+      if (dateFilter === '30d' && createdMs < now - 30 * 86400000) return false;
+
+      const q = enquirySearch.trim().toLowerCase();
+      if (!q) return true;
+      return (
+        enq.enquiryId.toLowerCase().includes(q) ||
+        enq.fullName.toLowerCase().includes(q) ||
+        enq.email.toLowerCase().includes(q) ||
+        enq.phone.toLowerCase().includes(q) ||
+        (enq.organization || '').toLowerCase().includes(q) ||
+        enq.enquiryType.toLowerCase().includes(q)
+      );
+    });
+
+    return [...list].sort((a, b) => {
+      if (sortOrder === 'oldest') {
+        return new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime();
+      }
+      if (sortOrder === 'name') {
+        return a.fullName.localeCompare(b.fullName);
+      }
+      return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
+    });
+  }, [enquiries, statusFilter, dateFilter, enquirySearch, sortOrder]);
+
+  const totalPages = Math.max(1, Math.ceil(filteredEnquiries.length / PAGE_SIZE));
+  const pagedEnquiries = filteredEnquiries.slice(
+    (currentPage - 1) * PAGE_SIZE,
+    currentPage * PAGE_SIZE
   );
 
-  const totalStudentsAllSchools = schools.reduce((sum, s) => sum + (s.studentCount || 0), 0);
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [statusFilter, dateFilter, enquirySearch, sortOrder]);
 
-  const newEnquiriesCount = enquiries.filter((e) => e.status === 'New').length;
-  const filteredEnquiries = enquiries.filter((e) => {
-    const matchesStatus = enquiryStatusFilter === 'All' || e.status === enquiryStatusFilter;
-    const q = enquirySearchTerm.trim().toLowerCase();
-    const matchesSearch =
-      !q ||
-      e.enquiryId.toLowerCase().includes(q) ||
-      e.fullName.toLowerCase().includes(q) ||
-      e.email.toLowerCase().includes(q) ||
-      (e.organization || '').toLowerCase().includes(q) ||
-      e.enquiryType.toLowerCase().includes(q);
-    return matchesStatus && matchesSearch;
-  });
+  const filteredSchools = schools.filter(
+    (s) =>
+      s.name.toLowerCase().includes(schoolSearchTerm.toLowerCase()) ||
+      s.schoolCode.toLowerCase().includes(schoolSearchTerm.toLowerCase()) ||
+      s.adminEmail.toLowerCase().includes(schoolSearchTerm.toLowerCase())
+  );
+
+  const statusBadgeClass = (status: 'New' | 'In Progress' | 'Completed') => {
+    if (status === 'Completed') {
+      return 'bg-emerald-500/10 text-emerald-400 border-emerald-500/30';
+    }
+    if (status === 'In Progress') {
+      return 'bg-amber-500/10 text-amber-400 border-amber-500/30';
+    }
+    return 'bg-blue-500/10 text-blue-400 border-blue-500/30';
+  };
+
+  const sidebarItems = [
+    { id: 'overview' as const, label: 'Dashboard', icon: LayoutDashboard },
+    { id: 'enquiries' as const, label: 'Enquiries', icon: Inbox, badge: newCount },
+    { id: 'schools' as const, label: 'Client Schools', icon: Building, badge: schools.length }
+  ];
 
   return (
-    <div className="min-h-screen bg-[#111827] text-[#F3F4F6] flex flex-col">
-      {/* Agent Top Navbar */}
-      <header className="h-14 bg-[#1F2937] border-b border-[#303B4D] px-6 flex items-center justify-between sticky top-0 z-30">
-        <div className="flex items-center gap-3">
-          <img 
-            src="/pssr-logo.png" 
-            alt="School OS Logo" 
-            className="w-7 h-7 rounded-md object-contain bg-white p-0.5 shrink-0" 
-          />
-          <div>
-            <h1 className="font-semibold text-[#F3F4F6] text-sm leading-none">PSSR AGENT OPERATIONS</h1>
-            <span className="text-[10px] uppercase font-medium text-blue-400 tracking-wider">SuperAdmin Provisioning Hub</span>
+    <div className="min-h-screen bg-[#111827] text-[#F3F4F6] flex">
+      {/* LEFT SIDEBAR NAVIGATION (DESKTOP) */}
+      <aside className="hidden md:flex w-60 shrink-0 bg-[#111827] border-r border-[#303B4D] flex-col justify-between sticky top-0 h-screen">
+        <div>
+          <div className="h-14 px-4 border-b border-[#303B4D] flex items-center gap-2.5">
+            <img
+              src="/pssr-logo.png"
+              alt="PSSR Technologies"
+              className="w-7 h-7 rounded object-contain bg-white p-0.5 shrink-0"
+            />
+            <div className="min-w-0">
+              <p className="text-xs font-bold text-[#F3F4F6] tracking-tight truncate">
+                PSSR AGENT CRM
+              </p>
+              <p className="text-[10px] text-[#9CA3AF] truncate">
+                Operations &amp; Leads
+              </p>
+            </div>
           </div>
+
+          <nav className="p-3 space-y-1">
+            {sidebarItems.map((item) => {
+              const Icon = item.icon;
+              const isActive = activeNav === item.id;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => setActiveNav(item.id)}
+                  className={`w-full h-9 px-3 rounded-md text-xs font-medium flex items-center justify-between transition-colors ${
+                    isActive
+                      ? 'bg-blue-600 text-white'
+                      : 'text-[#9CA3AF] hover:text-[#F3F4F6] hover:bg-[#1F2937]'
+                  }`}
+                >
+                  <span className="flex items-center gap-2.5">
+                    <Icon className="w-4 h-4 shrink-0" />
+                    <span>{item.label}</span>
+                  </span>
+                  {item.badge !== undefined && item.badge > 0 && (
+                    <span
+                      className={`px-1.5 py-0.5 rounded text-[10px] font-mono font-semibold ${
+                        isActive ? 'bg-white/20 text-white' : 'bg-[#243244] text-blue-400'
+                      }`}
+                    >
+                      {item.badge}
+                    </span>
+                  )}
+                </button>
+              );
+            })}
+          </nav>
         </div>
 
-        <div className="flex items-center gap-2.5">
-          <ThemeToggle compact />
+        <div className="p-3 border-t border-[#303B4D] space-y-1.5">
           <button
+            type="button"
             onClick={() => setIsEditPasswordOpen(true)}
-            className="h-8 px-3 bg-[#243244] hover:bg-[#303B4D] text-[#F3F4F6] font-medium text-xs rounded-lg border border-[#303B4D] transition-colors flex items-center gap-1.5"
+            className="w-full h-9 px-3 rounded-md text-xs font-medium text-[#9CA3AF] hover:text-[#F3F4F6] hover:bg-[#1F2937] flex items-center gap-2.5 transition-colors"
           >
             <Key className="w-3.5 h-3.5 text-blue-400" />
-            <span className="hidden sm:inline">Change Password</span>
+            <span>Change Password</span>
           </button>
-
           <button
-            onClick={() => setIsRegisterModalOpen(true)}
-            className="h-8 px-3 bg-blue-600 hover:bg-blue-500 text-white font-medium text-xs rounded-lg transition-colors flex items-center gap-1.5 shadow-sm"
-          >
-            <Plus className="w-3.5 h-3.5" />
-            <span>Provision School</span>
-          </button>
-
-          <div className="h-4 w-px bg-[#303B4D]" />
-
-          <button
+            type="button"
             onClick={() => {
               localStorage.removeItem('agent_token');
               localStorage.removeItem('agent_data');
               navigate('/');
             }}
-            title="Sign Out Agent"
-            className="p-1.5 text-[#9CA3AF] hover:text-[#EF4444] hover:bg-[#243244] rounded-lg transition-colors"
+            className="w-full h-9 px-3 rounded-md text-xs font-medium text-[#9CA3AF] hover:text-red-400 hover:bg-[#1F2937] flex items-center gap-2.5 transition-colors"
           >
-            <LogOut className="w-4 h-4" />
+            <LogOut className="w-3.5 h-3.5" />
+            <span>Sign Out</span>
           </button>
         </div>
-      </header>
+      </aside>
 
-      {/* Main Body */}
-      <main className="flex-1 max-w-7xl w-full mx-auto p-4 md:p-6 lg:p-8 space-y-6">
-        {/* Banner */}
-        <div className="bg-[#1F2937] border border-[#303B4D] rounded-lg p-5 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
-          <div className="space-y-1.5">
-            <span className="inline-flex items-center gap-1 px-2 py-0.5 bg-blue-500/10 border border-blue-500/20 rounded text-blue-400 text-[10px] font-medium uppercase tracking-wider">
-              <Sparkles className="w-3 h-3 text-blue-400" />
-              <span>Multi-Tenant Enterprise Network</span>
-            </span>
-            <h2 className="text-lg font-semibold text-[#F3F4F6]">Registered Client Schools Roster</h2>
-            <p className="text-xs text-[#9CA3AF] max-w-2xl leading-relaxed">
-              Register new buyer schools, configure administrator credentials, and launch directly into client school dashboards.
-            </p>
+      {/* MAIN CONTENT SHELL */}
+      <div className="flex-1 flex flex-col min-w-0">
+        {/* TOP HEADER */}
+        <header className="h-14 bg-[#1F2937] border-b border-[#303B4D] px-4 sm:px-6 flex items-center justify-between sticky top-0 z-30">
+          <div className="flex items-center gap-3">
+            <button
+              type="button"
+              onClick={() => setMobileNavOpen((prev) => !prev)}
+              className="md:hidden p-1.5 rounded text-[#9CA3AF] hover:text-[#F3F4F6]"
+              aria-label="Toggle CRM Menu"
+            >
+              {mobileNavOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+            </button>
+            <h1 className="text-sm font-semibold text-[#F3F4F6]">
+              {activeNav === 'overview'
+                ? 'CRM Overview'
+                : activeNav === 'enquiries'
+                  ? 'Enquiry Management'
+                  : 'Client Schools Roster'}
+            </h1>
           </div>
 
-          <button
-            onClick={() => setIsRegisterModalOpen(true)}
-            className="h-9 px-4 bg-emerald-600 hover:bg-emerald-500 text-white font-medium text-xs rounded-lg transition-colors shrink-0 flex items-center gap-1.5"
-          >
-            <Building className="w-3.5 h-3.5" />
-            <span>Register New School</span>
-          </button>
-        </div>
-
-        {/* 3 Executive Agent KPI Cards */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <div className="p-4 rounded-lg bg-[#1F2937] border border-[#303B4D] space-y-1">
-            <span className="text-xs font-medium text-[#9CA3AF] block">Provisioned Client Schools</span>
-            <div className="text-2xl font-bold text-[#F3F4F6] font-mono">{schools.length} Schools</div>
-            <span className="text-[11px] text-[#22C55E] font-medium block">100% Active Enterprise Licenses</span>
+          <div className="flex items-center gap-2.5">
+            <ThemeToggle compact />
+            <button
+              type="button"
+              onClick={() => setIsRegisterModalOpen(true)}
+              className="h-8 px-3 bg-blue-600 hover:bg-blue-500 text-white font-medium text-xs rounded-md transition-colors flex items-center gap-1.5"
+            >
+              <Plus className="w-3.5 h-3.5" />
+              <span>Provision School</span>
+            </button>
           </div>
+        </header>
 
-          <div className="p-4 rounded-lg bg-[#1F2937] border border-[#303B4D] space-y-1">
-            <span className="text-xs font-medium text-[#9CA3AF] block">Total Enrolled Students</span>
-            <div className="text-2xl font-bold text-blue-400 font-mono">{totalStudentsAllSchools} Students</div>
-            <span className="text-[11px] text-[#9CA3AF] font-normal block">Across all registered tenant schools</span>
+        {/* MOBILE NAV DRAWER */}
+        {mobileNavOpen && (
+          <div className="md:hidden bg-[#1F2937] border-b border-[#303B4D] px-4 py-3 space-y-1">
+            {sidebarItems.map((item) => (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => {
+                  setActiveNav(item.id);
+                  setMobileNavOpen(false);
+                }}
+                className={`w-full text-left px-3 py-2 rounded text-xs font-medium flex items-center justify-between ${
+                  activeNav === item.id ? 'bg-blue-600 text-white' : 'text-[#9CA3AF]'
+                }`}
+              >
+                <span>{item.label}</span>
+                {item.badge !== undefined && <span>{item.badge}</span>}
+              </button>
+            ))}
           </div>
+        )}
 
-          <div className="p-4 rounded-lg bg-[#1F2937] border border-[#303B4D] space-y-1">
-            <span className="text-xs font-medium text-[#9CA3AF] block">Public Enquiries</span>
-            <div className="text-2xl font-bold text-[#22C55E] font-mono">{enquiries.length} Total</div>
-            <span className="text-[11px] text-[#9CA3AF] font-normal block">
-              {newEnquiriesCount} new awaiting follow-up
-            </span>
-          </div>
-        </div>
+        {/* PAGE BODY */}
+        <main className="flex-1 p-4 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto space-y-6">
+          {/* VIEW 1: CRM OVERVIEW */}
+          {activeNav === 'overview' && (
+            <>
+              {/* Real Database-Driven KPI Row */}
+              <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+                <div className="p-4 rounded-lg bg-[#1F2937] border border-[#303B4D] space-y-1">
+                  <span className="text-xs font-medium text-[#9CA3AF]">Total Enquiries</span>
+                  <div className="text-2xl font-bold text-[#F3F4F6] font-mono">
+                    {enquiries.length}
+                  </div>
+                  <span className="text-[11px] text-[#9CA3AF] block">All website leads</span>
+                </div>
 
-        {/* Section Tabs: Schools Roster vs Enquiries */}
-        <div className="flex items-center gap-2 border-b border-[#303B4D] pb-2">
-          <button
-            type="button"
-            onClick={() => setActiveTab('schools')}
-            className={`h-9 px-4 rounded-lg text-xs font-medium flex items-center gap-2 transition-colors ${
-              activeTab === 'schools'
-                ? 'bg-blue-600 text-white'
-                : 'bg-[#1F2937] text-[#9CA3AF] hover:text-[#F3F4F6] border border-[#303B4D]'
-            }`}
-          >
-            <Building className="w-3.5 h-3.5" />
-            <span>Provisioned Schools ({schools.length})</span>
-          </button>
+                <div className="p-4 rounded-lg bg-[#1F2937] border border-[#303B4D] space-y-1">
+                  <span className="text-xs font-medium text-[#9CA3AF]">New Enquiries</span>
+                  <div className="text-2xl font-bold text-blue-400 font-mono">{newCount}</div>
+                  <span className="text-[11px] text-[#9CA3AF] block">Awaiting initial review</span>
+                </div>
 
-          <button
-            type="button"
-            onClick={() => setActiveTab('enquiries')}
-            className={`h-9 px-4 rounded-lg text-xs font-medium flex items-center gap-2 transition-colors ${
-              activeTab === 'enquiries'
-                ? 'bg-blue-600 text-white'
-                : 'bg-[#1F2937] text-[#9CA3AF] hover:text-[#F3F4F6] border border-[#303B4D]'
-            }`}
-          >
-            <Inbox className="w-3.5 h-3.5" />
-            <span>Enquiries &amp; Leads ({enquiries.length})</span>
-            {newEnquiriesCount > 0 && (
-              <span className="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 text-[10px] font-mono font-semibold">
-                {newEnquiriesCount} NEW
-              </span>
-            )}
-          </button>
-        </div>
+                <div className="p-4 rounded-lg bg-[#1F2937] border border-[#303B4D] space-y-1">
+                  <span className="text-xs font-medium text-[#9CA3AF]">In Progress</span>
+                  <div className="text-2xl font-bold text-amber-400 font-mono">
+                    {inProgressCount}
+                  </div>
+                  <span className="text-[11px] text-[#9CA3AF] block">Active follow-ups</span>
+                </div>
 
-        {activeTab === 'schools' ? (
-        /* Schools Roster Table */
-        <div className="bg-[#1F2937] rounded-lg border border-[#303B4D] overflow-hidden">
-          <div className="p-4 border-b border-[#303B4D] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
-            <div>
-              <h3 className="font-semibold text-sm text-[#F3F4F6] flex items-center gap-2">
-                <Building className="w-4 h-4 text-blue-400" />
-                <span>Provisioned Tenant Schools ({filteredSchools.length})</span>
-              </h3>
-              <p className="text-xs text-[#9CA3AF]">All registered client schools provisioned by authorized agents.</p>
-            </div>
+                <div className="p-4 rounded-lg bg-[#1F2937] border border-[#303B4D] space-y-1">
+                  <span className="text-xs font-medium text-[#9CA3AF]">Completed</span>
+                  <div className="text-2xl font-bold text-emerald-400 font-mono">
+                    {completedCount}
+                  </div>
+                  <span className="text-[11px] text-[#9CA3AF] block">Resolved enquiries</span>
+                </div>
+              </div>
 
-            <div className="relative w-full sm:w-72">
-              <Search className="w-3.5 h-3.5 text-[#9CA3AF] absolute left-3 top-3" />
-              <input
-                type="text"
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
-                placeholder="Search school name or code..."
-                className="w-full h-9 bg-[#243244] border border-[#303B4D] rounded-lg pl-9 pr-3 text-xs text-[#F3F4F6] placeholder-[#9CA3AF] focus:border-blue-500 focus:outline-none"
-              />
-            </div>
-          </div>
+              {/* Recent Enquiries + Pending Follow-ups & Recent Activity */}
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <div className="lg:col-span-7 bg-[#1F2937] border border-[#303B4D] rounded-lg overflow-hidden">
+                  <div className="px-4 py-3.5 border-b border-[#303B4D] flex items-center justify-between">
+                    <h2 className="text-sm font-semibold text-[#F3F4F6]">Recent Enquiries</h2>
+                    <button
+                      type="button"
+                      onClick={() => setActiveNav('enquiries')}
+                      className="text-xs font-medium text-blue-400 hover:underline"
+                    >
+                      View all ({enquiries.length})
+                    </button>
+                  </div>
 
-          <div className="overflow-x-auto">
-            <table className="w-full text-left border-collapse text-xs">
-              <thead>
-                <tr className="bg-[#243244] text-[#9CA3AF] font-medium text-[11px] uppercase tracking-wider border-b border-[#303B4D]">
-                  <th className="py-2.5 px-4">School Code</th>
-                  <th className="py-2.5 px-4">School Name</th>
-                  <th className="py-2.5 px-4">Admin Contact</th>
-                  <th className="py-2.5 px-4">Location</th>
-                  <th className="py-2.5 px-4 text-center">Enrolled Students</th>
-                  <th className="py-2.5 px-4 text-center">License Status</th>
-                  <th className="py-2.5 px-4 text-right">Action</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-[#303B4D] bg-[#1F2937]">
-                {isLoading ? (
-                  <tr>
-                    <td colSpan={7} className="py-8 text-center text-[#9CA3AF]">Loading registered schools...</td>
-                  </tr>
-                ) : filteredSchools.length === 0 ? (
-                  <tr>
-                    <td colSpan={7} className="py-8 text-center text-[#9CA3AF]">No provisioned schools found. Click &quot;Provision School&quot; to add a buyer school.</td>
-                  </tr>
-                ) : (
-                  filteredSchools.map((sch) => (
-                    <tr key={sch.id} className="hover:bg-[#243244]/60 transition-colors">
-                      <td className="py-3 px-4 font-mono font-medium text-blue-400">{sch.schoolCode}</td>
-                      <td className="py-3 px-4">
-                        <div>
-                          <p className="font-medium text-[#F3F4F6]">{sch.name}</p>
-                          <p className="text-[11px] text-[#9CA3AF]">{sch.email || sch.phone}</p>
-                        </div>
-                      </td>
-                      <td className="py-3 px-4">
-                        <div>
-                          <p className="font-medium text-[#F3F4F6]">{sch.adminName}</p>
-                          <p className="text-[11px] text-[#9CA3AF] font-mono">{sch.adminEmail}</p>
-                        </div>
-                      </td>
-                      <td className="py-3 px-4 text-[#9CA3AF]">{sch.city}, {sch.state}</td>
-                      <td className="py-3 px-4 text-center font-medium text-[#F3F4F6] font-mono">{sch.studentCount}</td>
-                      <td className="py-3 px-4 text-center">
-                        <span className="inline-flex items-center gap-1 text-[10px] font-medium px-2 py-0.5 bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 rounded">
-                          <CheckCircle2 className="w-3 h-3 text-emerald-400" />
-                          {sch.status}
-                        </span>
-                      </td>
-                      <td className="py-3 px-4 text-right">
-                        <button
-                          onClick={() => navigate('/admin/dashboard')}
-                          className="inline-flex items-center gap-1 px-2.5 py-1 bg-blue-600 hover:bg-blue-500 text-white font-medium text-xs rounded-md transition-colors"
+                  {enquiries.length === 0 ? (
+                    <div className="p-8 text-center text-xs text-[#9CA3AF]">
+                      No enquiries submitted yet. Public enquiries from the website will appear here.
+                    </div>
+                  ) : (
+                    <div className="divide-y divide-[#303B4D]">
+                      {enquiries.slice(0, 5).map((enq) => (
+                        <div
+                          key={enq.id}
+                          onClick={() => openEnquiryDetails(enq)}
+                          className="p-4 hover:bg-[#243244]/50 cursor-pointer transition-colors flex items-start justify-between gap-4"
                         >
-                          <span>Launch Admin</span>
-                          <ExternalLink className="w-3 h-3" />
-                        </button>
-                      </td>
+                          <div className="min-w-0 space-y-1">
+                            <div className="flex items-center gap-2">
+                              <span className="font-mono text-xs font-semibold text-blue-400">
+                                {enq.enquiryId}
+                              </span>
+                              <span className="text-xs font-semibold text-[#F3F4F6] truncate">
+                                {enq.fullName}
+                              </span>
+                            </div>
+                            <p className="text-xs text-[#9CA3AF] truncate">
+                              {enq.enquiryType}
+                              {enq.organization ? ` · ${enq.organization}` : ''}
+                            </p>
+                          </div>
+                          <span
+                            className={`px-2 py-0.5 rounded border text-[11px] font-medium shrink-0 ${statusBadgeClass(
+                              enq.status
+                            )}`}
+                          >
+                            {enq.status}
+                          </span>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+
+                <div className="lg:col-span-5 space-y-6">
+                  {/* Pending Follow-ups */}
+                  <div className="bg-[#1F2937] border border-[#303B4D] rounded-lg overflow-hidden">
+                    <div className="px-4 py-3.5 border-b border-[#303B4D] flex items-center justify-between">
+                      <h2 className="text-sm font-semibold text-[#F3F4F6]">
+                        Pending Follow-Ups ({pendingFollowUps.length})
+                      </h2>
+                    </div>
+                    {pendingFollowUps.length === 0 ? (
+                      <div className="p-5 text-xs text-[#9CA3AF]">
+                        All enquiries are currently completed.
+                      </div>
+                    ) : (
+                      <div className="divide-y divide-[#303B4D]">
+                        {pendingFollowUps.slice(0, 4).map((enq) => (
+                          <div
+                            key={enq.id}
+                            onClick={() => openEnquiryDetails(enq)}
+                            className="px-4 py-3 hover:bg-[#243244]/50 cursor-pointer flex items-center justify-between gap-3"
+                          >
+                            <div className="min-w-0">
+                              <p className="text-xs font-medium text-[#F3F4F6] truncate">
+                                {enq.fullName} ({enq.enquiryId})
+                              </p>
+                              <p className="text-[11px] text-[#9CA3AF] truncate">
+                                {enq.phone} · {enq.assignedAgent}
+                              </p>
+                            </div>
+                            <span className="text-[11px] text-blue-400 font-medium shrink-0">
+                              Open
+                            </span>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Recent Activity */}
+                  <div className="bg-[#1F2937] border border-[#303B4D] rounded-lg overflow-hidden">
+                    <div className="px-4 py-3.5 border-b border-[#303B4D]">
+                      <h2 className="text-sm font-semibold text-[#F3F4F6]">Recent Activity</h2>
+                    </div>
+                    {recentActivity.length === 0 ? (
+                      <div className="p-5 text-xs text-[#9CA3AF]">
+                        Activity updates will appear as enquiries arrive and are managed.
+                      </div>
+                    ) : (
+                      <div className="divide-y divide-[#303B4D]">
+                        {recentActivity.map((ev) => (
+                          <div key={ev.id} className="px-4 py-3 space-y-0.5 text-xs">
+                            <div className="flex items-center justify-between gap-2">
+                              <span className="font-medium text-[#F3F4F6]">
+                                {ev.action} · {ev.enquiryId}
+                              </span>
+                              <span className="text-[10px] text-[#9CA3AF]">
+                                {new Date(ev.createdAt).toLocaleDateString()}
+                              </span>
+                            </div>
+                            <p className="text-[11px] text-[#9CA3AF] truncate">{ev.note}</p>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                </div>
+              </div>
+            </>
+          )}
+
+          {/* VIEW 2: ENQUIRY MANAGEMENT */}
+          {activeNav === 'enquiries' && (
+            <div className="bg-[#1F2937] rounded-lg border border-[#303B4D] overflow-hidden">
+              <div className="p-4 border-b border-[#303B4D] flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+                <div>
+                  <h2 className="font-semibold text-sm text-[#F3F4F6]">
+                    Enquiries ({filteredEnquiries.length})
+                  </h2>
+                  <p className="text-xs text-[#9CA3AF]">
+                    Click any enquiry row to view full details, internal notes, and follow-up history.
+                  </p>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-2">
+                  <div className="relative">
+                    <Search className="w-3.5 h-3.5 text-[#9CA3AF] absolute left-3 top-2.5" />
+                    <input
+                      type="text"
+                      value={enquirySearch}
+                      onChange={(e) => setEnquirySearch(e.target.value)}
+                      placeholder="Search ID, name, email, org..."
+                      className="h-8 w-52 bg-[#243244] border border-[#303B4D] rounded-md pl-8 pr-3 text-xs text-[#F3F4F6] placeholder-[#9CA3AF] focus:outline-none focus:border-blue-500"
+                    />
+                  </div>
+
+                  <select
+                    value={statusFilter}
+                    onChange={(e) => setStatusFilter(e.target.value as any)}
+                    className="h-8 bg-[#243244] border border-[#303B4D] rounded-md px-2.5 text-xs text-[#F3F4F6] focus:outline-none focus:border-blue-500"
+                  >
+                    <option value="All">All Statuses</option>
+                    <option value="New">New</option>
+                    <option value="In Progress">In Progress</option>
+                    <option value="Completed">Completed</option>
+                  </select>
+
+                  <select
+                    value={dateFilter}
+                    onChange={(e) => setDateFilter(e.target.value as any)}
+                    className="h-8 bg-[#243244] border border-[#303B4D] rounded-md px-2.5 text-xs text-[#F3F4F6] focus:outline-none focus:border-blue-500"
+                  >
+                    <option value="all">All Dates</option>
+                    <option value="today">Today</option>
+                    <option value="7d">Last 7 Days</option>
+                    <option value="30d">Last 30 Days</option>
+                  </select>
+
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setSortOrder((prev) =>
+                        prev === 'newest' ? 'oldest' : prev === 'oldest' ? 'name' : 'newest'
+                      )
+                    }
+                    className="h-8 px-2.5 bg-[#243244] border border-[#303B4D] rounded-md text-xs text-[#F3F4F6] inline-flex items-center gap-1.5"
+                    title="Cycle sort order"
+                  >
+                    <ArrowUpDown className="w-3.5 h-3.5 text-blue-400" />
+                    <span>
+                      {sortOrder === 'newest'
+                        ? 'Newest'
+                        : sortOrder === 'oldest'
+                          ? 'Oldest'
+                          : 'Name A–Z'}
+                    </span>
+                  </button>
+                </div>
+              </div>
+
+              <div className="overflow-x-auto">
+                <table className="w-full text-left border-collapse text-xs">
+                  <thead>
+                    <tr className="bg-[#243244] text-[#9CA3AF] font-medium text-[11px] uppercase tracking-wider border-b border-[#303B4D]">
+                      <th className="py-2.5 px-4">Enquiry ID</th>
+                      <th className="py-2.5 px-4">Customer Name</th>
+                      <th className="py-2.5 px-4">Email &amp; Phone</th>
+                      <th className="py-2.5 px-4">Organisation</th>
+                      <th className="py-2.5 px-4">Enquiry Type</th>
+                      <th className="py-2.5 px-4">Submitted</th>
+                      <th className="py-2.5 px-4">Assigned Agent</th>
+                      <th className="py-2.5 px-4">Status</th>
+                      <th className="py-2.5 px-4 text-right">Actions</th>
                     </tr>
-                  ))
-                )}
-              </tbody>
-            </table>
-          </div>
-        </div>
-        ) : (
-        /* Enquiries & Leads Panel */
-        <div className="bg-[#1F2937] rounded-lg border border-[#303B4D] overflow-hidden">
-          <div className="p-4 border-b border-[#303B4D] flex flex-col lg:flex-row items-start lg:items-center justify-between gap-3">
-            <div>
-              <h3 className="font-semibold text-sm text-[#F3F4F6] flex items-center gap-2">
-                <Inbox className="w-4 h-4 text-blue-400" />
-                <span>Incoming Website Enquiries ({filteredEnquiries.length})</span>
-              </h3>
-              <p className="text-xs text-[#9CA3AF]">
-                Track School OS and PSSR Technologies software enquiries, update status, and record follow-up notes.
+                  </thead>
+                  <tbody className="divide-y divide-[#303B4D]">
+                    {pagedEnquiries.length === 0 ? (
+                      <tr>
+                        <td colSpan={9} className="py-10 text-center text-[#9CA3AF]">
+                          No enquiries match the selected filters.
+                        </td>
+                      </tr>
+                    ) : (
+                      pagedEnquiries.map((enq) => (
+                        <tr
+                          key={enq.id}
+                          className="hover:bg-[#243244]/50 transition-colors"
+                        >
+                          <td className="py-3 px-4 font-mono font-semibold text-blue-400 whitespace-nowrap">
+                            {enq.enquiryId}
+                          </td>
+                          <td className="py-3 px-4 font-medium text-[#F3F4F6] whitespace-nowrap">
+                            {enq.fullName}
+                          </td>
+                          <td className="py-3 px-4">
+                            <div className="text-[#F3F4F6]">{enq.email}</div>
+                            <div className="text-[11px] text-[#9CA3AF]">{enq.phone}</div>
+                          </td>
+                          <td className="py-3 px-4 text-[#9CA3AF]">
+                            {enq.organization || '—'}
+                          </td>
+                          <td className="py-3 px-4 whitespace-nowrap">
+                            <span className="px-2 py-0.5 rounded bg-[#243244] border border-[#303B4D] text-[#F3F4F6] text-[11px]">
+                              {enq.enquiryType}
+                            </span>
+                          </td>
+                          <td className="py-3 px-4 text-[#9CA3AF] whitespace-nowrap">
+                            {new Date(enq.createdAt).toLocaleDateString()}
+                          </td>
+                          <td className="py-3 px-4 text-[#9CA3AF] whitespace-nowrap">
+                            {enq.assignedAgent}
+                          </td>
+                          <td className="py-3 px-4">
+                            <select
+                              value={enq.status}
+                              onChange={(e) =>
+                                handleQuickStatusChange(
+                                  enq.id,
+                                  e.target.value as 'New' | 'In Progress' | 'Completed'
+                                )
+                              }
+                              className="h-7 bg-[#243244] border border-[#303B4D] rounded px-2 text-xs text-[#F3F4F6] focus:outline-none focus:border-blue-500"
+                            >
+                              <option value="New">New</option>
+                              <option value="In Progress">In Progress</option>
+                              <option value="Completed">Completed</option>
+                            </select>
+                          </td>
+                          <td className="py-3 px-4 text-right whitespace-nowrap">
+                            <button
+                              type="button"
+                              onClick={() => openEnquiryDetails(enq)}
+                              className="px-2.5 py-1 rounded bg-[#243244] hover:bg-blue-600 text-[#F3F4F6] hover:text-white border border-[#303B4D] text-[11px] font-medium transition-colors"
+                            >
+                              Details
+                            </button>
+                          </td>
+                        </tr>
+                      ))
+                    )}
+                  </tbody>
+                </table>
+              </div>
+
+              {/* Pagination */}
+              {totalPages > 1 && (
+                <div className="px-4 py-3 border-t border-[#303B4D] flex items-center justify-between text-xs text-[#9CA3AF]">
+                  <span>
+                    Page {currentPage} of {totalPages}
+                  </span>
+                  <div className="flex items-center gap-1.5">
+                    <button
+                      type="button"
+                      disabled={currentPage === 1}
+                      onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
+                      className="p-1.5 rounded border border-[#303B4D] disabled:opacity-40"
+                    >
+                      <ChevronLeft className="w-3.5 h-3.5" />
+                    </button>
+                    <button
+                      type="button"
+                      disabled={currentPage === totalPages}
+                      onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
+                      className="p-1.5 rounded border border-[#303B4D] disabled:opacity-40"
+                    >
+                      <ChevronRight className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
+
+          {/* VIEW 3: CLIENT SCHOOLS ROSTER */}
+          {activeNav === 'schools' && (
+            <div className="bg-[#1F2937] rounded-lg border border-[#303B4D] overflow-hidden">
+              <div className="p-4 border-b border-[#303B4D] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+                <div>
+                  <h2 className="font-semibold text-sm text-[#F3F4F6]">
+                    Provisioned Client Schools ({filteredSchools.length})
+                  </h2>
+                  <p className="text-xs text-[#9CA3AF]">
+                    Registered institutions provisioned internally by authorized PSSR agents.
+                  </p>
+                </div>
+
+                <div className="relative w-full sm:w-64">
+                  <Search className="w-3.5 h-3.5 text-[#9CA3AF] absolute left-3 top-2.5" />
+                  <input
+                    type="text"
+                    value={schoolSearchTerm}
+                    onChange={(e) => setSchoolSearchTerm(e.target.value)}
+                    placeholder="Search school name or code..."
+                    className="w-full h-8 bg-[#243244] border border-[#303B4D] rounded-md pl-8 pr-3 text-xs text-[#F3F4F6] placeholder-[#9CA3AF] focus:border-blue-500 focus:outline-none"
+                  />
+                </div>
+              </div>
+
+              <div className="overflow-x-auto">
+                <table className="w-full text-left border-collapse text-xs">
+                  <thead>
+                    <tr className="bg-[#243244] text-[#9CA3AF] font-medium text-[11px] uppercase tracking-wider border-b border-[#303B4D]">
+                      <th className="py-2.5 px-4">Code</th>
+                      <th className="py-2.5 px-4">School Name</th>
+                      <th className="py-2.5 px-4">Admin Contact</th>
+                      <th className="py-2.5 px-4">Location</th>
+                      <th className="py-2.5 px-4 text-center">Students</th>
+                      <th className="py-2.5 px-4 text-right">Portal</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-[#303B4D]">
+                    {isLoading ? (
+                      <tr>
+                        <td colSpan={6} className="py-8 text-center text-[#9CA3AF]">
+                          Loading schools...
+                        </td>
+                      </tr>
+                    ) : filteredSchools.length === 0 ? (
+                      <tr>
+                        <td colSpan={6} className="py-8 text-center text-[#9CA3AF]">
+                          No provisioned schools found.
+                        </td>
+                      </tr>
+                    ) : (
+                      filteredSchools.map((sch) => (
+                        <tr key={sch.id} className="hover:bg-[#243244]/50 transition-colors">
+                          <td className="py-3 px-4 font-mono font-semibold text-blue-400">
+                            {sch.schoolCode}
+                          </td>
+                          <td className="py-3 px-4">
+                            <p className="font-medium text-[#F3F4F6]">{sch.name}</p>
+                            <p className="text-[11px] text-[#9CA3AF]">{sch.email || sch.phone}</p>
+                          </td>
+                          <td className="py-3 px-4">
+                            <p className="text-[#F3F4F6]">{sch.adminName}</p>
+                            <p className="text-[11px] text-[#9CA3AF] font-mono">{sch.adminEmail}</p>
+                          </td>
+                          <td className="py-3 px-4 text-[#9CA3AF]">
+                            {sch.city}, {sch.state}
+                          </td>
+                          <td className="py-3 px-4 text-center font-mono text-[#F3F4F6]">
+                            {sch.studentCount}
+                          </td>
+                          <td className="py-3 px-4 text-right">
+                            <button
+                              type="button"
+                              onClick={() => navigate(`/school/${sch.schoolCode}`)}
+                              className="inline-flex items-center gap-1 px-2.5 py-1 bg-[#243244] hover:bg-blue-600 text-[#F3F4F6] hover:text-white border border-[#303B4D] rounded text-[11px] font-medium transition-colors"
+                            >
+                              <span>Open</span>
+                              <ExternalLink className="w-3 h-3" />
+                            </button>
+                          </td>
+                        </tr>
+                      ))
+                    )}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          )}
+        </main>
+      </div>
+
+      {/* ENQUIRY DETAILS & FOLLOW-UP MODAL */}
+      <Modal
+        isOpen={Boolean(selectedEnquiry)}
+        onClose={() => setSelectedEnquiry(null)}
+        title={`Enquiry Details · ${selectedEnquiry?.enquiryId || ''}`}
+      >
+        {selectedEnquiry && (
+          <div className="space-y-4 text-xs">
+            {/* Customer Header */}
+            <div className="p-3.5 rounded-lg bg-[#243244] border border-[#303B4D] space-y-2">
+              <div className="flex items-start justify-between gap-2">
+                <div>
+                  <h4 className="text-sm font-semibold text-[#F3F4F6]">
+                    {selectedEnquiry.fullName}
+                  </h4>
+                  <p className="text-[11px] text-[#9CA3AF]">
+                    {selectedEnquiry.organization || 'Individual / Not specified'} ·{' '}
+                    <span className="text-blue-400">{selectedEnquiry.enquiryType}</span>
+                  </p>
+                </div>
+                <span className="text-[10px] text-[#9CA3AF]">
+                  {new Date(selectedEnquiry.createdAt).toLocaleString()}
+                </span>
+              </div>
+
+              <div className="flex flex-wrap gap-3 pt-1 text-[11px]">
+                <a
+                  href={`mailto:${selectedEnquiry.email}`}
+                  className="inline-flex items-center gap-1 text-blue-400 hover:underline"
+                >
+                  <Mail className="w-3 h-3" />
+                  <span>{selectedEnquiry.email}</span>
+                </a>
+                <a
+                  href={`tel:${selectedEnquiry.phone}`}
+                  className="inline-flex items-center gap-1 text-blue-400 hover:underline"
+                >
+                  <Phone className="w-3 h-3" />
+                  <span>{selectedEnquiry.phone}</span>
+                </a>
+              </div>
+            </div>
+
+            {/* Original Message */}
+            <div className="space-y-1">
+              <span className="text-[11px] font-medium text-[#9CA3AF] flex items-center gap-1.5">
+                <FileText className="w-3.5 h-3.5" />
+                <span>Original Enquiry Message</span>
+              </span>
+              <p className="p-3 rounded-lg bg-[#243244] border border-[#303B4D] text-[#F3F4F6] leading-relaxed">
+                {selectedEnquiry.description}
               </p>
             </div>
 
-            <div className="flex flex-wrap items-center gap-2.5 w-full lg:w-auto">
-              <select
-                value={enquiryStatusFilter}
-                onChange={(e) => setEnquiryStatusFilter(e.target.value)}
-                className="h-9 bg-[#243244] border border-[#303B4D] rounded-lg px-3 text-xs text-[#F3F4F6] focus:border-blue-500 focus:outline-none"
-              >
-                <option value="All">All Statuses</option>
-                <option value="New">New</option>
-                <option value="In Review">In Review</option>
-                <option value="Contacted">Contacted</option>
-                <option value="Converted">Converted</option>
-                <option value="Closed">Closed</option>
-              </select>
+            {/* Management Form */}
+            <form onSubmit={handleSaveEnquiryDetails} className="space-y-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-[11px] font-medium text-[#9CA3AF] mb-1">
+                    Status
+                  </label>
+                  <select
+                    value={detailStatus}
+                    onChange={(e) => setDetailStatus(e.target.value as any)}
+                    className="w-full h-9 bg-[#243244] border border-[#303B4D] rounded-md px-3 text-xs text-[#F3F4F6] focus:outline-none focus:border-blue-500"
+                  >
+                    <option value="New">New</option>
+                    <option value="In Progress">In Progress</option>
+                    <option value="Completed">Completed</option>
+                  </select>
+                </div>
 
-              <div className="relative flex-1 sm:w-64">
-                <Search className="w-3.5 h-3.5 text-[#9CA3AF] absolute left-3 top-3" />
-                <input
-                  type="text"
-                  value={enquirySearchTerm}
-                  onChange={(e) => setEnquirySearchTerm(e.target.value)}
-                  placeholder="Search ID, name, email, org..."
-                  className="w-full h-9 bg-[#243244] border border-[#303B4D] rounded-lg pl-9 pr-3 text-xs text-[#F3F4F6] placeholder-[#9CA3AF] focus:border-blue-500 focus:outline-none"
+                <div>
+                  <label className="block text-[11px] font-medium text-[#9CA3AF] mb-1">
+                    Assigned Agent
+                  </label>
+                  <div className="relative">
+                    <UserCheck className="w-3.5 h-3.5 text-[#9CA3AF] absolute left-2.5 top-2.5" />
+                    <input
+                      type="text"
+                      value={detailAssignedAgent}
+                      onChange={(e) => setDetailAssignedAgent(e.target.value)}
+                      className="w-full h-9 bg-[#243244] border border-[#303B4D] rounded-md pl-8 pr-3 text-xs text-[#F3F4F6] focus:outline-none focus:border-blue-500"
+                    />
+                  </div>
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-[11px] font-medium text-[#9CA3AF] mb-1">
+                  Internal Notes
+                </label>
+                <textarea
+                  rows={2}
+                  value={detailInternalNotes}
+                  onChange={(e) => setDetailInternalNotes(e.target.value)}
+                  placeholder="Internal context for the team..."
+                  className="w-full bg-[#243244] border border-[#303B4D] rounded-md p-2.5 text-xs text-[#F3F4F6] placeholder-[#9CA3AF] focus:outline-none focus:border-blue-500"
                 />
               </div>
-            </div>
-          </div>
 
-          <div className="overflow-x-auto">
-            <table className="w-full text-left border-collapse text-xs">
-              <thead>
-                <tr className="bg-[#243244] text-[#9CA3AF] font-medium text-[11px] uppercase tracking-wider border-b border-[#303B4D]">
-                  <th className="py-2.5 px-4">Enquiry ID</th>
-                  <th className="py-2.5 px-4">Contact</th>
-                  <th className="py-2.5 px-4">Category &amp; Org</th>
-                  <th className="py-2.5 px-4">Requirement</th>
-                  <th className="py-2.5 px-4">Assigned</th>
-                  <th className="py-2.5 px-4">Status</th>
-                  <th className="py-2.5 px-4 text-right">Follow-up</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-[#303B4D] bg-[#1F2937]">
-                {filteredEnquiries.length === 0 ? (
-                  <tr>
-                    <td colSpan={7} className="py-10 text-center text-[#9CA3AF]">
-                      No enquiries match the current filter. Submissions from the public website will appear here.
-                    </td>
-                  </tr>
-                ) : (
-                  filteredEnquiries.map((enq) => (
-                    <tr key={enq.id} className="hover:bg-[#243244]/60 transition-colors align-top">
-                      <td className="py-3 px-4 font-mono font-medium text-blue-400 whitespace-nowrap">
-                        <div>{enq.enquiryId}</div>
-                        <div className="text-[10px] text-[#9CA3AF] font-sans mt-0.5">
-                          {new Date(enq.createdAt).toLocaleString()}
+              <div>
+                <label className="block text-[11px] font-medium text-[#9CA3AF] mb-1">
+                  Record New Follow-Up
+                </label>
+                <input
+                  type="text"
+                  value={newFollowUpEntry}
+                  onChange={(e) => setNewFollowUpEntry(e.target.value)}
+                  placeholder="e.g. Called principal, demo scheduled for Friday 11 AM"
+                  className="w-full h-9 bg-[#243244] border border-[#303B4D] rounded-md px-3 text-xs text-[#F3F4F6] placeholder-[#9CA3AF] focus:outline-none focus:border-blue-500"
+                />
+              </div>
+
+              {detailSaveMsg && (
+                <div className="p-2 rounded bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 text-[11px] flex items-center gap-1.5">
+                  <CheckCircle2 className="w-3.5 h-3.5" />
+                  <span>{detailSaveMsg}</span>
+                </div>
+              )}
+
+              <button
+                type="submit"
+                disabled={isSavingDetail}
+                className="w-full h-9 bg-blue-600 hover:bg-blue-500 text-white font-medium text-xs rounded-md transition-colors disabled:opacity-50"
+              >
+                {isSavingDetail ? 'Saving...' : 'Save Updates'}
+              </button>
+            </form>
+
+            {/* Follow-Up History */}
+            {Array.isArray(selectedEnquiry.followUpHistory) &&
+              selectedEnquiry.followUpHistory.length > 0 && (
+                <div className="pt-2 border-t border-[#303B4D] space-y-2">
+                  <span className="text-[11px] font-medium text-[#9CA3AF] flex items-center gap-1.5">
+                    <Clock className="w-3.5 h-3.5" />
+                    <span>Follow-Up History</span>
+                  </span>
+                  <div className="max-h-36 overflow-y-auto space-y-1.5 pr-1">
+                    {selectedEnquiry.followUpHistory.map((ev) => (
+                      <div
+                        key={ev.id}
+                        className="p-2 rounded bg-[#243244]/70 border border-[#303B4D] text-[11px]"
+                      >
+                        <div className="flex items-center justify-between text-[#9CA3AF]">
+                          <span className="font-semibold text-[#F3F4F6]">{ev.action}</span>
+                          <span>{new Date(ev.createdAt).toLocaleString()}</span>
                         </div>
-                      </td>
-                      <td className="py-3 px-4">
-                        <p className="font-medium text-[#F3F4F6]">{enq.fullName}</p>
-                        <p className="text-[11px] text-[#9CA3AF] flex items-center gap-1 mt-0.5">
-                          <Mail className="w-3 h-3 shrink-0" />
-                          <span>{enq.email}</span>
-                        </p>
-                        <p className="text-[11px] text-[#9CA3AF] flex items-center gap-1 mt-0.5">
-                          <Phone className="w-3 h-3 shrink-0" />
-                          <span>{enq.phone}</span>
-                        </p>
-                      </td>
-                      <td className="py-3 px-4">
-                        <span className="inline-block px-2 py-0.5 rounded bg-blue-500/10 border border-blue-500/20 text-blue-400 text-[11px] font-medium">
-                          {enq.enquiryType}
-                        </span>
-                        <p className="text-[11px] text-[#9CA3AF] mt-1">
-                          {enq.organization || 'Individual / Not specified'}
-                        </p>
-                      </td>
-                      <td className="py-3 px-4 max-w-xs">
-                        <p className="text-[#F3F4F6] leading-relaxed line-clamp-3">
-                          {enq.description}
-                        </p>
-                        {enq.followUpNotes && (
-                          <p className="text-[11px] text-emerald-400 mt-1">
-                            Note: {enq.followUpNotes}
-                          </p>
-                        )}
-                      </td>
-                      <td className="py-3 px-4 text-[11px] text-[#9CA3AF] whitespace-nowrap">
-                        {enq.assignedAgent}
-                      </td>
-                      <td className="py-3 px-4">
-                        <select
-                          value={enq.status}
-                          onChange={(e) =>
-                            handleUpdateEnquiryStatus(
-                              enq.id,
-                              e.target.value as EnquiryRecord['status']
-                            )
-                          }
-                          className="h-8 bg-[#243244] border border-[#303B4D] rounded px-2 text-xs text-[#F3F4F6] focus:border-blue-500 focus:outline-none"
-                        >
-                          <option value="New">New</option>
-                          <option value="In Review">In Review</option>
-                          <option value="Contacted">Contacted</option>
-                          <option value="Converted">Converted</option>
-                          <option value="Closed">Closed</option>
-                        </select>
-                      </td>
-                      <td className="py-3 px-4 text-right whitespace-nowrap">
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setSelectedEnquiry(enq);
-                            setFollowUpNotesDraft(enq.followUpNotes || '');
-                          }}
-                          className="inline-flex items-center gap-1.5 px-2.5 py-1.5 bg-[#243244] hover:bg-blue-600 text-[#F3F4F6] hover:text-white border border-[#303B4D] rounded-md text-[11px] font-medium transition-colors"
-                        >
-                          <MessageSquareText className="w-3 h-3" />
-                          <span>Notes</span>
-                        </button>
-                      </td>
-                    </tr>
-                  ))
-                )}
-              </tbody>
-            </table>
+                        <p className="text-[#9CA3AF] mt-0.5">{ev.note}</p>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
           </div>
-        </div>
         )}
-      </main>
+      </Modal>
 
-      {/* EDIT AGENT PASSWORD MODAL */}
+      {/* CHANGE PASSWORD MODAL */}
       <Modal
         isOpen={isEditPasswordOpen}
         onClose={() => setIsEditPasswordOpen(false)}
@@ -638,341 +1123,214 @@ export const AgentDashboardPage: React.FC = () => {
       >
         <form onSubmit={handleSaveAgentPassword} className="space-y-3.5 text-xs">
           {passwordSuccessMsg && (
-            <div className="p-3 bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 rounded-lg font-medium flex items-center gap-2">
-              <CheckCircle2 className="w-4 h-4 text-emerald-400" />
-              <span>{passwordSuccessMsg}</span>
+            <div className="p-3 bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 rounded-md font-medium">
+              {passwordSuccessMsg}
             </div>
           )}
-
           {passwordErrorMsg && (
-            <div className="p-3 bg-red-500/10 border border-red-500/20 text-[#EF4444] rounded-lg font-medium">
+            <div className="p-3 bg-red-500/10 border border-red-500/20 text-red-400 rounded-md font-medium">
               {passwordErrorMsg}
             </div>
           )}
-
           <div>
-            <label className="block text-xs font-medium text-[#9CA3AF] mb-1">Agent Email / Authorized ID *</label>
+            <label className="block text-xs font-medium text-[#9CA3AF] mb-1">
+              Agent Email / Login ID
+            </label>
             <input
               type="text"
-              required
+              readOnly
               value={editAgentEmail}
               onChange={(e) => setEditAgentEmail(e.target.value)}
-              className="w-full h-9 bg-[#243244] border border-[#303B4D] rounded-lg px-3 text-xs text-[#F3F4F6] placeholder-[#9CA3AF] focus:border-blue-500 focus:outline-none"
+              className="w-full h-9 bg-[#243244] border border-[#303B4D] rounded-md px-3 text-xs text-[#9CA3AF]"
             />
           </div>
-
           <div>
-            <label className="block text-xs font-medium text-[#9CA3AF] mb-1">New Agent Security Password *</label>
+            <label className="block text-xs font-medium text-[#9CA3AF] mb-1">
+              New Password *
+            </label>
             <input
               type="password"
               required
               value={newAgentPassword}
               onChange={(e) => setNewAgentPassword(e.target.value)}
-              placeholder="Enter new password"
-              className="w-full h-9 bg-[#243244] border border-[#303B4D] rounded-lg px-3 text-xs text-[#F3F4F6] placeholder-[#9CA3AF] focus:border-blue-500 focus:outline-none"
+              className="w-full h-9 bg-[#243244] border border-[#303B4D] rounded-md px-3 text-xs text-[#F3F4F6]"
             />
           </div>
-
           <div>
-            <label className="block text-xs font-medium text-[#9CA3AF] mb-1">Confirm New Agent Password *</label>
+            <label className="block text-xs font-medium text-[#9CA3AF] mb-1">
+              Confirm Password *
+            </label>
             <input
               type="password"
               required
               value={confirmAgentPassword}
               onChange={(e) => setConfirmAgentPassword(e.target.value)}
-              placeholder="Confirm new password"
-              className="w-full h-9 bg-[#243244] border border-[#303B4D] rounded-lg px-3 text-xs text-[#F3F4F6] placeholder-[#9CA3AF] focus:border-blue-500 focus:outline-none"
+              className="w-full h-9 bg-[#243244] border border-[#303B4D] rounded-md px-3 text-xs text-[#F3F4F6]"
             />
           </div>
-
           <button
             type="submit"
             disabled={isSavingPassword}
-            className="w-full h-9 bg-blue-600 hover:bg-blue-500 text-white font-medium text-xs rounded-lg transition-colors flex items-center justify-center gap-2 mt-4 disabled:opacity-50"
+            className="w-full h-9 bg-blue-600 hover:bg-blue-500 text-white font-medium text-xs rounded-md transition-colors disabled:opacity-50"
           >
-            <span>{isSavingPassword ? 'Updating Password...' : 'Save New Agent Password'}</span>
+            {isSavingPassword ? 'Updating...' : 'Update Agent Password'}
           </button>
         </form>
       </Modal>
 
-      {/* Provision New School Modal */}
+      {/* PROVISION BUYER SCHOOL MODAL (INTERNAL AGENT ONLY) */}
       <Modal
         isOpen={isRegisterModalOpen}
         onClose={() => setIsRegisterModalOpen(false)}
-        title="Agent Provision & Register New School"
+        title="Provision Client School"
       >
-        <form onSubmit={handleRegisterSchoolSubmit} className="space-y-4 text-xs max-h-[75vh] overflow-y-auto pr-1">
-          {successMsg && (
-            <div className="p-3 bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 rounded-lg font-medium flex items-center gap-2">
-              <CheckCircle2 className="w-4 h-4 text-emerald-400" />
-              <span>{successMsg}</span>
+        <form onSubmit={handleRegisterSchoolSubmit} className="space-y-3.5 text-xs">
+          {schoolSuccessMsg && (
+            <div className="p-3 bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 rounded-md font-medium">
+              {schoolSuccessMsg}
+            </div>
+          )}
+          {schoolErrorMsg && (
+            <div className="p-3 bg-red-500/10 border border-red-500/20 text-red-400 rounded-md font-medium">
+              {schoolErrorMsg}
             </div>
           )}
 
-          {errorMsg && (
-            <div className="p-3 bg-red-500/10 border border-red-500/20 text-[#EF4444] rounded-lg font-medium">
-              {errorMsg}
-            </div>
-          )}
-
-          {/* Section 1: School Details */}
-          <div className="space-y-3 border-b border-[#303B4D] pb-4">
-            <h4 className="text-xs font-semibold text-[#F3F4F6] uppercase tracking-wider flex items-center gap-1.5">
-              <Building className="w-3.5 h-3.5 text-blue-400" />
-              <span>1. School Profile Particulars</span>
-            </h4>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div>
-                <label className="block text-xs font-medium text-[#9CA3AF] mb-1">School Name *</label>
-                <input
-                  type="text"
-                  name="schoolName"
-                  required
-                  value={formData.schoolName}
-                  onChange={handleChange}
-                  placeholder="e.g. Saint Johns High School"
-                  className="w-full h-9 bg-[#243244] border border-[#303B4D] rounded-lg px-3 text-xs text-[#F3F4F6] placeholder-[#9CA3AF] focus:border-blue-500 focus:outline-none"
-                />
-              </div>
-
-              <div>
-                <label className="block text-xs font-medium text-[#9CA3AF] mb-1">School Code (Short) *</label>
-                <input
-                  type="text"
-                  name="schoolCode"
-                  required
-                  value={formData.schoolCode}
-                  onChange={handleChange}
-                  placeholder="e.g. SJHS"
-                  className="w-full h-9 bg-[#243244] border border-[#303B4D] rounded-lg px-3 text-xs text-[#F3F4F6] font-mono placeholder-[#9CA3AF] focus:border-blue-500 focus:outline-none"
-                />
-              </div>
-            </div>
-
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-medium text-[#9CA3AF] mb-1">Full Address *</label>
+              <label className="block text-xs font-medium text-[#9CA3AF] mb-1">
+                School Name *
+              </label>
+              <input
+                type="text"
+                name="schoolName"
+                required
+                value={formData.schoolName}
+                onChange={(e) => setFormData({ ...formData, schoolName: e.target.value })}
+                className="w-full h-9 bg-[#243244] border border-[#303B4D] rounded-md px-3 text-xs text-[#F3F4F6]"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-medium text-[#9CA3AF] mb-1">
+                School Code *
+              </label>
+              <input
+                type="text"
+                name="schoolCode"
+                required
+                value={formData.schoolCode}
+                onChange={(e) =>
+                  setFormData({ ...formData, schoolCode: e.target.value.toUpperCase() })
+                }
+                className="w-full h-9 bg-[#243244] border border-[#303B4D] rounded-md px-3 text-xs font-mono text-[#F3F4F6]"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-medium text-[#9CA3AF] mb-1">
+                School Email *
+              </label>
+              <input
+                type="email"
+                name="email"
+                required
+                value={formData.email}
+                onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+                className="w-full h-9 bg-[#243244] border border-[#303B4D] rounded-md px-3 text-xs text-[#F3F4F6]"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-medium text-[#9CA3AF] mb-1">
+                School Phone *
+              </label>
+              <input
+                type="tel"
+                name="phone"
+                required
+                value={formData.phone}
+                onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
+                className="w-full h-9 bg-[#243244] border border-[#303B4D] rounded-md px-3 text-xs text-[#F3F4F6]"
+              />
+            </div>
+            <div className="sm:col-span-2">
+              <label className="block text-xs font-medium text-[#9CA3AF] mb-1">
+                Address *
+              </label>
               <input
                 type="text"
                 name="address"
                 required
                 value={formData.address}
-                onChange={handleChange}
-                placeholder="Street Address, Area"
-                className="w-full h-9 bg-[#243244] border border-[#303B4D] rounded-lg px-3 text-xs text-[#F3F4F6] placeholder-[#9CA3AF] focus:border-blue-500 focus:outline-none"
+                onChange={(e) => setFormData({ ...formData, address: e.target.value })}
+                className="w-full h-9 bg-[#243244] border border-[#303B4D] rounded-md px-3 text-xs text-[#F3F4F6]"
               />
             </div>
-
-            <div className="grid grid-cols-2 gap-3">
-              <div>
-                <label className="block text-xs font-medium text-[#9CA3AF] mb-1">City *</label>
-                <input
-                  type="text"
-                  name="city"
-                  required
-                  value={formData.city}
-                  onChange={handleChange}
-                  className="w-full h-9 bg-[#243244] border border-[#303B4D] rounded-lg px-3 text-xs text-[#F3F4F6] placeholder-[#9CA3AF] focus:border-blue-500 focus:outline-none"
-                />
-              </div>
-              <div>
-                <label className="block text-xs font-medium text-[#9CA3AF] mb-1">State *</label>
-                <input
-                  type="text"
-                  name="state"
-                  required
-                  value={formData.state}
-                  onChange={handleChange}
-                  className="w-full h-9 bg-[#243244] border border-[#303B4D] rounded-lg px-3 text-xs text-[#F3F4F6] placeholder-[#9CA3AF] focus:border-blue-500 focus:outline-none"
-                />
-              </div>
-            </div>
-
-            <div className="grid grid-cols-2 gap-3">
-              <div>
-                <label className="block text-xs font-medium text-[#9CA3AF] mb-1">School Phone *</label>
-                <input
-                  type="text"
-                  name="phone"
-                  required
-                  value={formData.phone}
-                  onChange={handleChange}
-                  placeholder="9876543210"
-                  className="w-full h-9 bg-[#243244] border border-[#303B4D] rounded-lg px-3 text-xs text-[#F3F4F6] placeholder-[#9CA3AF] focus:border-blue-500 focus:outline-none"
-                />
-              </div>
-              <div>
-                <label className="block text-xs font-medium text-[#9CA3AF] mb-1">School Official Email *</label>
-                <input
-                  type="email"
-                  name="email"
-                  required
-                  value={formData.email}
-                  onChange={handleChange}
-                  placeholder="contact@school.com"
-                  className="w-full h-9 bg-[#243244] border border-[#303B4D] rounded-lg px-3 text-xs text-[#F3F4F6] placeholder-[#9CA3AF] focus:border-blue-500 focus:outline-none"
-                />
-              </div>
-            </div>
-          </div>
-
-          {/* Section 2: Administrator Account Credentials */}
-          <div className="space-y-3 border-b border-[#303B4D] pb-4">
-            <h4 className="text-xs font-semibold text-[#F3F4F6] uppercase tracking-wider flex items-center gap-1.5">
-              <ShieldCheck className="w-3.5 h-3.5 text-blue-400" />
-              <span>2. School Administrator Credentials</span>
-            </h4>
-
             <div>
-              <label className="block text-xs font-medium text-[#9CA3AF] mb-1">Admin Full Name *</label>
+              <label className="block text-xs font-medium text-[#9CA3AF] mb-1">
+                Admin Full Name *
+              </label>
               <input
                 type="text"
                 name="adminFullName"
                 required
                 value={formData.adminFullName}
-                onChange={handleChange}
-                placeholder="e.g. Dr. K. Murthy (Principal)"
-                className="w-full h-9 bg-[#243244] border border-[#303B4D] rounded-lg px-3 text-xs text-[#F3F4F6] placeholder-[#9CA3AF] focus:border-blue-500 focus:outline-none"
+                onChange={(e) => setFormData({ ...formData, adminFullName: e.target.value })}
+                className="w-full h-9 bg-[#243244] border border-[#303B4D] rounded-md px-3 text-xs text-[#F3F4F6]"
               />
             </div>
-
-            <div className="grid grid-cols-2 gap-3">
-              <div>
-                <label className="block text-xs font-medium text-[#9CA3AF] mb-1">Admin ID / Login Username *</label>
-                <input
-                  type="text"
-                  name="adminEmail"
-                  required
-                  value={formData.adminEmail}
-                  onChange={handleChange}
-                  placeholder="admin@school.com or MHS_ADMIN"
-                  className="w-full h-9 bg-[#243244] border border-[#303B4D] rounded-lg px-3 text-xs text-[#F3F4F6] placeholder-[#9CA3AF] focus:border-blue-500 focus:outline-none"
-                />
-              </div>
-              <div>
-                <label className="block text-xs font-medium text-[#9CA3AF] mb-1">Admin Phone *</label>
-                <input
-                  type="text"
-                  name="adminPhone"
-                  required
-                  value={formData.adminPhone}
-                  onChange={handleChange}
-                  placeholder="9876543210"
-                  className="w-full h-9 bg-[#243244] border border-[#303B4D] rounded-lg px-3 text-xs text-[#F3F4F6] placeholder-[#9CA3AF] focus:border-blue-500 focus:outline-none"
-                />
-              </div>
+            <div>
+              <label className="block text-xs font-medium text-[#9CA3AF] mb-1">
+                Admin Login ID / Email *
+              </label>
+              <input
+                type="text"
+                name="adminEmail"
+                required
+                value={formData.adminEmail}
+                onChange={(e) => setFormData({ ...formData, adminEmail: e.target.value })}
+                className="w-full h-9 bg-[#243244] border border-[#303B4D] rounded-md px-3 text-xs text-[#F3F4F6]"
+              />
             </div>
-
-            <div className="grid grid-cols-2 gap-3">
-              <div>
-                <label className="block text-xs font-medium text-[#9CA3AF] mb-1">Password *</label>
-                <input
-                  type="password"
-                  name="adminPassword"
-                  required
-                  value={formData.adminPassword}
-                  onChange={handleChange}
-                  placeholder="••••••••"
-                  className="w-full h-9 bg-[#243244] border border-[#303B4D] rounded-lg px-3 text-xs text-[#F3F4F6] placeholder-[#9CA3AF] focus:border-blue-500 focus:outline-none"
-                />
-              </div>
-              <div>
-                <label className="block text-xs font-medium text-[#9CA3AF] mb-1">Confirm Password *</label>
-                <input
-                  type="password"
-                  name="adminConfirmPassword"
-                  required
-                  value={formData.adminConfirmPassword}
-                  onChange={handleChange}
-                  placeholder="••••••••"
-                  className="w-full h-9 bg-[#243244] border border-[#303B4D] rounded-lg px-3 text-xs text-[#F3F4F6] placeholder-[#9CA3AF] focus:border-blue-500 focus:outline-none"
-                />
-              </div>
+            <div>
+              <label className="block text-xs font-medium text-[#9CA3AF] mb-1">
+                Admin Password *
+              </label>
+              <input
+                type="password"
+                name="adminPassword"
+                required
+                value={formData.adminPassword}
+                onChange={(e) => setFormData({ ...formData, adminPassword: e.target.value })}
+                className="w-full h-9 bg-[#243244] border border-[#303B4D] rounded-md px-3 text-xs text-[#F3F4F6]"
+              />
             </div>
-          </div>
-
-          {/* Section 3: Configuration */}
-          <div className="space-y-3">
-            <h4 className="text-xs font-semibold text-[#F3F4F6] uppercase tracking-wider flex items-center gap-1.5">
-              <Clock className="w-3.5 h-3.5 text-blue-400" />
-              <span>3. System Defaults & Cutoff Settings</span>
-            </h4>
-
-            <div className="grid grid-cols-2 gap-3">
-              <div>
-                <label className="block text-xs font-medium text-[#9CA3AF] mb-1">Academic Year *</label>
-                <input
-                  type="text"
-                  name="academicYearName"
-                  required
-                  value={formData.academicYearName}
-                  onChange={handleChange}
-                  className="w-full h-9 bg-[#243244] border border-[#303B4D] rounded-lg px-3 text-xs text-[#F3F4F6] placeholder-[#9CA3AF] focus:border-blue-500 focus:outline-none"
-                />
-              </div>
-
-              <div>
-                <label className="block text-xs font-medium text-[#9CA3AF] mb-1">SMS Cutoff Time *</label>
-                <input
-                  type="time"
-                  name="attendanceCutoffTime"
-                  required
-                  value={formData.attendanceCutoffTime}
-                  onChange={handleChange}
-                  className="w-full h-9 bg-[#243244] border border-[#303B4D] rounded-lg px-3 text-xs text-[#F3F4F6] placeholder-[#9CA3AF] [color-scheme:dark] focus:border-blue-500 focus:outline-none"
-                />
-              </div>
+            <div>
+              <label className="block text-xs font-medium text-[#9CA3AF] mb-1">
+                Confirm Password *
+              </label>
+              <input
+                type="password"
+                name="adminConfirmPassword"
+                required
+                value={formData.adminConfirmPassword}
+                onChange={(e) =>
+                  setFormData({ ...formData, adminConfirmPassword: e.target.value })
+                }
+                className="w-full h-9 bg-[#243244] border border-[#303B4D] rounded-md px-3 text-xs text-[#F3F4F6]"
+              />
             </div>
           </div>
 
           <button
             type="submit"
-            disabled={isSubmitting}
-            className="w-full h-9 bg-blue-600 hover:bg-blue-500 text-white font-medium text-xs rounded-lg transition-colors flex items-center justify-center gap-2 mt-4 disabled:opacity-50"
+            disabled={isSubmittingSchool}
+            className="w-full h-9 bg-blue-600 hover:bg-blue-500 text-white font-medium text-xs rounded-md transition-colors disabled:opacity-50"
           >
-            <span>{isSubmitting ? "Provisioning Buyer School..." : "Confirm & Provision School License"}</span>
+            {isSubmittingSchool ? 'Provisioning School...' : 'Provision School License'}
           </button>
         </form>
-      </Modal>
-
-      {/* FOLLOW-UP NOTES MODAL */}
-      <Modal
-        isOpen={Boolean(selectedEnquiry)}
-        onClose={() => setSelectedEnquiry(null)}
-        title={`Follow-Up Notes · ${selectedEnquiry?.enquiryId || ''}`}
-      >
-        {selectedEnquiry && (
-          <form onSubmit={handleSaveFollowUpNotes} className="space-y-3.5 text-xs">
-            <div className="p-3 rounded-lg bg-[#243244] border border-[#303B4D] space-y-1">
-              <p className="font-semibold text-[#F3F4F6]">
-                {selectedEnquiry.fullName} ({selectedEnquiry.enquiryType})
-              </p>
-              <p className="text-[#9CA3AF]">{selectedEnquiry.description}</p>
-            </div>
-
-            <div>
-              <label className="block text-xs font-medium text-[#9CA3AF] mb-1">
-                Agent Follow-Up Notes
-              </label>
-              <textarea
-                rows={4}
-                value={followUpNotesDraft}
-                onChange={(e) => setFollowUpNotesDraft(e.target.value)}
-                placeholder="Record call summary, scheduled demo date, or next action..."
-                className="w-full bg-[#243244] border border-[#303B4D] rounded-lg p-3 text-xs text-[#F3F4F6] placeholder-[#9CA3AF] focus:border-blue-500 focus:outline-none"
-              />
-            </div>
-
-            <button
-              type="submit"
-              disabled={isSavingEnquiry}
-              className="w-full h-9 bg-blue-600 hover:bg-blue-500 text-white font-medium text-xs rounded-lg transition-colors disabled:opacity-50"
-            >
-              {isSavingEnquiry ? 'Saving Notes...' : 'Save Follow-Up Notes'}
-            </button>
-          </form>
-        )}
       </Modal>
     </div>
   );
 };
+
+export default AgentDashboardPage;

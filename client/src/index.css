@@ -67,7 +67,9 @@ html[data-theme="light"] .placeholder\:text-\[\#9CA3AF\]::placeholder {
 html[data-theme="light"] .hover\:bg-gray-700:hover,
 html[data-theme="light"] .hover\:bg-\[\#1F2937\]:hover,
 html[data-theme="light"] .hover\:bg-\[\#111827\]:hover,
-html[data-theme="light"] .hover\:bg-\[\#243244\]:hover {
+html[data-theme="light"] .hover\:bg-\[\#243244\]:hover,
+html[data-theme="light"] .hover\:bg-\[\#243244\]\/50:hover,
+html[data-theme="light"] .hover\:bg-\[\#243244\]\/60:hover {
   background-color: #E2E8F0 !important;
 }
 

@@ -7,7 +7,6 @@ import { SchoolCodeEntryPage } from './pages/SchoolCodeEntryPage';
 import { SaasLandingPage } from './pages/SaasLandingPage';
 import { LandingPage } from './pages/LandingPage';
 import { LoginPage } from './pages/LoginPage';
-import { RegisterSchoolPage } from './pages/RegisterSchoolPage';
 import { ForgotPasswordPage } from './pages/ForgotPasswordPage';
 import { ResetPasswordPage } from './pages/ResetPasswordPage';
 
@@ -53,7 +52,7 @@ export function App() {
         <Route path="/admin/login" element={<LoginPage defaultRole="admin" />} />
         <Route path="/staff/login" element={<LoginPage defaultRole="staff" />} />
         <Route path="/login" element={<LoginPage />} />
-        <Route path="/register-school" element={<RegisterSchoolPage />} />
+        <Route path="/register-school" element={<Navigate to="/" replace />} />
         <Route path="/forgot-password" element={<ForgotPasswordPage />} />
         <Route path="/reset-password" element={<ResetPasswordPage />} />
 

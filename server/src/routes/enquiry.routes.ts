@@ -77,6 +77,16 @@ router.post('/', enquiryLimiter, (req, res) => {
     assignedAgent: 'agent@pssr.com',
     assignedAgentName: 'PSSR Authorized Agent',
     followUpNotes: '',
+    internalNotes: '',
+    followUpHistory: [
+      {
+        id: crypto.randomUUID(),
+        action: 'Enquiry Received',
+        note: `Submitted via public website (${enquiryType})`,
+        by: 'System',
+        createdAt: nowIso
+      }
+    ],
     createdAt: nowIso,
     updatedAt: nowIso
   };

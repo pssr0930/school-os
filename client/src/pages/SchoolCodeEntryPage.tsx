@@ -135,19 +135,17 @@ export const SchoolCodeEntryPage: React.FC = () => {
         <div className="flex items-center gap-3 text-xs font-medium text-[#9CA3AF]">
           <ThemeToggle compact />
           <button
+            onClick={() => navigate('/')}
+            className="flex items-center gap-1.5 bg-[#1F2937] hover:bg-gray-700 text-[#F3F4F6] border border-[#303B4D] px-3.5 py-1.5 rounded-lg transition-colors"
+          >
+            <span>Back to Home</span>
+          </button>
+          <button
             onClick={() => navigate('/agent/login')}
             className="hidden sm:flex items-center gap-1.5 text-[#9CA3AF] hover:text-[#F3F4F6] transition-colors py-1.5 px-3 rounded-lg hover:bg-[#1F2937]"
           >
             <Sparkles className="w-3.5 h-3.5 text-blue-400" />
             <span>Agent Portal</span>
-          </button>
-
-          <button
-            onClick={() => navigate('/register-school')}
-            className="flex items-center gap-1.5 bg-[#1F2937] hover:bg-gray-700 text-[#F3F4F6] border border-[#303B4D] px-3.5 py-1.5 rounded-lg transition-colors"
-          >
-            <Building2 className="w-3.5 h-3.5" />
-            <span>Register School</span>
           </button>
         </div>
       </header>
