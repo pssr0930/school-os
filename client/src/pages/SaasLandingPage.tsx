@@ -24,6 +24,7 @@ import { ThemeToggle } from '../components/ThemeToggle';
 
 interface CarouselSlide {
   number: string;
+  shortLabel: string;
   title: string;
   description: string;
   image: string;
@@ -41,6 +42,7 @@ interface VerifiedSchool {
 const CAROUSEL_SLIDES: CarouselSlide[] = [
   {
     number: '01',
+    shortLabel: 'Dashboard',
     title: 'School Dashboard',
     description:
       'A unified daily overview of enrolled students, teaching staff, attendance health, today’s fee collection, and items requiring attention.',
@@ -49,6 +51,7 @@ const CAROUSEL_SLIDES: CarouselSlide[] = [
   },
   {
     number: '02',
+    shortLabel: 'Students',
     title: 'Student Management',
     description:
       'Centralized student directory with class-wise filtering, registration numbers, parent contact details, attendance rate, and fee status.',
@@ -57,6 +60,7 @@ const CAROUSEL_SLIDES: CarouselSlide[] = [
   },
   {
     number: '03',
+    shortLabel: 'Attendance',
     title: 'Attendance Management',
     description:
       'Class and section attendance marking with one-click Present, Absent, and Late toggles, bulk actions, and parent absence SMS alerts.',
@@ -65,6 +69,7 @@ const CAROUSEL_SLIDES: CarouselSlide[] = [
   },
   {
     number: '04',
+    shortLabel: 'Fees',
     title: 'Fee Management',
     description:
       'Track total revenue collected, outstanding dues, payment method distribution across UPI and cash, and class-wise fee progress.',
@@ -73,6 +78,7 @@ const CAROUSEL_SLIDES: CarouselSlide[] = [
   },
   {
     number: '05',
+    shortLabel: 'Staff',
     title: 'Staff Management',
     description:
       'Organize teaching and non-teaching staff records, employee IDs, designations, login credentials, and role-based permissions.',
@@ -82,12 +88,55 @@ const CAROUSEL_SLIDES: CarouselSlide[] = [
 ];
 
 const NAV_SECTIONS = [
-  { id: 'what-is-school-os', label: 'What is School OS' },
-  { id: 'explore', label: 'Explore School OS' },
+  { id: 'what-is-school-os', label: 'Overview' },
+  { id: 'explore', label: 'Product Tour' },
   { id: 'features', label: 'Features' },
-  { id: 'collaborations', label: 'Collaborations' },
-  { id: 'pssr', label: 'PSSR Technologies' },
-  { id: 'contact', label: 'Contact' }
+  { id: 'pssr', label: 'PSSR Technologies' }
+];
+
+const SCHOOL_OS_FEATURES = [
+  {
+    number: '01',
+    title: 'Student Management',
+    description:
+      'Maintain admissions, registration numbers, parent phone numbers, class assignments, and year-end promotions in one searchable directory.',
+    slideIndex: 1
+  },
+  {
+    number: '02',
+    title: 'Attendance Management',
+    description:
+      'Mark Present, Absent, or Late status per class and date, monitor unmarked registers, and trigger automated parent absence SMS alerts.',
+    slideIndex: 2
+  },
+  {
+    number: '03',
+    title: 'Fee Management',
+    description:
+      'Configure class-wise tuition, admission, exam, and book fees, apply approved concessions, and track targets against outstanding dues.',
+    slideIndex: 3
+  },
+  {
+    number: '04',
+    title: 'Payment Management',
+    description:
+      'Record UPI/QR, bank transfer, and cash payments with transaction references and generate printable A4 dual-copy receipts.',
+    slideIndex: 3
+  },
+  {
+    number: '05',
+    title: 'Staff Management',
+    description:
+      'Manage teaching and non-teaching staff with dedicated employee IDs, credentials, and granular role-based permission controls.',
+    slideIndex: 4
+  },
+  {
+    number: '06',
+    title: 'School Administration',
+    description:
+      'Customize school branding, academic years, SMS cutoff times, and parent broadcast campaigns—isolated per campus code.',
+    slideIndex: 0
+  }
 ];
 
 const PSSR_SERVICES = [
@@ -212,7 +261,11 @@ export const SaasLandingPage: React.FC = () => {
     const fetchVerifiedSchools = async () => {
       try {
         const res = await api.get('/schools/public-list');
-        if (res.data.success && Array.isArray(res.data.schools) && res.data.schools.length > 0) {
+        if (
+          res.data.success &&
+          Array.isArray(res.data.schools) &&
+          res.data.schools.length > 0
+        ) {
           setVerifiedSchools(res.data.schools);
         }
       } catch {
@@ -302,7 +355,9 @@ export const SaasLandingPage: React.FC = () => {
       return;
     }
     if (enquiryForm.description.trim().length < 10) {
-      setEnquiryError('Please describe your project or requirement (at least 10 characters).');
+      setEnquiryError(
+        'Please describe your project or requirement (at least 10 characters).'
+      );
       return;
     }
 
@@ -335,7 +390,9 @@ export const SaasLandingPage: React.FC = () => {
           website: ''
         });
       } else {
-        setEnquiryError(res.data?.message || 'Unable to submit enquiry. Please try again.');
+        setEnquiryError(
+          res.data?.message || 'Unable to submit enquiry. Please try again.'
+        );
       }
     } catch (err: any) {
       const serverMsg = err.response?.data?.message;
@@ -350,17 +407,36 @@ export const SaasLandingPage: React.FC = () => {
 
   const activeSlide = CAROUSEL_SLIDES[currentSlide];
 
+  // Unified Section Surface Tokens
+  const surfacePrimary = isLight
+    ? 'bg-white text-[#0A1628] border-slate-200'
+    : 'bg-[#0A1628] text-white border-slate-800';
+  const surfaceSecondary = isLight
+    ? 'bg-[#F8FAFC] text-[#0A1628] border-slate-200'
+    : 'bg-[#0F1E36] text-white border-slate-800';
+  const cardSurface = isLight
+    ? 'bg-white border-slate-200'
+    : 'bg-[#111E35] border-slate-800';
+  const mutedText = isLight ? 'text-slate-600' : 'text-slate-300';
+  const subtleText = isLight ? 'text-slate-500' : 'text-slate-400';
+  const headingText = isLight ? 'text-[#0A1628]' : 'text-white';
+  const accentText = isLight ? 'text-blue-700' : 'text-blue-400';
+
   return (
-    <div className="min-h-screen bg-white text-slate-900 font-sans antialiased overflow-x-hidden">
+    <div
+      className={`min-h-screen font-sans antialiased overflow-x-hidden transition-colors ${
+        isLight ? 'bg-white text-[#0A1628]' : 'bg-[#0A1628] text-white'
+      }`}
+    >
       {/* CLEAN NAVIGATION BAR */}
       <header
-        className={`sticky top-0 z-40 border-b transition-colors ${
+        className={`sticky top-0 z-40 border-b backdrop-blur-sm transition-colors ${
           isLight
-            ? 'bg-white/95 backdrop-blur-sm border-slate-200'
-            : 'bg-[#0A1628]/95 backdrop-blur-sm border-slate-800'
+            ? 'bg-white/95 border-slate-200'
+            : 'bg-[#0A1628]/95 border-slate-800'
         }`}
       >
-        <div className="max-w-[1280px] mx-auto px-5 sm:px-8 h-16 flex items-center justify-between gap-4">
+        <div className="max-w-[1200px] mx-auto px-5 sm:px-8 h-16 flex items-center justify-between gap-4">
           {/* Brand */}
           <button
             type="button"
@@ -372,24 +448,18 @@ export const SaasLandingPage: React.FC = () => {
             </div>
             <div>
               <span
-                className={`font-['Plus_Jakarta_Sans',sans-serif] font-bold text-[15px] tracking-tight block leading-tight ${
-                  isLight ? 'text-[#0A1628]' : 'text-white'
-                }`}
+                className={`font-['Plus_Jakarta_Sans',sans-serif] font-bold text-[15px] tracking-tight block leading-tight ${headingText}`}
               >
                 School OS
               </span>
-              <span
-                className={`text-[11px] font-medium block leading-tight ${
-                  isLight ? 'text-slate-500' : 'text-slate-400'
-                }`}
-              >
+              <span className={`text-[11px] font-medium block leading-tight ${subtleText}`}>
                 by PSSR Technologies
               </span>
             </div>
           </button>
 
-          {/* Desktop Navigation Links */}
-          <nav className="hidden xl:flex items-center gap-1 text-[13px] font-medium">
+          {/* Desktop Navigation Links (4 concise items) */}
+          <nav className="hidden lg:flex items-center gap-1 text-[13px] font-medium">
             {NAV_SECTIONS.map((item) => {
               const isActive = activeNav === item.id;
               return (
@@ -397,7 +467,7 @@ export const SaasLandingPage: React.FC = () => {
                   key={item.id}
                   type="button"
                   onClick={() => scrollToSection(item.id)}
-                  className={`px-3 py-1.5 rounded transition-colors relative ${
+                  className={`px-3.5 py-1.5 rounded transition-colors relative ${
                     isLight
                       ? isActive
                         ? 'text-[#0A1628] font-semibold'
@@ -409,7 +479,7 @@ export const SaasLandingPage: React.FC = () => {
                 >
                   {item.label}
                   {isActive && (
-                    <span className="absolute bottom-0 left-3 right-3 h-[2px] bg-blue-600" />
+                    <span className="absolute bottom-0 left-3.5 right-3.5 h-[2px] bg-blue-600" />
                   )}
                 </button>
               );
@@ -461,7 +531,7 @@ export const SaasLandingPage: React.FC = () => {
         {/* Mobile Drawer */}
         {mobileMenuOpen && (
           <div
-            className={`xl:hidden border-t px-5 py-4 space-y-1 ${
+            className={`lg:hidden border-t px-5 py-4 space-y-1 ${
               isLight ? 'border-slate-200 bg-white' : 'border-slate-800 bg-[#0A1628]'
             }`}
           >
@@ -512,108 +582,97 @@ export const SaasLandingPage: React.FC = () => {
         )}
       </header>
 
-      {/* 1. HERO SECTION — CLEAN AND PRODUCT-FOCUSED (NO SCREENSHOTS OR COLLAGES) */}
-      <section
-        className={`border-b transition-colors ${
-          isLight
-            ? 'bg-white text-[#0A1628] border-slate-200'
-            : 'bg-[#0A1628] text-white border-slate-800'
-        }`}
-      >
-        <div className="max-w-[1040px] mx-auto px-5 sm:px-8 py-20 sm:py-28 lg:py-32">
-          <div className="space-y-7">
-            <div className="flex items-center gap-2.5">
-              <span className="w-6 h-[2px] bg-blue-600 shrink-0" />
-              <span
-                className={`text-xs font-semibold uppercase tracking-[0.16em] ${
-                  isLight ? 'text-blue-700' : 'text-blue-400'
-                }`}
-              >
-                School OS · By PSSR Technologies
-              </span>
-            </div>
-
-            <h1
-              className={`font-['Plus_Jakarta_Sans',sans-serif] text-4xl sm:text-5xl lg:text-[56px] font-bold tracking-[-0.03em] leading-[1.08] max-w-3xl ${
-                isLight ? 'text-[#0A1628]' : 'text-white'
-              }`}
-            >
-              A Smarter Way to Manage Your School.
-            </h1>
-
-            <p
-              className={`text-lg sm:text-xl leading-[1.65] max-w-2xl ${
-                isLight ? 'text-slate-600' : 'text-slate-300'
-              }`}
-            >
-              School OS is an integrated school management platform designed to simplify everyday school operations. From student records and attendance to fee collection and staff management, bring everything together in one organized system.
-            </p>
-
-            <div className="flex flex-wrap items-center gap-4 pt-2">
-              <button
-                type="button"
-                onClick={() => scrollToSection('explore')}
-                className="h-12 inline-flex items-center gap-2 px-7 bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold rounded transition-colors"
-              >
-                <span>Explore School OS</span>
-                <ArrowRight className="w-4 h-4" />
-              </button>
-
-              <button
-                type="button"
-                onClick={() => scrollToSection('contact')}
-                className={`h-12 inline-flex items-center gap-2 px-7 border text-sm font-medium rounded transition-colors ${
-                  isLight
-                    ? 'bg-slate-50 hover:bg-slate-100 text-slate-800 border-slate-300'
-                    : 'bg-slate-900/60 hover:bg-slate-800 text-slate-100 border-slate-700'
-                }`}
-              >
-                <span>Contact Us</span>
-              </button>
-            </div>
-
-            <div
-              className={`pt-8 mt-4 border-t grid grid-cols-1 sm:grid-cols-3 gap-6 text-sm ${
-                isLight
-                  ? 'border-slate-200 text-slate-600'
-                  : 'border-slate-800 text-slate-400'
-              }`}
-            >
-              <div>
+      {/* 1. HERO SECTION — CLEAN, BALANCED & PRODUCT-FOCUSED (NO SCREENSHOTS) */}
+      <section className={`border-b transition-colors ${surfacePrimary}`}>
+        <div className="max-w-[1200px] mx-auto px-5 sm:px-8 py-16 sm:py-24 lg:py-28">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+            {/* Left Main Pitch (7 cols) */}
+            <div className="lg:col-span-7 space-y-6">
+              <div className="flex items-center gap-2.5">
+                <span className="w-6 h-[2px] bg-blue-600 shrink-0" />
                 <span
-                  className={`block font-semibold mb-1 ${
-                    isLight ? 'text-[#0A1628]' : 'text-slate-100'
-                  }`}
+                  className={`text-xs font-semibold uppercase tracking-[0.16em] ${accentText}`}
                 >
-                  Centralized Records
-                </span>
-                <span className="text-xs leading-relaxed">
-                  Students, classes, parents, and staff organized in a single source of truth.
+                  School OS · By PSSR Technologies
                 </span>
               </div>
-              <div>
-                <span
-                  className={`block font-semibold mb-1 ${
-                    isLight ? 'text-[#0A1628]' : 'text-slate-100'
+
+              <h1
+                className={`font-['Plus_Jakarta_Sans',sans-serif] text-4xl sm:text-5xl lg:text-[52px] font-bold tracking-[-0.03em] leading-[1.08] ${headingText}`}
+              >
+                A Smarter Way to Manage Your School.
+              </h1>
+
+              <p className={`text-base sm:text-lg leading-[1.7] max-w-2xl ${mutedText}`}>
+                School OS is an integrated school management platform designed to simplify everyday school operations. From student records and attendance to fee collection and staff management, bring everything together in one organized system.
+              </p>
+
+              <div className="flex flex-wrap items-center gap-3.5 pt-2">
+                <button
+                  type="button"
+                  onClick={() => scrollToSection('explore')}
+                  className="h-11 inline-flex items-center gap-2 px-6 bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold rounded transition-colors"
+                >
+                  <span>Explore School OS</span>
+                  <ArrowRight className="w-4 h-4" />
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => scrollToSection('contact')}
+                  className={`h-11 inline-flex items-center gap-2 px-6 border text-sm font-medium rounded transition-colors ${
+                    isLight
+                      ? 'bg-slate-50 hover:bg-slate-100 text-slate-800 border-slate-300'
+                      : 'bg-slate-900/60 hover:bg-slate-800 text-slate-100 border-slate-700'
                   }`}
                 >
-                  Daily Operations
-                </span>
-                <span className="text-xs leading-relaxed">
-                  Classroom attendance, fee receipts, and SMS updates built for daily speed.
-                </span>
+                  <span>Contact Us</span>
+                </button>
               </div>
-              <div>
-                <span
-                  className={`block font-semibold mb-1 ${
-                    isLight ? 'text-[#0A1628]' : 'text-slate-100'
-                  }`}
-                >
-                  Role-Based Access
-                </span>
-                <span className="text-xs leading-relaxed">
-                  Dedicated portals for school administrators, teachers, and operations agents.
-                </span>
+            </div>
+
+            {/* Right Structured Summary Panel (5 cols — text-based architectural index, no screenshots) */}
+            <div className="lg:col-span-5">
+              <div
+                className={`rounded-lg border divide-y ${cardSurface} ${
+                  isLight ? 'divide-slate-200' : 'divide-slate-800'
+                }`}
+              >
+                <div className="p-5 space-y-1">
+                  <span className={`font-mono text-[11px] font-semibold ${accentText}`}>
+                    01 · CENTRALIZED RECORDS
+                  </span>
+                  <h2 className={`text-sm font-semibold ${headingText}`}>
+                    Students, Classes &amp; Parent Directory
+                  </h2>
+                  <p className={`text-xs leading-relaxed ${mutedText}`}>
+                    Unified student profiles, class rosters, and guardian contacts without duplicate spreadsheets.
+                  </p>
+                </div>
+
+                <div className="p-5 space-y-1">
+                  <span className={`font-mono text-[11px] font-semibold ${accentText}`}>
+                    02 · DAILY OPERATIONS
+                  </span>
+                  <h2 className={`text-sm font-semibold ${headingText}`}>
+                    Attendance, Fees &amp; Dual-Copy Receipts
+                  </h2>
+                  <p className={`text-xs leading-relaxed ${mutedText}`}>
+                    Fast classroom roll call, absence SMS alerts, and clear UPI, bank, and cash fee ledgers.
+                  </p>
+                </div>
+
+                <div className="p-5 space-y-1">
+                  <span className={`font-mono text-[11px] font-semibold ${accentText}`}>
+                    03 · ROLE-BASED PORTALS
+                  </span>
+                  <h2 className={`text-sm font-semibold ${headingText}`}>
+                    Dedicated Admin &amp; Teacher Access
+                  </h2>
+                  <p className={`text-xs leading-relaxed ${mutedText}`}>
+                    Each school operates under its own campus code with granular staff permissions.
+                  </p>
+                </div>
               </div>
             </div>
           </div>
@@ -623,53 +682,57 @@ export const SaasLandingPage: React.FC = () => {
       {/* 2. WHAT IS SCHOOL OS? */}
       <section
         id="what-is-school-os"
-        className="bg-[#F8FAFC] py-16 sm:py-22 border-b border-slate-200 scroll-mt-16"
+        className={`py-16 sm:py-20 border-b scroll-mt-16 transition-colors ${surfaceSecondary}`}
       >
-        <div className="max-w-[1280px] mx-auto px-5 sm:px-8">
-          <Reveal className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-start">
+        <div className="max-w-[1200px] mx-auto px-5 sm:px-8">
+          <Reveal className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
             <div className="lg:col-span-5 space-y-4">
               <div className="flex items-center gap-2.5">
                 <span className="w-6 h-[2px] bg-blue-600 shrink-0" />
-                <span className="text-xs font-semibold uppercase tracking-[0.14em] text-blue-700">
+                <span
+                  className={`text-xs font-semibold uppercase tracking-[0.14em] ${accentText}`}
+                >
                   What Is School OS?
                 </span>
               </div>
-              <h2 className="font-['Plus_Jakarta_Sans',sans-serif] text-3xl sm:text-4xl font-bold text-[#0A1628] tracking-[-0.025em] leading-tight">
+              <h2
+                className={`font-['Plus_Jakarta_Sans',sans-serif] text-3xl sm:text-4xl font-bold tracking-[-0.025em] leading-tight ${headingText}`}
+              >
                 One Operating System for Everyday School Administration.
               </h2>
-              <p className="text-base text-slate-600 leading-[1.7]">
-                Most schools run on a patchwork of paper registers, separate spreadsheets, and disconnected billing tools. That makes simple questions—like which classes have unmarked attendance or which students have pending term fees—harder to answer than they should be.
+              <p className={`text-base leading-[1.7] ${mutedText}`}>
+                Most schools run on a mix of paper registers, separate spreadsheets, and disconnected billing tools—making simple daily questions harder to answer than they should be.
               </p>
             </div>
 
-            <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-6">
-              <div className="bg-white border border-slate-200 rounded-lg p-6 space-y-2">
-                <span className="font-mono text-xs font-semibold text-blue-600">01</span>
-                <h3 className="text-base font-semibold text-[#0A1628]">
-                  Why Centralize Operations
+            <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-3 gap-5">
+              <div className={`rounded-lg border p-5 space-y-2 ${cardSurface}`}>
+                <span className={`font-mono text-xs font-semibold ${accentText}`}>01</span>
+                <h3 className={`text-sm font-semibold ${headingText}`}>
+                  Centralized System
                 </h3>
-                <p className="text-sm text-slate-600 leading-relaxed">
-                  When student profiles, attendance logs, and fee ledgers live in one system, administrators never have to reconcile duplicate lists across departments.
+                <p className={`text-xs leading-relaxed ${mutedText}`}>
+                  Student profiles, attendance logs, and fee ledgers live together so departments never reconcile duplicate lists.
                 </p>
               </div>
 
-              <div className="bg-white border border-slate-200 rounded-lg p-6 space-y-2">
-                <span className="font-mono text-xs font-semibold text-blue-600">02</span>
-                <h3 className="text-base font-semibold text-[#0A1628]">
-                  Simplifying Daily Work
+              <div className={`rounded-lg border p-5 space-y-2 ${cardSurface}`}>
+                <span className={`font-mono text-xs font-semibold ${accentText}`}>02</span>
+                <h3 className={`text-sm font-semibold ${headingText}`}>
+                  Simpler Daily Work
                 </h3>
-                <p className="text-sm text-slate-600 leading-relaxed">
-                  Teachers mark attendance in seconds, office staff issue dual-copy fee receipts immediately, and principals see school-wide status in real time.
+                <p className={`text-xs leading-relaxed ${mutedText}`}>
+                  Teachers mark attendance in seconds, office staff issue fee receipts immediately, and principals see live status.
                 </p>
               </div>
 
-              <div className="bg-white border border-slate-200 rounded-lg p-6 space-y-2 sm:col-span-2">
-                <span className="font-mono text-xs font-semibold text-blue-600">03</span>
-                <h3 className="text-base font-semibold text-[#0A1628]">
-                  Connected Across Every Role
+              <div className={`rounded-lg border p-5 space-y-2 ${cardSurface}`}>
+                <span className={`font-mono text-xs font-semibold ${accentText}`}>03</span>
+                <h3 className={`text-sm font-semibold ${headingText}`}>
+                  Connected Roles
                 </h3>
-                <p className="text-sm text-slate-600 leading-relaxed">
-                  Each school receives its own dedicated campus portal with separate sign-in flows for Administrators and Staff/Teachers, governed by granular permissions so every team member sees exactly what they need.
+                <p className={`text-xs leading-relaxed ${mutedText}`}>
+                  Separate Administrator and Staff portals ensure every team member sees the exact tools they need.
                 </p>
               </div>
             </div>
@@ -680,43 +743,51 @@ export const SaasLandingPage: React.FC = () => {
       {/* 3. PRODUCT SCREENSHOT CAROUSEL — "EXPLORE SCHOOL OS" */}
       <section
         id="explore"
-        className="bg-white py-16 sm:py-22 border-b border-slate-200 scroll-mt-16"
+        className={`py-16 sm:py-20 border-b scroll-mt-16 transition-colors ${surfacePrimary}`}
       >
-        <div className="max-w-[1280px] mx-auto px-5 sm:px-8">
+        <div className="max-w-[1200px] mx-auto px-5 sm:px-8">
           <Reveal>
-            {/* Header & Controls */}
-            <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-8">
+            {/* Header + Slide Tabs */}
+            <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-6">
               <div className="space-y-3 max-w-2xl">
                 <div className="flex items-center gap-2.5">
                   <span className="w-6 h-[2px] bg-blue-600 shrink-0" />
-                  <span className="text-xs font-semibold uppercase tracking-[0.14em] text-blue-700">
+                  <span
+                    className={`text-xs font-semibold uppercase tracking-[0.14em] ${accentText}`}
+                  >
                     Inside the Application
                   </span>
                 </div>
-                <h2 className="font-['Plus_Jakarta_Sans',sans-serif] text-3xl sm:text-4xl font-bold text-[#0A1628] tracking-[-0.025em]">
+                <h2
+                  className={`font-['Plus_Jakarta_Sans',sans-serif] text-3xl sm:text-4xl font-bold tracking-[-0.025em] ${headingText}`}
+                >
                   Explore School OS
                 </h2>
-                <p className="text-base text-slate-600 leading-relaxed">
+                <p className={`text-base leading-relaxed ${mutedText}`}>
                   Step through the live School OS modules used by school administrators and staff.
                 </p>
               </div>
 
-              {/* Carousel Arrow & Autoplay Controls */}
+              {/* Arrow + Autoplay Controls */}
               <div className="flex items-center gap-2 shrink-0">
                 <button
                   type="button"
                   onClick={() => setIsAutoPlaying((prev) => !prev)}
-                  className="h-9 px-3 rounded border border-slate-300 bg-white hover:bg-slate-50 text-xs font-medium text-slate-700 inline-flex items-center gap-1.5 transition-colors"
+                  className={`h-9 px-3 rounded border text-xs font-medium inline-flex items-center gap-1.5 transition-colors ${
+                    isLight
+                      ? 'border-slate-300 bg-white hover:bg-slate-50 text-slate-700'
+                      : 'border-slate-700 bg-slate-900 hover:bg-slate-800 text-slate-200'
+                  }`}
                   aria-label={isAutoPlaying ? 'Pause slideshow' : 'Play slideshow'}
                 >
                   {isAutoPlaying ? (
                     <>
-                      <Pause className="w-3.5 h-3.5 text-slate-600" />
+                      <Pause className="w-3.5 h-3.5" />
                       <span>Pause</span>
                     </>
                   ) : (
                     <>
-                      <Play className="w-3.5 h-3.5 text-blue-600" />
+                      <Play className="w-3.5 h-3.5 text-blue-500" />
                       <span>Auto</span>
                     </>
                   )}
@@ -724,7 +795,11 @@ export const SaasLandingPage: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => handleManualSlide(currentSlide - 1)}
-                  className="h-9 w-9 rounded border border-slate-300 bg-white hover:border-blue-600 hover:text-blue-600 text-slate-700 inline-flex items-center justify-center transition-colors"
+                  className={`h-9 w-9 rounded border inline-flex items-center justify-center transition-colors ${
+                    isLight
+                      ? 'border-slate-300 bg-white hover:border-blue-600 hover:text-blue-600 text-slate-700'
+                      : 'border-slate-700 bg-slate-900 hover:border-blue-400 hover:text-blue-400 text-slate-200'
+                  }`}
                   aria-label="Previous screenshot"
                 >
                   <ChevronLeft className="w-4 h-4" />
@@ -732,7 +807,11 @@ export const SaasLandingPage: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => handleManualSlide(currentSlide + 1)}
-                  className="h-9 w-9 rounded border border-slate-300 bg-white hover:border-blue-600 hover:text-blue-600 text-slate-700 inline-flex items-center justify-center transition-colors"
+                  className={`h-9 w-9 rounded border inline-flex items-center justify-center transition-colors ${
+                    isLight
+                      ? 'border-slate-300 bg-white hover:border-blue-600 hover:text-blue-600 text-slate-700'
+                      : 'border-slate-700 bg-slate-900 hover:border-blue-400 hover:text-blue-400 text-slate-200'
+                  }`}
                   aria-label="Next screenshot"
                 >
                   <ChevronRight className="w-4 h-4" />
@@ -740,13 +819,45 @@ export const SaasLandingPage: React.FC = () => {
               </div>
             </div>
 
+            {/* Clean 5-Module Selector Bar */}
+            <div className="grid grid-cols-2 sm:grid-cols-5 gap-2 mb-5">
+              {CAROUSEL_SLIDES.map((slide, idx) => {
+                const isActive = idx === currentSlide;
+                return (
+                  <button
+                    key={slide.number}
+                    type="button"
+                    onClick={() => handleManualSlide(idx)}
+                    aria-label={`Show ${slide.title}`}
+                    className={`h-10 px-3 rounded border text-xs font-medium flex items-center gap-2 transition-colors text-left ${
+                      isActive
+                        ? 'bg-blue-600 text-white border-blue-600'
+                        : isLight
+                          ? 'bg-[#F8FAFC] hover:bg-slate-100 text-slate-700 border-slate-200'
+                          : 'bg-[#111E35] hover:bg-slate-800 text-slate-300 border-slate-800'
+                    }`}
+                  >
+                    <span
+                      className={`font-mono text-[11px] font-bold ${
+                        isActive ? 'text-blue-100' : accentText
+                      }`}
+                    >
+                      {slide.number}
+                    </span>
+                    <span className="truncate">{slide.shortLabel}</span>
+                  </button>
+                );
+              })}
+            </div>
+
             {/* Carousel Main Frame */}
             <div
               onMouseEnter={() => setIsCarouselHovered(true)}
               onMouseLeave={() => setIsCarouselHovered(false)}
-              className="rounded-lg border border-slate-300 bg-[#0D1117] overflow-hidden shadow-[0_20px_50px_-15px_rgba(15,23,42,0.16)]"
+              className={`rounded-lg border bg-[#0D1117] overflow-hidden shadow-[0_20px_50px_-15px_rgba(15,23,42,0.2)] ${
+                isLight ? 'border-slate-300' : 'border-slate-700'
+              }`}
             >
-              {/* Window Chrome Header */}
               <div className="h-9 px-4 flex items-center justify-between border-b bg-[#111927] border-slate-800">
                 <div className="flex items-center gap-1.5">
                   <span className="w-2.5 h-2.5 rounded-full bg-slate-600" />
@@ -766,7 +877,6 @@ export const SaasLandingPage: React.FC = () => {
                 </button>
               </div>
 
-              {/* Sliding Viewport */}
               <div
                 onClick={() => setLightboxIndex(currentSlide)}
                 role="button"
@@ -797,209 +907,114 @@ export const SaasLandingPage: React.FC = () => {
               </div>
             </div>
 
-            {/* Active Slide Caption + Pagination Indicators */}
-            <div className="mt-6 flex flex-col lg:flex-row lg:items-center justify-between gap-5">
-              <div className="space-y-1 max-w-2xl">
+            {/* Active Slide Caption */}
+            <div className="mt-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div className="space-y-1 max-w-3xl">
                 <div className="flex items-center gap-2">
-                  <span className="font-mono text-xs font-bold text-blue-600">
+                  <span className={`font-mono text-xs font-bold ${accentText}`}>
                     {activeSlide.number}
                   </span>
-                  <h3 className="text-lg font-bold text-[#0A1628]">
+                  <h3 className={`text-base font-bold ${headingText}`}>
                     {activeSlide.title}
                   </h3>
                 </div>
-                <p className="text-sm text-slate-600 leading-relaxed">
+                <p className={`text-sm leading-relaxed ${mutedText}`}>
                   {activeSlide.description}
                 </p>
               </div>
 
-              {/* Pagination Buttons */}
-              <div className="flex flex-wrap items-center gap-2">
-                {CAROUSEL_SLIDES.map((slide, idx) => {
-                  const isActive = idx === currentSlide;
-                  return (
-                    <button
-                      key={slide.number}
-                      type="button"
-                      onClick={() => handleManualSlide(idx)}
-                      aria-label={`Show ${slide.title}`}
-                      className={`h-8 px-3 rounded text-xs font-medium border transition-colors ${
-                        isActive
-                          ? 'bg-[#0A1628] text-white border-[#0A1628]'
-                          : 'bg-slate-50 hover:bg-slate-100 text-slate-700 border-slate-200'
-                      }`}
-                    >
-                      <span className="font-mono mr-1.5 opacity-75">
-                        {slide.number}
-                      </span>
-                      <span className="hidden sm:inline">{slide.title}</span>
-                    </button>
-                  );
-                })}
-              </div>
+              <button
+                type="button"
+                onClick={() => setLightboxIndex(currentSlide)}
+                className={`h-9 px-4 rounded border text-xs font-semibold inline-flex items-center gap-2 shrink-0 transition-colors ${
+                  isLight
+                    ? 'border-slate-300 bg-white hover:border-blue-600 hover:text-blue-600 text-slate-700'
+                    : 'border-slate-700 bg-slate-900 hover:border-blue-400 hover:text-blue-400 text-slate-200'
+                }`}
+              >
+                <Maximize2 className="w-3.5 h-3.5" />
+                <span>View Full Screen</span>
+              </button>
             </div>
           </Reveal>
         </div>
       </section>
 
-      {/* 4. FEATURES SECTION — VARIED LAYOUTS FOR ALL 6 MODULES */}
+      {/* 4. FEATURES SECTION — STRUCTURED 2×3 ARCHITECTURAL MATRIX */}
       <section
         id="features"
-        className="bg-[#F8FAFC] py-16 sm:py-22 border-b border-slate-200 scroll-mt-16"
+        className={`py-16 sm:py-20 border-b scroll-mt-16 transition-colors ${surfaceSecondary}`}
       >
-        <div className="max-w-[1280px] mx-auto px-5 sm:px-8 space-y-14">
-          <Reveal>
-            <div className="max-w-2xl space-y-3">
+        <div className="max-w-[1200px] mx-auto px-5 sm:px-8 space-y-10">
+          <Reveal className="flex flex-col md:flex-row md:items-end justify-between gap-4">
+            <div className="space-y-3 max-w-2xl">
               <div className="flex items-center gap-2.5">
                 <span className="w-6 h-[2px] bg-blue-600 shrink-0" />
-                <span className="text-xs font-semibold uppercase tracking-[0.14em] text-blue-700">
+                <span
+                  className={`text-xs font-semibold uppercase tracking-[0.14em] ${accentText}`}
+                >
                   Core Capabilities
                 </span>
               </div>
-              <h2 className="font-['Plus_Jakarta_Sans',sans-serif] text-3xl sm:text-4xl font-bold text-[#0A1628] tracking-[-0.025em]">
+              <h2
+                className={`font-['Plus_Jakarta_Sans',sans-serif] text-3xl sm:text-4xl font-bold tracking-[-0.025em] ${headingText}`}
+              >
                 Built for Every Part of School Operations
               </h2>
-              <p className="text-base text-slate-600 leading-relaxed">
-                Six integrated modules that keep academic records, daily attendance, and financial ledgers aligned.
-              </p>
             </div>
+            <p className={`text-sm max-w-md leading-relaxed ${mutedText}`}>
+              Six integrated modules keeping academic records, daily attendance, and financial ledgers aligned.
+            </p>
           </Reveal>
 
-          {/* Layout Group A: Student Management & Attendance Management (Asymmetric Editorial Split) */}
-          <Reveal className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
-            <div className="lg:col-span-7 bg-white border border-slate-200 rounded-lg p-7 sm:p-8 flex flex-col justify-between gap-6">
-              <div className="space-y-3">
-                <span className="font-mono text-xs font-bold text-blue-600">
-                  01 · STUDENT MANAGEMENT
-                </span>
-                <h3 className="font-['Plus_Jakarta_Sans',sans-serif] text-2xl font-bold text-[#0A1628]">
-                  Organized Student Profiles &amp; Class Directories
-                </h3>
-                <p className="text-sm sm:text-base text-slate-600 leading-relaxed">
-                  Maintain admissions, registration numbers, parent phone numbers, class and section assignments, and year-end class promotions in one searchable directory.
-                </p>
-              </div>
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-4 border-t border-slate-200 text-xs text-slate-700">
-                <div>
-                  <span className="font-semibold text-[#0A1628] block mb-0.5">
-                    LKG to Class 10
-                  </span>
-                  Filter by grade, section, or fee status
-                </div>
-                <div>
-                  <span className="font-semibold text-[#0A1628] block mb-0.5">
-                    Parent Linkage
-                  </span>
-                  Direct guardian contact on every profile
-                </div>
-                <div>
-                  <span className="font-semibold text-[#0A1628] block mb-0.5">
-                    Class Promotion
-                  </span>
-                  Promote cohorts cleanly across terms
-                </div>
-              </div>
-            </div>
-
-            <div className="lg:col-span-5 bg-[#0A1628] text-white border border-slate-800 rounded-lg p-7 sm:p-8 flex flex-col justify-between gap-6">
-              <div className="space-y-3">
-                <span className="font-mono text-xs font-bold text-blue-400">
-                  02 · ATTENDANCE MANAGEMENT
-                </span>
-                <h3 className="font-['Plus_Jakarta_Sans',sans-serif] text-2xl font-bold text-white">
-                  Fast Daily Roll Call &amp; Absence Alerts
-                </h3>
-                <p className="text-sm text-slate-300 leading-relaxed">
-                  Teachers and admins mark Present, Absent, or Late status per class and date, track school-wide completion, and trigger absence SMS notifications to parents.
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={() => {
-                  setCurrentSlide(2);
-                  scrollToSection('explore');
-                }}
-                className="inline-flex items-center gap-2 text-xs font-semibold text-blue-400 hover:text-blue-300 transition-colors self-start"
-              >
-                <span>See Attendance Screen</span>
-                <ArrowRight className="w-3.5 h-3.5" />
-              </button>
-            </div>
-          </Reveal>
-
-          {/* Layout Group B: Fee Management & Payment Management (Structured Horizontal Ledger) */}
-          <Reveal className="bg-white border border-slate-200 rounded-lg divide-y divide-slate-200">
-            <div className="p-7 sm:p-8 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
-              <div className="lg:col-span-4 space-y-1">
-                <span className="font-mono text-xs font-bold text-blue-600">
-                  03 · FEE MANAGEMENT
-                </span>
-                <h3 className="font-['Plus_Jakarta_Sans',sans-serif] text-xl font-bold text-[#0A1628]">
-                  Structured Fee Schedules &amp; Dues Tracking
-                </h3>
-              </div>
-              <p className="lg:col-span-6 text-sm text-slate-600 leading-relaxed">
-                Configure class-wise tuition, admission, examination, and book fees, apply approved concessions, and monitor total targets against collected revenue and outstanding balances.
-              </p>
-              <div className="lg:col-span-2 lg:text-right">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setCurrentSlide(3);
-                    scrollToSection('explore');
-                  }}
-                  className="text-xs font-semibold text-blue-600 hover:text-blue-700 inline-flex items-center gap-1"
+          <Reveal>
+            <div
+              className={`grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 rounded-lg border overflow-hidden ${
+                isLight
+                  ? 'border-slate-200 bg-slate-200 gap-px'
+                  : 'border-slate-800 bg-slate-800 gap-px'
+              }`}
+            >
+              {SCHOOL_OS_FEATURES.map((feat) => (
+                <div
+                  key={feat.number}
+                  className={`p-7 flex flex-col justify-between gap-5 transition-colors ${
+                    isLight
+                      ? 'bg-white hover:bg-slate-50/80'
+                      : 'bg-[#0A1628] hover:bg-[#0F1E36]'
+                  }`}
                 >
-                  <span>Preview</span>
-                  <ArrowRight className="w-3.5 h-3.5" />
-                </button>
-              </div>
-            </div>
+                  <div className="space-y-2.5">
+                    <span className={`font-mono text-xs font-bold block ${accentText}`}>
+                      {feat.number}
+                    </span>
+                    <h3
+                      className={`font-['Plus_Jakarta_Sans',sans-serif] text-lg font-bold ${headingText}`}
+                    >
+                      {feat.title}
+                    </h3>
+                    <p className={`text-sm leading-relaxed ${mutedText}`}>
+                      {feat.description}
+                    </p>
+                  </div>
 
-            <div className="p-7 sm:p-8 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
-              <div className="lg:col-span-4 space-y-1">
-                <span className="font-mono text-xs font-bold text-blue-600">
-                  04 · PAYMENT MANAGEMENT
-                </span>
-                <h3 className="font-['Plus_Jakarta_Sans',sans-serif] text-xl font-bold text-[#0A1628]">
-                  Receipts, UPI &amp; Cash Reconciliation
-                </h3>
-              </div>
-              <p className="lg:col-span-6 text-sm text-slate-600 leading-relaxed">
-                Record payments across UPI/QR, bank transfer, and cash with transaction references, generate printable A4 dual-copy receipts, and review daily collection logs.
-              </p>
-              <div className="lg:col-span-2 lg:text-right">
-                <span className="text-xs font-mono text-slate-500">
-                  Dual-Copy A4 Receipts
-                </span>
-              </div>
-            </div>
-          </Reveal>
-
-          {/* Layout Group C: Staff Management & School Administration (Two-Column Editorial Split) */}
-          <Reveal className="grid grid-cols-1 md:grid-cols-2 gap-8">
-            <div className="border-t-2 border-[#0A1628] pt-6 space-y-3">
-              <span className="font-mono text-xs font-bold text-blue-600">
-                05 · STAFF MANAGEMENT
-              </span>
-              <h3 className="font-['Plus_Jakarta_Sans',sans-serif] text-xl font-bold text-[#0A1628]">
-                Teacher Directory &amp; Granular Permissions
-              </h3>
-              <p className="text-sm text-slate-600 leading-relaxed">
-                Manage teaching and non-teaching staff with dedicated employee IDs, credentials, and permission controls for viewing students, marking attendance, recording payments, or sending broadcasts.
-              </p>
-            </div>
-
-            <div className="border-t-2 border-blue-600 pt-6 space-y-3">
-              <span className="font-mono text-xs font-bold text-blue-600">
-                06 · SCHOOL ADMINISTRATION
-              </span>
-              <h3 className="font-['Plus_Jakarta_Sans',sans-serif] text-xl font-bold text-[#0A1628]">
-                Multi-Tenant Campus Settings &amp; SMS Broadcasts
-              </h3>
-              <p className="text-sm text-slate-600 leading-relaxed">
-                Customize school branding, academic years, attendance SMS cutoff times, and parent broadcast campaigns—all isolated per institution under its own school code.
-              </p>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      handleManualSlide(feat.slideIndex);
+                      scrollToSection('explore');
+                    }}
+                    className={`inline-flex items-center gap-1.5 text-xs font-semibold self-start transition-colors ${
+                      isLight
+                        ? 'text-blue-600 hover:text-blue-700'
+                        : 'text-blue-400 hover:text-blue-300'
+                    }`}
+                  >
+                    <span>View in Product Tour</span>
+                    <ArrowRight className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+              ))}
             </div>
           </Reveal>
         </div>
@@ -1008,12 +1023,16 @@ export const SaasLandingPage: React.FC = () => {
       {/* 5. SCHOOL COLLABORATIONS (VERIFIED SCHOOLS ONLY) */}
       <section
         id="collaborations"
-        className="bg-white py-16 sm:py-22 border-b border-slate-200 scroll-mt-16"
+        className={`py-16 sm:py-20 border-b scroll-mt-16 transition-colors ${surfacePrimary}`}
       >
-        <div className="max-w-[1280px] mx-auto px-5 sm:px-8">
-          <Reveal className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
+        <div className="max-w-[1200px] mx-auto px-5 sm:px-8">
+          <Reveal className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
             <div className="lg:col-span-6">
-              <div className="rounded-lg overflow-hidden border border-slate-200 bg-slate-100">
+              <div
+                className={`rounded-lg overflow-hidden border ${
+                  isLight ? 'border-slate-200 bg-slate-100' : 'border-slate-800 bg-slate-900'
+                }`}
+              >
                 <img
                   src="/images/school-collaboration.jpg"
                   alt="School principal and administrator collaborating on daily campus operations"
@@ -1027,28 +1046,38 @@ export const SaasLandingPage: React.FC = () => {
               <div className="space-y-3">
                 <div className="flex items-center gap-2.5">
                   <span className="w-6 h-[2px] bg-blue-600 shrink-0" />
-                  <span className="text-xs font-semibold uppercase tracking-[0.14em] text-blue-700">
+                  <span
+                    className={`text-xs font-semibold uppercase tracking-[0.14em] ${accentText}`}
+                  >
                     School Collaborations
                   </span>
                 </div>
-                <h2 className="font-['Plus_Jakarta_Sans',sans-serif] text-3xl sm:text-4xl font-bold text-[#0A1628] tracking-[-0.025em] leading-tight">
+                <h2
+                  className={`font-['Plus_Jakarta_Sans',sans-serif] text-3xl sm:text-4xl font-bold tracking-[-0.025em] leading-tight ${headingText}`}
+                >
                   Built in Collaboration With Active Campuses.
                 </h2>
-                <p className="text-base text-slate-600 leading-[1.7]">
+                <p className={`text-base leading-[1.7] ${mutedText}`}>
                   School OS is shaped through direct collaboration with school leadership and administrative teams—ensuring every workflow matches how real schools operate day to day.
                 </p>
               </div>
 
               {/* Verified Schools from Database */}
-              <div className="space-y-3 pt-2 border-t border-slate-200">
-                <span className="text-xs font-semibold uppercase tracking-wider text-slate-500 block">
+              <div
+                className={`space-y-3 pt-4 border-t ${
+                  isLight ? 'border-slate-200' : 'border-slate-800'
+                }`}
+              >
+                <span
+                  className={`text-xs font-semibold uppercase tracking-wider block ${subtleText}`}
+                >
                   Verified School Portal on School OS
                 </span>
                 <div className="space-y-3">
                   {verifiedSchools.map((school) => (
                     <div
                       key={school.id || school.schoolCode}
-                      className="flex items-center justify-between gap-4 p-4 rounded-lg bg-[#F8FAFC] border border-slate-200"
+                      className={`flex items-center justify-between gap-4 p-4 rounded-lg border ${cardSurface}`}
                     >
                       <div className="flex items-center gap-3.5 min-w-0">
                         <div className="w-11 h-11 rounded bg-white border border-slate-200 p-1.5 flex items-center justify-center shrink-0">
@@ -1062,11 +1091,14 @@ export const SaasLandingPage: React.FC = () => {
                           />
                         </div>
                         <div className="min-w-0">
-                          <h4 className="font-semibold text-sm text-[#0A1628] truncate">
+                          <h4 className={`font-semibold text-sm truncate ${headingText}`}>
                             {school.name}
                           </h4>
-                          <p className="text-xs text-slate-500">
-                            Code: <span className="font-mono font-semibold text-blue-700">{school.schoolCode}</span>
+                          <p className={`text-xs ${subtleText}`}>
+                            Code:{' '}
+                            <span className={`font-mono font-semibold ${accentText}`}>
+                              {school.schoolCode}
+                            </span>
                             {school.city ? ` · ${school.city}` : ''}
                           </p>
                         </div>
@@ -1075,7 +1107,11 @@ export const SaasLandingPage: React.FC = () => {
                       <button
                         type="button"
                         onClick={() => navigate(`/school/${school.schoolCode}`)}
-                        className="h-8 px-3 rounded border border-slate-300 bg-white hover:border-blue-600 hover:text-blue-600 text-xs font-medium text-slate-700 inline-flex items-center gap-1.5 shrink-0 transition-colors"
+                        className={`h-8 px-3 rounded border text-xs font-medium inline-flex items-center gap-1.5 shrink-0 transition-colors ${
+                          isLight
+                            ? 'border-slate-300 bg-white hover:border-blue-600 hover:text-blue-600 text-slate-700'
+                            : 'border-slate-700 bg-slate-900 hover:border-blue-400 hover:text-blue-400 text-slate-200'
+                        }`}
                       >
                         <span>Portal</span>
                         <ExternalLink className="w-3 h-3" />
@@ -1092,13 +1128,9 @@ export const SaasLandingPage: React.FC = () => {
       {/* 6. PSSR TECHNOLOGIES — STARTUP & SOFTWARE SOLUTIONS IDENTITY */}
       <section
         id="pssr"
-        className={`py-16 sm:py-22 border-b scroll-mt-16 transition-colors ${
-          isLight
-            ? 'bg-[#F8FAFC] text-[#0A1628] border-slate-200'
-            : 'bg-[#0F1E36] text-white border-slate-800'
-        }`}
+        className={`py-16 sm:py-20 border-b scroll-mt-16 transition-colors ${surfaceSecondary}`}
       >
-        <div className="max-w-[1280px] mx-auto px-5 sm:px-8 space-y-12">
+        <div className="max-w-[1200px] mx-auto px-5 sm:px-8 space-y-12">
           <Reveal className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
             <div className="lg:col-span-7 space-y-5">
               <div className="flex items-center gap-3.5">
@@ -1111,67 +1143,39 @@ export const SaasLandingPage: React.FC = () => {
                 </div>
                 <div>
                   <span
-                    className={`text-xs font-semibold uppercase tracking-[0.14em] block ${
-                      isLight ? 'text-blue-700' : 'text-blue-400'
-                    }`}
+                    className={`text-xs font-semibold uppercase tracking-[0.14em] block ${accentText}`}
                   >
                     PSSR Technologies
                   </span>
-                  <span
-                    className={`text-xs ${
-                      isLight ? 'text-slate-500' : 'text-slate-400'
-                    }`}
-                  >
+                  <span className={`text-xs ${subtleText}`}>
                     The Software Company Behind School OS
                   </span>
                 </div>
               </div>
 
               <h2
-                className={`font-['Plus_Jakarta_Sans',sans-serif] text-3xl sm:text-4xl font-bold tracking-[-0.025em] leading-tight ${
-                  isLight ? 'text-[#0A1628]' : 'text-white'
-                }`}
+                className={`font-['Plus_Jakarta_Sans',sans-serif] text-3xl sm:text-4xl font-bold tracking-[-0.025em] leading-tight ${headingText}`}
               >
                 Technology That Moves Businesses Forward.
               </h2>
 
-              <p
-                className={`text-base leading-[1.7] max-w-2xl ${
-                  isLight ? 'text-slate-600' : 'text-slate-300'
-                }`}
-              >
+              <p className={`text-base leading-[1.7] max-w-2xl ${mutedText}`}>
                 PSSR Technologies is a growing technology startup focused on building practical, reliable and scalable software solutions. From custom web applications and business management systems to workflow automation and tailored digital products, we work with organizations to turn their ideas into working solutions.
               </p>
 
-              <p
-                className={`text-sm leading-relaxed max-w-2xl ${
-                  isLight ? 'text-slate-600' : 'text-slate-300'
-                }`}
-              >
+              <p className={`text-sm leading-relaxed max-w-2xl ${mutedText}`}>
                 Beyond education, we partner with businesses, service providers, and organizations across industries to design and ship dependable digital systems.
               </p>
             </div>
 
             <div className="lg:col-span-5 flex lg:justify-end items-start">
-              <div
-                className={`w-full rounded-lg border p-6 space-y-4 ${
-                  isLight
-                    ? 'bg-white border-slate-200'
-                    : 'bg-[#0A1628] border-slate-800'
-                }`}
-              >
+              <div className={`w-full rounded-lg border p-6 space-y-4 ${cardSurface}`}>
                 <h3
-                  className={`font-['Plus_Jakarta_Sans',sans-serif] text-lg font-bold leading-snug ${
-                    isLight ? 'text-[#0A1628]' : 'text-white'
-                  }`}
+                  className={`font-['Plus_Jakarta_Sans',sans-serif] text-lg font-bold leading-snug ${headingText}`}
                 >
                   Have an Idea or a Business Challenge? Let&apos;s Build It Together.
                 </h3>
-                <p
-                  className={`text-xs leading-relaxed ${
-                    isLight ? 'text-slate-600' : 'text-slate-300'
-                  }`}
-                >
+                <p className={`text-xs leading-relaxed ${mutedText}`}>
                   Tell us what you are trying to streamline or build, and our engineering team will work with you on a clear, practical path forward.
                 </p>
                 <button
@@ -1193,32 +1197,30 @@ export const SaasLandingPage: React.FC = () => {
           </Reveal>
 
           {/* 6 PSSR Service Categories */}
-          <Reveal className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 pt-4 border-t border-slate-200/20">
-            {PSSR_SERVICES.map((service) => (
-              <div
-                key={service.title}
-                className={`rounded-lg border p-5 space-y-2 ${
-                  isLight
-                    ? 'bg-white border-slate-200'
-                    : 'bg-[#0A1628]/70 border-slate-800'
-                }`}
-              >
-                <h4
-                  className={`text-sm font-semibold ${
-                    isLight ? 'text-[#0A1628]' : 'text-white'
+          <Reveal>
+            <div
+              className={`grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 rounded-lg border overflow-hidden ${
+                isLight
+                  ? 'border-slate-200 bg-slate-200 gap-px'
+                  : 'border-slate-800 bg-slate-800 gap-px'
+              }`}
+            >
+              {PSSR_SERVICES.map((service) => (
+                <div
+                  key={service.title}
+                  className={`p-6 space-y-2 ${
+                    isLight ? 'bg-white' : 'bg-[#0A1628]'
                   }`}
                 >
-                  {service.title}
-                </h4>
-                <p
-                  className={`text-xs leading-relaxed ${
-                    isLight ? 'text-slate-600' : 'text-slate-300'
-                  }`}
-                >
-                  {service.detail}
-                </p>
-              </div>
-            ))}
+                  <h4 className={`text-sm font-semibold ${headingText}`}>
+                    {service.title}
+                  </h4>
+                  <p className={`text-xs leading-relaxed ${mutedText}`}>
+                    {service.detail}
+                  </p>
+                </div>
+              ))}
+            </div>
           </Reveal>
         </div>
       </section>
@@ -1226,38 +1228,28 @@ export const SaasLandingPage: React.FC = () => {
       {/* 7. CONTACT AND ENQUIRY FORM — FUNCTIONAL BACKEND INTEGRATION */}
       <section
         id="contact"
-        className={`py-16 sm:py-22 scroll-mt-16 transition-colors ${
-          isLight ? 'bg-white text-[#0A1628]' : 'bg-[#0A1628] text-white'
-        }`}
+        className={`py-16 sm:py-20 scroll-mt-16 transition-colors ${surfacePrimary}`}
       >
-        <div className="max-w-[1280px] mx-auto px-5 sm:px-8">
-          <Reveal className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-start">
+        <div className="max-w-[1200px] mx-auto px-5 sm:px-8">
+          <Reveal className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
             {/* Left Contact Info */}
             <div className="lg:col-span-5 space-y-6">
               <div className="flex items-center gap-2.5">
                 <span className="w-6 h-[2px] bg-blue-600 shrink-0" />
                 <span
-                  className={`text-xs font-semibold uppercase tracking-[0.14em] ${
-                    isLight ? 'text-blue-700' : 'text-blue-400'
-                  }`}
+                  className={`text-xs font-semibold uppercase tracking-[0.14em] ${accentText}`}
                 >
                   Contact &amp; Enquiries
                 </span>
               </div>
 
               <h2
-                className={`font-['Plus_Jakarta_Sans',sans-serif] text-3xl sm:text-4xl font-bold tracking-[-0.025em] leading-tight ${
-                  isLight ? 'text-[#0A1628]' : 'text-white'
-                }`}
+                className={`font-['Plus_Jakarta_Sans',sans-serif] text-3xl sm:text-4xl font-bold tracking-[-0.025em] leading-tight ${headingText}`}
               >
                 Talk With Our Team.
               </h2>
 
-              <p
-                className={`text-base leading-relaxed ${
-                  isLight ? 'text-slate-600' : 'text-slate-300'
-                }`}
-              >
+              <p className={`text-base leading-relaxed ${mutedText}`}>
                 Whether you want a School OS walkthrough for your institution or want to discuss custom software, web applications, or automation with PSSR Technologies, send us your enquiry directly.
               </p>
 
@@ -1269,19 +1261,19 @@ export const SaasLandingPage: React.FC = () => {
                 }`}
               >
                 <div className="flex items-center gap-3">
-                  <Mail className={`w-4 h-4 shrink-0 ${isLight ? 'text-blue-600' : 'text-blue-400'}`} />
+                  <Mail className={`w-4 h-4 shrink-0 ${accentText}`} />
                   <a href="mailto:pssr0930@gmail.com" className="hover:underline">
                     pssr0930@gmail.com
                   </a>
                 </div>
                 <div className="flex items-center gap-3">
-                  <Phone className={`w-4 h-4 shrink-0 ${isLight ? 'text-blue-600' : 'text-blue-400'}`} />
+                  <Phone className={`w-4 h-4 shrink-0 ${accentText}`} />
                   <a href="tel:+919121454554" className="hover:underline">
                     +91 91214 54554
                   </a>
                 </div>
                 <div className="flex items-center gap-3">
-                  <MapPin className={`w-4 h-4 shrink-0 ${isLight ? 'text-blue-600' : 'text-blue-400'}`} />
+                  <MapPin className={`w-4 h-4 shrink-0 ${accentText}`} />
                   <span>PSSR Technologies · Kakinada, Andhra Pradesh</span>
                 </div>
               </div>
@@ -1308,15 +1300,11 @@ export const SaasLandingPage: React.FC = () => {
                       <CheckCircle2 className="w-6 h-6" />
                     </div>
                     <h3 className="text-xl font-bold">Enquiry Submitted</h3>
-                    <p
-                      className={`text-sm max-w-md mx-auto leading-relaxed ${
-                        isLight ? 'text-slate-600' : 'text-slate-300'
-                      }`}
-                    >
+                    <p className={`text-sm max-w-md mx-auto leading-relaxed ${mutedText}`}>
                       {enquirySuccess.message}
                     </p>
                     {enquirySuccess.enquiryId && (
-                      <p className="text-xs font-mono text-blue-500">
+                      <p className={`text-xs font-mono ${accentText}`}>
                         Reference ID: {enquirySuccess.enquiryId}
                       </p>
                     )}
@@ -1447,7 +1435,10 @@ export const SaasLandingPage: React.FC = () => {
                           type="text"
                           value={enquiryForm.organization}
                           onChange={(e) =>
-                            setEnquiryForm({ ...enquiryForm, organization: e.target.value })
+                            setEnquiryForm({
+                              ...enquiryForm,
+                              organization: e.target.value
+                            })
                           }
                           placeholder="School or company name"
                           className={`w-full h-10 px-3 text-sm border rounded focus:outline-none focus:border-blue-600 ${
@@ -1506,7 +1497,10 @@ export const SaasLandingPage: React.FC = () => {
                         required
                         value={enquiryForm.description}
                         onChange={(e) =>
-                          setEnquiryForm({ ...enquiryForm, description: e.target.value })
+                          setEnquiryForm({
+                            ...enquiryForm,
+                            description: e.target.value
+                          })
                         }
                         placeholder="Share your school size, current challenges, or software requirements..."
                         className={`w-full p-3 text-sm border rounded focus:outline-none focus:border-blue-600 ${
@@ -1518,11 +1512,7 @@ export const SaasLandingPage: React.FC = () => {
                     </div>
 
                     <div className="pt-1 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                      <span
-                        className={`text-xs ${
-                          isLight ? 'text-slate-500' : 'text-slate-400'
-                        }`}
-                      >
+                      <span className={`text-xs ${subtleText}`}>
                         Submissions are routed directly to our team portal.
                       </span>
                       <button
@@ -1530,7 +1520,9 @@ export const SaasLandingPage: React.FC = () => {
                         disabled={isSubmittingEnquiry}
                         className="h-10 px-6 bg-blue-600 hover:bg-blue-700 disabled:opacity-50 text-white text-sm font-semibold rounded transition-colors inline-flex items-center justify-center gap-2"
                       >
-                        <span>{isSubmittingEnquiry ? 'Submitting...' : 'Submit Enquiry'}</span>
+                        <span>
+                          {isSubmittingEnquiry ? 'Submitting...' : 'Submit Enquiry'}
+                        </span>
                         <ArrowRight className="w-4 h-4" />
                       </button>
                     </div>
@@ -1550,12 +1542,10 @@ export const SaasLandingPage: React.FC = () => {
             : 'bg-[#07101E] text-slate-400 border-slate-800'
         }`}
       >
-        <div className="max-w-[1280px] mx-auto px-5 sm:px-8 py-7 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs">
+        <div className="max-w-[1200px] mx-auto px-5 sm:px-8 py-7 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs">
           <div className="flex items-center gap-2.5">
-            <GraduationCap className={`w-4 h-4 ${isLight ? 'text-blue-600' : 'text-blue-400'}`} />
-            <span className={`font-semibold ${isLight ? 'text-[#0A1628]' : 'text-slate-200'}`}>
-              School OS
-            </span>
+            <GraduationCap className={`w-4 h-4 ${accentText}`} />
+            <span className={`font-semibold ${headingText}`}>School OS</span>
             <span>•</span>
             <span>PSSR Technologies</span>
           </div>
@@ -1564,21 +1554,27 @@ export const SaasLandingPage: React.FC = () => {
             <button
               type="button"
               onClick={() => navigate('/portal')}
-              className={`transition-colors ${isLight ? 'hover:text-[#0A1628]' : 'hover:text-white'}`}
+              className={`transition-colors ${
+                isLight ? 'hover:text-[#0A1628]' : 'hover:text-white'
+              }`}
             >
               School Login
             </button>
             <button
               type="button"
               onClick={() => navigate('/register-school')}
-              className={`transition-colors ${isLight ? 'hover:text-[#0A1628]' : 'hover:text-white'}`}
+              className={`transition-colors ${
+                isLight ? 'hover:text-[#0A1628]' : 'hover:text-white'
+              }`}
             >
               Register School
             </button>
             <button
               type="button"
               onClick={() => navigate('/agent/login')}
-              className={`transition-colors ${isLight ? 'hover:text-[#0A1628]' : 'hover:text-white'}`}
+              className={`transition-colors ${
+                isLight ? 'hover:text-[#0A1628]' : 'hover:text-white'
+              }`}
             >
               Agent Portal
             </button>
