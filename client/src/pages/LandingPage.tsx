@@ -254,16 +254,13 @@ export const LandingPage: React.FC = () => {
 
         {/* Centered Role Selection */}
         <div className="w-full max-w-lg mx-auto py-10 space-y-7">
-          <div className="space-y-2">
+          <div className="space-y-1.5">
             <span className="text-xs font-semibold uppercase tracking-[0.16em] text-[#2563EB] block">
               Select Your Portal
             </span>
             <h2 className={`font-['Plus_Jakarta_Sans',sans-serif] text-2xl sm:text-3xl font-bold tracking-tight ${headingText}`}>
               Sign in to {schoolInfo.name}
             </h2>
-            <p className={`text-sm ${mutedText}`}>
-              Choose your role below to access your School OS workspace.
-            </p>
           </div>
 
           <div className="space-y-3.5">

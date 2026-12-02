@@ -11,8 +11,7 @@ import {
   Mail,
   Eye,
   EyeOff,
-  ArrowLeft,
-  CheckCircle2
+  ArrowLeft
 } from 'lucide-react';
 
 interface LoginPageProps {
@@ -139,47 +138,26 @@ export const LoginPage: React.FC<LoginPageProps> = ({ defaultRole }) => {
         </div>
 
         {/* Center School Identity */}
-        <div className="py-10 lg:py-0 space-y-6 max-w-md">
-          <div className="flex items-center gap-4">
-            <div className="w-14 h-14 rounded-lg bg-white p-1.5 flex items-center justify-center shrink-0">
-              <img
-                src={selectedSchool?.logoUrl || '/pssr-logo.png'}
-                alt="School OS Logo"
-                className="w-full h-full object-contain"
-                onError={(e) => {
-                  (e.currentTarget as HTMLImageElement).src = '/pssr-logo.png';
-                }}
-              />
-            </div>
-            <div>
-              <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-blue-400 block">
-                {selectedSchool?.name
-                  ? `${selectedSchool.name} (${selectedSchool.schoolCode})`
-                  : 'School OS Platform'}
-              </span>
-              <h2 className="font-['Plus_Jakarta_Sans',sans-serif] text-2xl font-bold text-white leading-tight mt-0.5">
-                {activeTab === 'admin'
-                  ? 'Administrative Control Center'
-                  : 'Classroom & Staff Workspace'}
-              </h2>
-            </div>
+        <div className="py-10 lg:py-0 flex flex-col items-center text-center space-y-4">
+          <div className="w-24 h-24 rounded-2xl bg-white p-3 flex items-center justify-center shadow-lg">
+            <img
+              src={selectedSchool?.logoUrl || '/pssr-logo.png'}
+              alt="School OS Logo"
+              className="w-full h-full object-contain"
+              onError={(e) => {
+                (e.currentTarget as HTMLImageElement).src = '/pssr-logo.png';
+              }}
+            />
           </div>
-
-          <p className="text-sm text-slate-300 leading-relaxed">
-            {activeTab === 'admin'
-              ? 'Manage student admissions, daily attendance, fee ledgers, dual-copy A4 receipts, Bulk SMS announcements, and staff permissions.'
-              : 'Mark daily classroom attendance, look up student records, and manage authorised school operations.'}
-          </p>
-
-          <div className="pt-4 border-t border-slate-800 space-y-2.5 text-xs text-slate-300">
-            <div className="flex items-center gap-2.5">
-              <CheckCircle2 className="w-4 h-4 text-blue-400 shrink-0" />
-              <span>Role-scoped session &amp; institution data isolation</span>
-            </div>
-            <div className="flex items-center gap-2.5">
-              <CheckCircle2 className="w-4 h-4 text-blue-400 shrink-0" />
-              <span>Real-time attendance &amp; fee ledger sync</span>
-            </div>
+          <div>
+            <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-blue-400 block">
+              {selectedSchool?.name
+                ? `${selectedSchool.name} (${selectedSchool.schoolCode})`
+                : 'School OS Platform'}
+            </span>
+            <h2 className="font-['Plus_Jakarta_Sans',sans-serif] text-2xl font-bold text-white leading-tight mt-1">
+              {activeTab === 'admin' ? 'Admin Portal' : 'Staff Portal'}
+            </h2>
           </div>
         </div>
 
@@ -204,15 +182,10 @@ export const LoginPage: React.FC<LoginPageProps> = ({ defaultRole }) => {
 
         {/* Centered Sign-In Form */}
         <div className="w-full max-w-md mx-auto py-10 space-y-6">
-          <div className="space-y-1.5">
+          <div>
             <h1 className={`font-['Plus_Jakarta_Sans',sans-serif] text-2xl sm:text-3xl font-bold tracking-tight ${headingText}`}>
               {activeTab === 'admin' ? 'School Administrator Sign In' : 'Teacher / Staff Sign In'}
             </h1>
-            <p className={`text-sm ${mutedText}`}>
-              {activeTab === 'admin'
-                ? 'Enter your administrator credentials to continue.'
-                : 'Enter your staff ID, email, or registered phone number.'}
-            </p>
           </div>
 
           {/* Role Tab Switcher on generic /login route */}
@@ -320,9 +293,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({ defaultRole }) => {
           </form>
         </div>
 
-        <div className={`text-[11px] text-center ${subtleText}`}>
-          Licensed Product · Contact School Administrator for Account Access
-        </div>
+        <div />
       </main>
     </div>
   );

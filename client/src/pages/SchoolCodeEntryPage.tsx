@@ -214,13 +214,10 @@ export const SchoolCodeEntryPage: React.FC = () => {
 
         {/* Centered Form Workspace */}
         <div className="w-full max-w-md mx-auto py-10 space-y-7">
-          <div className="space-y-1.5">
+          <div>
             <h2 className={`font-['Plus_Jakarta_Sans',sans-serif] text-2xl font-bold tracking-tight ${headingText}`}>
               Enter Your School Code
             </h2>
-            <p className={`text-sm ${mutedText}`}>
-              Type your institution code below or select a verified campus.
-            </p>
           </div>
 
           {/* Recent Campus Quick Resume */}
@@ -385,9 +382,7 @@ export const SchoolCodeEntryPage: React.FC = () => {
           </div>
         </div>
 
-        <div className={`text-[11px] text-center ${subtleText}`}>
-          Need your school code? Contact your institution&apos;s principal office.
-        </div>
+        <div />
       </main>
     </div>
   );
