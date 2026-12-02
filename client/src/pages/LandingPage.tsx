@@ -16,6 +16,7 @@ import {
   Building
 } from 'lucide-react';
 import api from '../services/api';
+import { ThemeToggle } from '../components/ThemeToggle';
 
 export const LandingPage: React.FC = () => {
   const navigate = useNavigate();
@@ -115,6 +116,7 @@ export const LandingPage: React.FC = () => {
 
         {/* TOP-RIGHT MINIMAL UTILITIES */}
         <div className="flex items-center gap-4 text-xs font-medium text-[#9CA3AF]">
+          <ThemeToggle compact />
           <button
             onClick={() => setIsHelpOpen(true)}
             className="flex items-center gap-1.5 hover:text-[#F3F4F6] transition-colors"

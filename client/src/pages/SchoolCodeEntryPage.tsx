@@ -15,6 +15,7 @@ import {
   ExternalLink
 } from 'lucide-react';
 import api from '../services/api';
+import { ThemeToggle } from '../components/ThemeToggle';
 
 export const SchoolCodeEntryPage: React.FC = () => {
   const navigate = useNavigate();
@@ -132,6 +133,7 @@ export const SchoolCodeEntryPage: React.FC = () => {
         </div>
 
         <div className="flex items-center gap-3 text-xs font-medium text-[#9CA3AF]">
+          <ThemeToggle compact />
           <button
             onClick={() => navigate('/agent/login')}
             className="hidden sm:flex items-center gap-1.5 text-[#9CA3AF] hover:text-[#F3F4F6] transition-colors py-1.5 px-3 rounded-lg hover:bg-[#1F2937]"

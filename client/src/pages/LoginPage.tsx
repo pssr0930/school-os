@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Link, useNavigate, useSearchParams, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { ShieldCheck, UserCheck, ArrowRight, Lock, Mail, Eye, EyeOff, Home } from 'lucide-react';
+import { ThemeToggle } from '../components/ThemeToggle';
 
 interface LoginPageProps {
   defaultRole?: 'admin' | 'staff';
@@ -76,6 +77,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({ defaultRole }) => {
           <Home className="w-4 h-4 text-blue-400" />
           <span>Home</span>
         </Link>
+        <ThemeToggle compact />
       </div>
 
       <div className="w-full max-w-md">

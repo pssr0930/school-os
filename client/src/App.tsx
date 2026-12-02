@@ -1,6 +1,7 @@
 import React from 'react';
 import { Routes, Route, Navigate } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext';
+import { ThemeProvider } from './context/ThemeContext';
 
 import { SchoolCodeEntryPage } from './pages/SchoolCodeEntryPage';
 import { SaasLandingPage } from './pages/SaasLandingPage';
@@ -38,8 +39,9 @@ import { StaffProfilePage } from './pages/staff/StaffProfilePage';
 
 export function App() {
   return (
-    <AuthProvider>
-      <Routes>
+    <ThemeProvider>
+      <AuthProvider>
+        <Routes>
         {/* Public Gateway & School Entrance Routes */}
         <Route path="/" element={<SaasLandingPage />} />
         <Route path="/portal" element={<SchoolCodeEntryPage />} />
@@ -170,8 +172,9 @@ export function App() {
 
         {/* Fallback */}
         <Route path="*" element={<Navigate to="/" replace />} />
-      </Routes>
-    </AuthProvider>
+        </Routes>
+      </AuthProvider>
+    </ThemeProvider>
   );
 }
 

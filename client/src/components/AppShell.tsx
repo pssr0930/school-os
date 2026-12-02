@@ -5,6 +5,7 @@ import { StaffSidebar } from './StaffSidebar';
 import { TopNavbar } from './TopNavbar';
 import { useAuth } from '../context/AuthContext';
 import { ArrowLeft, LogOut, School, ShieldCheck } from 'lucide-react';
+import { ThemeToggle } from './ThemeToggle';
 
 export const AppShell: React.FC = () => {
   const { user, school, logout } = useAuth();
@@ -65,6 +66,7 @@ export const AppShell: React.FC = () => {
             </div>
 
             <div className="flex items-center gap-2">
+              <ThemeToggle compact />
               <span className="text-[10px] px-2 py-0.5 rounded-md font-medium capitalize bg-[#111827] text-slate-300 border border-[#303B4D] flex items-center gap-1">
                 <ShieldCheck className="w-3 h-3 text-blue-400" />
                 {user?.role || 'admin'}

@@ -18,12 +18,99 @@
   
   h1, h2, h3, h4, h5, h6 {
     font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-    color: #F3F4F6;
   }
 
   code, pre, .font-mono {
     font-family: 'JetBrains Mono', monospace;
   }
+}
+
+/* Global Light Mode Theme Overrides */
+html[data-theme="light"],
+html[data-theme="light"] body {
+  background-color: #F8FAFC;
+  color: #0F172A;
+}
+
+html[data-theme="light"] .bg-\[\#111827\] {
+  background-color: #F8FAFC !important;
+}
+
+html[data-theme="light"] .bg-\[\#1F2937\] {
+  background-color: #FFFFFF !important;
+}
+
+html[data-theme="light"] .bg-\[\#243244\] {
+  background-color: #F1F5F9 !important;
+}
+
+html[data-theme="light"] .border-\[\#303B4D\] {
+  border-color: #E2E8F0 !important;
+}
+
+html[data-theme="light"] .border-\[\#303B4D\]\/60 {
+  border-color: rgba(226, 232, 240, 0.85) !important;
+}
+
+html[data-theme="light"] .text-\[\#F3F4F6\] {
+  color: #0F172A !important;
+}
+
+html[data-theme="light"] .text-\[\#9CA3AF\] {
+  color: #64748B !important;
+}
+
+html[data-theme="light"] .placeholder\:text-\[\#9CA3AF\]::placeholder {
+  color: #94A3B8 !important;
+}
+
+html[data-theme="light"] .hover\:bg-gray-700:hover,
+html[data-theme="light"] .hover\:bg-\[\#1F2937\]:hover,
+html[data-theme="light"] .hover\:bg-\[\#111827\]:hover,
+html[data-theme="light"] .hover\:bg-\[\#243244\]:hover {
+  background-color: #E2E8F0 !important;
+}
+
+html[data-theme="light"] .hover\:text-\[\#F3F4F6\]:hover {
+  color: #0F172A !important;
+}
+
+html[data-theme="light"] .text-slate-300 {
+  color: #475569;
+}
+
+html[data-theme="light"] .bg-red-950\/40 {
+  background-color: #FEF2F2 !important;
+}
+
+html[data-theme="light"] .border-red-800\/50 {
+  border-color: #FECACA !important;
+}
+
+html[data-theme="light"] .text-red-400 {
+  color: #DC2626 !important;
+}
+
+html[data-theme="light"] .text-blue-400 {
+  color: #2563EB;
+}
+
+html[data-theme="light"] .glass-card {
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(226, 232, 240, 0.9);
+}
+
+html[data-theme="light"] ::-webkit-scrollbar-track {
+  background: #F1F5F9;
+}
+
+html[data-theme="light"] ::-webkit-scrollbar-thumb {
+  background: #CBD5E1;
+}
+
+html[data-theme="light"] ::-webkit-scrollbar-thumb:hover {
+  background: #94A3B8;
 }
 
 /* Modern Dark Glassmorphism & Shadow Utilities */

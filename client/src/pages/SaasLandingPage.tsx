@@ -1,5 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useTheme } from '../context/ThemeContext';
+import { ThemeToggle } from '../components/ThemeToggle';
 import {
   GraduationCap,
   ArrowRight,
@@ -173,6 +175,7 @@ const ProductFrame: React.FC<{
 
 export const SaasLandingPage: React.FC = () => {
   const navigate = useNavigate();
+  const { isLight } = useTheme();
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
   const [isDemoModalOpen, setIsDemoModalOpen] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -258,7 +261,13 @@ export const SaasLandingPage: React.FC = () => {
   return (
     <div className="min-h-screen bg-white text-slate-900 font-sans antialiased overflow-x-hidden">
       {/* NAVIGATION BAR */}
-      <header className="sticky top-0 z-40 bg-[#0A1628]/95 backdrop-blur-md border-b border-slate-800/80">
+      <header
+        className={`sticky top-0 z-40 backdrop-blur-md border-b transition-colors ${
+          isLight
+            ? 'bg-white/95 border-slate-200/90'
+            : 'bg-[#0A1628]/95 border-slate-800/80'
+        }`}
+      >
         <div className="max-w-[1320px] mx-auto px-5 sm:px-8 h-16 flex items-center justify-between gap-4">
           {/* Brand */}
           <button
@@ -270,10 +279,18 @@ export const SaasLandingPage: React.FC = () => {
               <GraduationCap className="w-5 h-5 text-white" />
             </div>
             <div>
-              <span className="font-bold text-[15px] tracking-tight text-white block leading-tight">
+              <span
+                className={`font-bold text-[15px] tracking-tight block leading-tight ${
+                  isLight ? 'text-[#0A1628]' : 'text-white'
+                }`}
+              >
                 School OS
               </span>
-              <span className="text-[11px] text-slate-400 font-medium block leading-tight">
+              <span
+                className={`text-[11px] font-medium block leading-tight ${
+                  isLight ? 'text-slate-500' : 'text-slate-400'
+                }`}
+              >
                 School Management Platform
               </span>
             </div>
@@ -289,14 +306,18 @@ export const SaasLandingPage: React.FC = () => {
                   type="button"
                   onClick={() => scrollToSection(item.id)}
                   className={`px-3.5 py-2 rounded-md transition-colors relative ${
-                    isActive
-                      ? 'text-white bg-slate-800/70'
-                      : 'text-slate-300 hover:text-white hover:bg-slate-800/40'
+                    isLight
+                      ? isActive
+                        ? 'text-[#0A1628] bg-slate-100'
+                        : 'text-slate-600 hover:text-[#0A1628] hover:bg-slate-100/70'
+                      : isActive
+                        ? 'text-white bg-slate-800/70'
+                        : 'text-slate-300 hover:text-white hover:bg-slate-800/40'
                   }`}
                 >
                   {item.label}
                   {isActive && (
-                    <span className="absolute bottom-0.5 left-3.5 right-3.5 h-0.5 bg-blue-500 rounded-full" />
+                    <span className="absolute bottom-0.5 left-3.5 right-3.5 h-0.5 bg-blue-600 rounded-full" />
                   )}
                 </button>
               );
@@ -304,13 +325,18 @@ export const SaasLandingPage: React.FC = () => {
           </nav>
 
           {/* Desktop Actions */}
-          <div className="hidden md:flex items-center gap-3 shrink-0">
+          <div className="hidden md:flex items-center gap-2.5 shrink-0">
+            <ThemeToggle />
             <button
               type="button"
               onClick={() => navigate('/portal')}
-              className="h-9 inline-flex items-center gap-2 px-4 text-sm font-medium text-slate-200 hover:text-white bg-slate-900/60 hover:bg-slate-800 border border-slate-700 hover:border-slate-500 rounded-md transition-colors"
+              className={`h-9 inline-flex items-center gap-2 px-4 text-sm font-medium border rounded-md transition-colors ${
+                isLight
+                  ? 'text-slate-700 hover:text-[#0A1628] bg-white hover:bg-slate-50 border-slate-300'
+                  : 'text-slate-200 hover:text-white bg-slate-900/60 hover:bg-slate-800 border-slate-700 hover:border-slate-500'
+              }`}
             >
-              <LogIn className="w-4 h-4 text-blue-400" />
+              <LogIn className={`w-4 h-4 ${isLight ? 'text-blue-600' : 'text-blue-400'}`} />
               <span>School Login</span>
             </button>
             <button
@@ -322,41 +348,66 @@ export const SaasLandingPage: React.FC = () => {
             </button>
           </div>
 
-          {/* Mobile Menu Toggle */}
-          <button
-            type="button"
-            onClick={() => setMobileMenuOpen((prev) => !prev)}
-            className="md:hidden p-2 rounded-md text-slate-300 hover:text-white hover:bg-slate-800/60 transition-colors"
-            aria-label="Toggle navigation menu"
-          >
-            {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
-          </button>
+          {/* Mobile Actions + Menu Toggle */}
+          <div className="flex md:hidden items-center gap-2">
+            <ThemeToggle compact />
+            <button
+              type="button"
+              onClick={() => setMobileMenuOpen((prev) => !prev)}
+              className={`p-2 rounded-md transition-colors ${
+                isLight
+                  ? 'text-slate-700 hover:text-[#0A1628] hover:bg-slate-100'
+                  : 'text-slate-300 hover:text-white hover:bg-slate-800/60'
+              }`}
+              aria-label="Toggle navigation menu"
+            >
+              {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+            </button>
+          </div>
         </div>
 
         {/* Mobile Drawer */}
         {mobileMenuOpen && (
-          <div className="md:hidden border-t border-slate-800 bg-[#0A1628] px-5 py-4 space-y-1.5">
+          <div
+            className={`md:hidden border-t px-5 py-4 space-y-1.5 ${
+              isLight
+                ? 'border-slate-200 bg-white'
+                : 'border-slate-800 bg-[#0A1628]'
+            }`}
+          >
             {NAV_SECTIONS.map((item) => (
               <button
                 key={item.id}
                 type="button"
                 onClick={() => scrollToSection(item.id)}
                 className={`block w-full text-left px-3 py-2.5 rounded-md text-sm font-medium transition-colors ${
-                  activeNav === item.id
-                    ? 'text-white bg-slate-800/80'
-                    : 'text-slate-300 hover:text-white hover:bg-slate-800/40'
+                  isLight
+                    ? activeNav === item.id
+                      ? 'text-[#0A1628] bg-slate-100'
+                      : 'text-slate-600 hover:text-[#0A1628] hover:bg-slate-50'
+                    : activeNav === item.id
+                      ? 'text-white bg-slate-800/80'
+                      : 'text-slate-300 hover:text-white hover:bg-slate-800/40'
                 }`}
               >
                 {item.label}
               </button>
             ))}
-            <div className="pt-3 mt-2 flex flex-col gap-2.5 border-t border-slate-800">
+            <div
+              className={`pt-3 mt-2 flex flex-col gap-2.5 border-t ${
+                isLight ? 'border-slate-200' : 'border-slate-800'
+              }`}
+            >
               <button
                 type="button"
                 onClick={() => navigate('/portal')}
-                className="w-full h-10 px-4 text-sm font-medium text-slate-200 border border-slate-700 rounded-md flex items-center justify-center gap-2"
+                className={`w-full h-10 px-4 text-sm font-medium border rounded-md flex items-center justify-center gap-2 ${
+                  isLight
+                    ? 'text-slate-700 border-slate-300 bg-white'
+                    : 'text-slate-200 border-slate-700'
+                }`}
               >
-                <LogIn className="w-4 h-4 text-blue-400" />
+                <LogIn className={`w-4 h-4 ${isLight ? 'text-blue-600' : 'text-blue-400'}`} />
                 <span>School Login</span>
               </button>
               <button
@@ -375,13 +426,20 @@ export const SaasLandingPage: React.FC = () => {
       </header>
 
       {/* 1. HERO SECTION – PRODUCT PREVIEW (42% text / 58% product preview) */}
-      <section className="relative bg-[#0A1628] text-white overflow-hidden">
-        {/* Subtle ambient top glow for depth without heavy gradients */}
+      <section
+        className={`relative overflow-hidden transition-colors ${
+          isLight ? 'bg-white text-[#0A1628]' : 'bg-[#0A1628] text-white'
+        }`}
+      >
+        {/* Subtle ambient top glow */}
         <div
-          className="absolute inset-x-0 top-0 h-[420px] pointer-events-none opacity-40"
+          className={`absolute inset-x-0 top-0 h-[420px] pointer-events-none ${
+            isLight ? 'opacity-60' : 'opacity-40'
+          }`}
           style={{
-            background:
-              'radial-gradient(ellipse 70% 50% at 65% 0%, rgba(37, 99, 235, 0.22), transparent)'
+            background: isLight
+              ? 'radial-gradient(ellipse 70% 50% at 65% 0%, rgba(37, 99, 235, 0.08), transparent)'
+              : 'radial-gradient(ellipse 70% 50% at 65% 0%, rgba(37, 99, 235, 0.22), transparent)'
           }}
         />
 
@@ -389,16 +447,32 @@ export const SaasLandingPage: React.FC = () => {
           <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,42fr)_minmax(0,58fr)] gap-10 lg:gap-12 items-center">
             {/* Left Copy Column (~42%) */}
             <div className="space-y-6">
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-md bg-blue-950/80 border border-blue-800/70 text-blue-300 text-xs font-semibold tracking-wide uppercase">
+              <div
+                className={`inline-flex items-center gap-2 px-3 py-1 rounded-md border text-xs font-semibold tracking-wide uppercase ${
+                  isLight
+                    ? 'bg-blue-50 border-blue-200 text-blue-700'
+                    : 'bg-blue-950/80 border-blue-800/70 text-blue-300'
+                }`}
+              >
                 <span>Built for School Principals &amp; Management</span>
               </div>
 
-              <h1 className="text-3xl sm:text-[40px] lg:text-[44px] xl:text-[48px] font-bold tracking-[-0.025em] text-white leading-[1.12]">
+              <h1
+                className={`text-3xl sm:text-[40px] lg:text-[44px] xl:text-[48px] font-bold tracking-[-0.025em] leading-[1.12] ${
+                  isLight ? 'text-[#0A1628]' : 'text-white'
+                }`}
+              >
                 Manage Your Entire School.{' '}
-                <span className="text-blue-400 lg:whitespace-nowrap">All in One Place.</span>
+                <span className={`${isLight ? 'text-blue-600' : 'text-blue-400'} lg:whitespace-nowrap`}>
+                  All in One Place.
+                </span>
               </h1>
 
-              <p className="text-base sm:text-[17px] text-slate-300 leading-[1.65] max-w-xl">
+              <p
+                className={`text-base sm:text-[17px] leading-[1.65] max-w-xl ${
+                  isLight ? 'text-slate-600' : 'text-slate-300'
+                }`}
+              >
                 From student records to attendance and fee management, School OS brings your school&apos;s daily operations together in one simple platform.
               </p>
 
@@ -415,19 +489,29 @@ export const SaasLandingPage: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => scrollToSection('showcase')}
-                  className="h-11 inline-flex items-center gap-2 px-6 bg-slate-900/80 hover:bg-slate-800 text-slate-100 border border-slate-700 hover:border-slate-500 text-sm font-medium rounded-md transition-colors"
+                  className={`h-11 inline-flex items-center gap-2 px-6 border text-sm font-medium rounded-md transition-colors ${
+                    isLight
+                      ? 'bg-slate-100 hover:bg-slate-200 text-slate-800 border-slate-300'
+                      : 'bg-slate-900/80 hover:bg-slate-800 text-slate-100 border-slate-700 hover:border-slate-500'
+                  }`}
                 >
                   <span>Explore Features</span>
                 </button>
               </div>
 
-              <div className="pt-4 border-t border-slate-800/90 flex flex-wrap items-center gap-x-6 gap-y-2 text-xs font-medium text-slate-400">
+              <div
+                className={`pt-4 border-t flex flex-wrap items-center gap-x-6 gap-y-2 text-xs font-medium ${
+                  isLight
+                    ? 'border-slate-200 text-slate-500'
+                    : 'border-slate-800/90 text-slate-400'
+                }`}
+              >
                 <span className="inline-flex items-center gap-1.5">
-                  <CheckCircle2 className="w-3.5 h-3.5 text-blue-400 shrink-0" />
+                  <CheckCircle2 className={`w-3.5 h-3.5 shrink-0 ${isLight ? 'text-blue-600' : 'text-blue-400'}`} />
                   Live Attendance &amp; Fee Ledgers
                 </span>
                 <span className="inline-flex items-center gap-1.5">
-                  <CheckCircle2 className="w-3.5 h-3.5 text-blue-400 shrink-0" />
+                  <CheckCircle2 className={`w-3.5 h-3.5 shrink-0 ${isLight ? 'text-blue-600' : 'text-blue-400'}`} />
                   Role-Based Admin &amp; Staff Access
                 </span>
               </div>
@@ -440,15 +524,21 @@ export const SaasLandingPage: React.FC = () => {
                 alt="School OS live administration dashboard"
                 title="Admin Dashboard"
                 onOpen={() => setLightboxIndex(0)}
-                variant="dark"
+                variant={isLight ? 'light' : 'dark'}
                 priority
               />
             </div>
           </div>
         </div>
 
-        {/* Smooth transition bridge from Dark Navy Hero to Light Product Tour */}
-        <div className="h-10 sm:h-14 bg-gradient-to-b from-[#0A1628] via-[#17253D]/25 to-[#F8FAFC]" />
+        {/* Smooth transition bridge from Hero to Product Tour */}
+        <div
+          className={`h-10 sm:h-14 ${
+            isLight
+              ? 'bg-gradient-to-b from-white to-[#F8FAFC]'
+              : 'bg-gradient-to-b from-[#0A1628] via-[#17253D]/25 to-[#F8FAFC]'
+          }`}
+        />
       </section>
 
       {/* 2. PRODUCT TOUR SECTION HEADER */}
@@ -576,15 +666,33 @@ export const SaasLandingPage: React.FC = () => {
       </div>
 
       {/* REQUEST A DEMO CTA SECTION */}
-      <section className="bg-[#0A1628] text-white">
+      <section
+        className={`transition-colors ${
+          isLight
+            ? 'bg-white text-[#0A1628] border-t border-slate-200'
+            : 'bg-[#0A1628] text-white'
+        }`}
+      >
         <div className="max-w-4xl mx-auto px-5 sm:px-8 py-16 sm:py-20 text-center space-y-5">
-          <p className="text-xs font-semibold uppercase tracking-widest text-blue-400">
+          <p
+            className={`text-xs font-semibold uppercase tracking-widest ${
+              isLight ? 'text-blue-600' : 'text-blue-400'
+            }`}
+          >
             Ready to Simplify School Operations?
           </p>
-          <h2 className="text-3xl sm:text-4xl font-bold tracking-[-0.02em] text-white leading-tight">
+          <h2
+            className={`text-3xl sm:text-4xl font-bold tracking-[-0.02em] leading-tight ${
+              isLight ? 'text-[#0A1628]' : 'text-white'
+            }`}
+          >
             See School OS in Action for Your Institution.
           </h2>
-          <p className="text-base text-slate-300 max-w-2xl mx-auto leading-relaxed">
+          <p
+            className={`text-base max-w-2xl mx-auto leading-relaxed ${
+              isLight ? 'text-slate-600' : 'text-slate-300'
+            }`}
+          >
             Schedule a personalized walkthrough for your principal and administrative team, or log in directly to your school&apos;s digital portal.
           </p>
           <div className="flex flex-wrap items-center justify-center gap-3.5 pt-2">
@@ -599,9 +707,13 @@ export const SaasLandingPage: React.FC = () => {
             <button
               type="button"
               onClick={() => navigate('/portal')}
-              className="h-11 inline-flex items-center gap-2 px-7 bg-slate-900 hover:bg-slate-800 text-slate-100 border border-slate-700 hover:border-slate-500 text-sm font-medium rounded-md transition-colors"
+              className={`h-11 inline-flex items-center gap-2 px-7 border text-sm font-medium rounded-md transition-colors ${
+                isLight
+                  ? 'bg-slate-100 hover:bg-slate-200 text-slate-800 border-slate-300'
+                  : 'bg-slate-900 hover:bg-slate-800 text-slate-100 border-slate-700 hover:border-slate-500'
+              }`}
             >
-              <LogIn className="w-4 h-4 text-blue-400" />
+              <LogIn className={`w-4 h-4 ${isLight ? 'text-blue-600' : 'text-blue-400'}`} />
               <span>School Login</span>
             </button>
           </div>
@@ -609,11 +721,19 @@ export const SaasLandingPage: React.FC = () => {
       </section>
 
       {/* FOOTER */}
-      <footer className="bg-[#07101E] text-slate-400 border-t border-slate-800/80">
+      <footer
+        className={`border-t transition-colors ${
+          isLight
+            ? 'bg-[#F8FAFC] text-slate-600 border-slate-200'
+            : 'bg-[#07101E] text-slate-400 border-slate-800/80'
+        }`}
+      >
         <div className="max-w-[1320px] mx-auto px-5 sm:px-8 py-7 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs">
           <div className="flex items-center gap-2.5">
-            <GraduationCap className="w-4 h-4 text-blue-400" />
-            <span className="font-semibold text-slate-200">School OS</span>
+            <GraduationCap className={`w-4 h-4 ${isLight ? 'text-blue-600' : 'text-blue-400'}`} />
+            <span className={`font-semibold ${isLight ? 'text-[#0A1628]' : 'text-slate-200'}`}>
+              School OS
+            </span>
             <span>•</span>
             <span>Enterprise School Management Platform</span>
           </div>
@@ -622,21 +742,21 @@ export const SaasLandingPage: React.FC = () => {
             <button
               type="button"
               onClick={() => navigate('/portal')}
-              className="hover:text-white transition-colors"
+              className={`transition-colors ${isLight ? 'hover:text-[#0A1628]' : 'hover:text-white'}`}
             >
               School Login
             </button>
             <button
               type="button"
               onClick={() => navigate('/register-school')}
-              className="hover:text-white transition-colors"
+              className={`transition-colors ${isLight ? 'hover:text-[#0A1628]' : 'hover:text-white'}`}
             >
               Register School
             </button>
             <button
               type="button"
               onClick={() => navigate('/agent/login')}
-              className="hover:text-white transition-colors"
+              className={`transition-colors ${isLight ? 'hover:text-[#0A1628]' : 'hover:text-white'}`}
             >
               Agent Portal
             </button>
