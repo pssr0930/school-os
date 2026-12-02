@@ -192,7 +192,7 @@ export const FeeDashboardPage: React.FC = () => {
               <span className="text-xs font-medium text-[#9CA3AF]">Total Revenue Collected</span>
               <Receipt className="w-4 h-4 text-[#9CA3AF]" />
             </div>
-            <div className="text-2xl font-semibold text-[#F3F4F6] font-mono mt-2">
+            <div className="text-2xl font-semibold text-[#F3F4F6] tabular-nums mt-2">
               ₹ {isLoading ? '...' : (metrics?.totalCollected || 0).toLocaleString()}
             </div>
           </div>
@@ -212,7 +212,7 @@ export const FeeDashboardPage: React.FC = () => {
               <span className="text-xs font-medium text-[#9CA3AF]">Outstanding Dues</span>
               <AlertCircle className="w-4 h-4 text-[#EF4444]" />
             </div>
-            <div className="text-2xl font-semibold text-[#EF4444] font-mono mt-2">
+            <div className="text-2xl font-semibold text-[#EF4444] tabular-nums mt-2">
               ₹ {isLoading ? '...' : (metrics?.totalOutstanding || 0).toLocaleString()}
             </div>
           </div>
@@ -228,7 +228,7 @@ export const FeeDashboardPage: React.FC = () => {
               <span className="text-xs font-medium text-[#9CA3AF]">Total School Fee Target</span>
               <PieChart className="w-4 h-4 text-[#9CA3AF]" />
             </div>
-            <div className="text-2xl font-semibold text-[#F3F4F6] font-mono mt-2">
+            <div className="text-2xl font-semibold text-[#F3F4F6] tabular-nums mt-2">
               ₹ {isLoading ? '...' : (metrics?.totalPackageDue || 0).toLocaleString()}
             </div>
           </div>
@@ -245,7 +245,7 @@ export const FeeDashboardPage: React.FC = () => {
               <span className="text-xs font-medium text-[#9CA3AF]">Total Concessions</span>
               <Users className="w-4 h-4 text-[#9CA3AF]" />
             </div>
-            <div className="text-2xl font-semibold text-[#F3F4F6] font-mono mt-2">
+            <div className="text-2xl font-semibold text-[#F3F4F6] tabular-nums mt-2">
               ₹ {isLoading ? '...' : (metrics?.totalConcessions || 0).toLocaleString()}
             </div>
           </div>
@@ -279,7 +279,7 @@ export const FeeDashboardPage: React.FC = () => {
         <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
           <div className="p-3.5 rounded-lg bg-[#111827] border border-[#303B4D]">
             <span className="text-xs font-medium text-[#9CA3AF] block">Today&apos;s Collection Total</span>
-            <div className="text-xl font-semibold text-[#22C55E] font-mono mt-1">
+            <div className="text-xl font-semibold text-[#22C55E] tabular-nums mt-1">
               ₹ {(todaysAnalysis?.todaysTotal || 0).toLocaleString()}
             </div>
             <span className="text-[11px] text-[#9CA3AF] block mt-0.5">Sum of all receipts recorded today</span>
@@ -287,7 +287,7 @@ export const FeeDashboardPage: React.FC = () => {
 
           <div className="p-3.5 rounded-lg bg-[#111827] border border-[#303B4D]">
             <span className="text-xs font-medium text-[#9CA3AF] block">Today&apos;s Receipts Issued</span>
-            <div className="text-xl font-semibold text-[#F3F4F6] font-mono mt-1">
+            <div className="text-xl font-semibold text-[#F3F4F6] tabular-nums mt-1">
               {todaysAnalysis?.todaysCount || 0} Receipts
             </div>
             <span className="text-[11px] text-[#9CA3AF] block mt-0.5">Completed payment transactions</span>
@@ -295,7 +295,7 @@ export const FeeDashboardPage: React.FC = () => {
 
           <div className="p-3.5 rounded-lg bg-[#111827] border border-[#303B4D]">
             <span className="text-xs font-medium text-[#9CA3AF] block">Today&apos;s Average Receipt</span>
-            <div className="text-xl font-semibold text-[#F3F4F6] font-mono mt-1">
+            <div className="text-xl font-semibold text-[#F3F4F6] tabular-nums mt-1">
               ₹ {(todaysAnalysis?.todaysAvg || 0).toLocaleString()}
             </div>
             <span className="text-[11px] text-[#9CA3AF] block mt-0.5">Average transaction value</span>
