@@ -1442,13 +1442,13 @@ export const SaasLandingPage: React.FC = () => {
       {/* 9. PSSR TECHNOLOGIES — COMPANY INTRODUCTION */}
       <section
         id="pssr"
-        className="py-16 sm:py-22 border-b scroll-mt-16 bg-[#242B32] text-[#F6F5F1] border-[#35404B]"
+        className={`py-16 sm:py-22 border-b scroll-mt-16 transition-colors ${surfaceWarm}`}
       >
         <div className="max-w-[1180px] mx-auto px-5 sm:px-8 space-y-12">
           <Reveal className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
             <div className="lg:col-span-7 space-y-5">
               <div className="flex items-center gap-3.5">
-                <div className="w-12 h-12 rounded bg-white p-1.5 flex items-center justify-center shrink-0">
+                <div className="w-12 h-12 rounded bg-white border border-[#E4E1D8] p-1.5 flex items-center justify-center shrink-0">
                   <img
                     src="/pssr-logo.png"
                     alt="PSSR Technologies"
@@ -1456,30 +1456,34 @@ export const SaasLandingPage: React.FC = () => {
                   />
                 </div>
                 <div>
-                  <span className="text-xs font-semibold uppercase tracking-[0.14em] text-[#9BB3C7] block">
+                  <span className={`text-xs font-semibold uppercase tracking-[0.14em] block ${accentText}`}>
                     PSSR Technologies
                   </span>
-                  <span className="text-xs text-[#B8C0C8]">
+                  <span className={`text-xs ${subtleText}`}>
                     Software &amp; Digital Solutions Startup
                   </span>
                 </div>
               </div>
 
-              <h2 className="font-['Plus_Jakarta_Sans',sans-serif] text-3xl sm:text-4xl font-bold tracking-[-0.025em] leading-tight text-white">
+              <h2
+                className={`font-['Plus_Jakarta_Sans',sans-serif] text-3xl sm:text-4xl font-bold tracking-[-0.025em] leading-tight ${headingText}`}
+              >
                 More Than Software. We Build Solutions for Real-World Needs.
               </h2>
 
-              <p className="text-base leading-[1.7] text-[#D0D6DC] max-w-2xl">
+              <p className={`text-base leading-[1.7] max-w-2xl ${mutedText}`}>
                 PSSR Technologies is a growing software startup focused on creating practical digital solutions. School OS is one of our products, but our vision goes beyond education. We are interested in working with businesses, institutions, startups, and organisations across different industries to turn their ideas and operational requirements into useful software.
               </p>
             </div>
 
             <div className="lg:col-span-5">
-              <div className="rounded-lg border border-[#3B4652] bg-[#1B2127] p-6 sm:p-7 space-y-4">
-                <h3 className="font-['Plus_Jakarta_Sans',sans-serif] text-xl font-bold text-white leading-snug">
+              <div className={`rounded-lg border p-6 sm:p-7 space-y-4 ${cardSurface}`}>
+                <h3
+                  className={`font-['Plus_Jakarta_Sans',sans-serif] text-xl font-bold leading-snug ${headingText}`}
+                >
                   Have an Idea? Let&apos;s Build It Together.
                 </h3>
-                <p className="text-sm text-[#B8C0C8] leading-relaxed">
+                <p className={`text-sm leading-relaxed ${mutedText}`}>
                   Every solution can be designed around your organisation&apos;s specific requirements—from internal business portals to full web applications.
                 </p>
                 <button
@@ -1501,11 +1505,18 @@ export const SaasLandingPage: React.FC = () => {
           </Reveal>
 
           <Reveal>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 rounded-lg border border-[#35404B] bg-[#35404B] gap-px overflow-hidden">
+            <div
+              className={`grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 rounded-lg border gap-px overflow-hidden ${
+                isLight ? 'border-[#E4E1D8] bg-[#E4E1D8]' : 'border-[#35404B] bg-[#35404B]'
+              }`}
+            >
               {PSSR_SERVICES.map((service) => (
-                <div key={service.title} className="p-6 space-y-2 bg-[#1D2329]">
-                  <h4 className="text-sm font-semibold text-white">{service.title}</h4>
-                  <p className="text-xs leading-relaxed text-[#B8C0C8]">{service.detail}</p>
+                <div
+                  key={service.title}
+                  className={`p-6 space-y-2 ${isLight ? 'bg-white' : 'bg-[#242B32]'}`}
+                >
+                  <h4 className={`text-sm font-semibold ${headingText}`}>{service.title}</h4>
+                  <p className={`text-xs leading-relaxed ${mutedText}`}>{service.detail}</p>
                 </div>
               ))}
             </div>
