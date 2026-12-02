@@ -113,14 +113,14 @@ export const LandingPage: React.FC = () => {
     fetchPublicSchoolInfo();
   }, [paramSchoolCode]);
 
-  const bgPage = isLight ? 'bg-[#F6F5F1] text-[#242B32]' : 'bg-[#191E24] text-[#F6F5F1]';
-  const headerBg = isLight ? 'bg-white/95 border-[#E4E1D8]' : 'bg-[#191E24]/95 border-[#323B45]';
-  const cardBg = isLight ? 'bg-white border-[#E4E1D8]' : 'bg-[#242B32] border-[#35404B]';
-  const subSurface = isLight ? 'bg-[#F6F5F1] border-[#E4E1D8]' : 'bg-[#191E24] border-[#323B45]';
-  const headingText = isLight ? 'text-[#242B32]' : 'text-[#F6F5F1]';
-  const mutedText = isLight ? 'text-[#525B64]' : 'text-[#B8C0C8]';
-  const subtleText = isLight ? 'text-[#6B747D]' : 'text-[#949EA8]';
-  const accentText = isLight ? 'text-[#536B80]' : 'text-[#89A4BC]';
+  const bgPage = isLight ? 'bg-[#F8FAFC] text-[#0F172A]' : 'bg-[#0B1120] text-[#F8FAFC]';
+  const headerBg = isLight ? 'bg-white/95 border-[#E2E8F0]' : 'bg-[#0B1120]/95 border-[#1E293B]';
+  const cardBg = isLight ? 'bg-white border-[#E2E8F0]' : 'bg-[#0F172A] border-[#334155]';
+  const subSurface = isLight ? 'bg-[#F8FAFC] border-[#E2E8F0]' : 'bg-[#0B1120] border-[#1E293B]';
+  const headingText = isLight ? 'text-[#0F172A]' : 'text-[#F8FAFC]';
+  const mutedText = isLight ? 'text-[#475569]' : 'text-[#CBD5E1]';
+  const subtleText = isLight ? 'text-[#64748B]' : 'text-[#94A3B8]';
+  const accentText = isLight ? 'text-[#2563EB]' : 'text-[#60A5FA]';
 
   return (
     <div className={`min-h-screen flex flex-col justify-between font-sans antialiased transition-colors ${bgPage}`}>
@@ -128,7 +128,7 @@ export const LandingPage: React.FC = () => {
       <header className={`sticky top-0 z-30 border-b backdrop-blur-sm transition-colors ${headerBg}`}>
         <div className="max-w-[1180px] mx-auto px-5 sm:px-8 h-16 flex items-center justify-between gap-4">
           <div className="flex items-center gap-3 min-w-0">
-            <div className="w-9 h-9 rounded bg-white border border-[#E4E1D8] p-1 flex items-center justify-center shrink-0">
+            <div className="w-9 h-9 rounded bg-white border border-[#E2E8F0] p-1 flex items-center justify-center shrink-0">
               <img
                 src={schoolInfo.logoUrl}
                 alt={schoolInfo.name}
@@ -156,8 +156,8 @@ export const LandingPage: React.FC = () => {
               onClick={() => navigate('/portal')}
               className={`h-9 inline-flex items-center gap-1.5 text-xs font-medium px-3 rounded border transition-colors ${
                 isLight
-                  ? 'bg-white hover:bg-[#F6F5F1] text-[#242B32] border-[#D5D0C5]'
-                  : 'bg-[#242B32] hover:bg-[#2F3841] text-[#F6F5F1] border-[#35404B]'
+                  ? 'bg-white hover:bg-[#F8FAFC] text-[#0F172A] border-[#CBD5E1]'
+                  : 'bg-[#0F172A] hover:bg-[#1E293B] text-[#F8FAFC] border-[#334155]'
               }`}
             >
               <ArrowLeft className={`w-3.5 h-3.5 ${accentText}`} />
@@ -169,8 +169,8 @@ export const LandingPage: React.FC = () => {
               onClick={() => setIsHelpOpen(true)}
               className={`h-9 px-2.5 rounded border inline-flex items-center gap-1.5 transition-colors ${
                 isLight
-                  ? 'bg-white hover:bg-[#F6F5F1] text-[#525B64] border-[#E4E1D8]'
-                  : 'bg-[#242B32] hover:bg-[#2F3841] text-[#B8C0C8] border-[#35404B]'
+                  ? 'bg-white hover:bg-[#F8FAFC] text-[#475569] border-[#E2E8F0]'
+                  : 'bg-[#0F172A] hover:bg-[#1E293B] text-[#CBD5E1] border-[#334155]'
               }`}
             >
               <HelpCircle className="w-3.5 h-3.5" />
@@ -182,8 +182,8 @@ export const LandingPage: React.FC = () => {
               onClick={() => setIsContactOpen(true)}
               className={`h-9 px-2.5 rounded border inline-flex items-center gap-1.5 transition-colors ${
                 isLight
-                  ? 'bg-white hover:bg-[#F6F5F1] text-[#525B64] border-[#E4E1D8]'
-                  : 'bg-[#242B32] hover:bg-[#2F3841] text-[#B8C0C8] border-[#35404B]'
+                  ? 'bg-white hover:bg-[#F8FAFC] text-[#475569] border-[#E2E8F0]'
+                  : 'bg-[#0F172A] hover:bg-[#1E293B] text-[#CBD5E1] border-[#334155]'
               }`}
             >
               <Phone className="w-3.5 h-3.5" />
@@ -214,10 +214,10 @@ export const LandingPage: React.FC = () => {
           {/* LEFT: OFFICIAL SCHOOL IDENTITY & CONTACT CARD */}
           <div className="lg:col-span-5">
             <div className={`rounded-lg border overflow-hidden shadow-[0_14px_40px_-16px_rgba(36,43,50,0.12)] ${cardBg}`}>
-              <div className="h-1.5 bg-[#536B80]" />
+              <div className="h-1.5 bg-[#2563EB]" />
               <div className="p-6 sm:p-8 space-y-6">
                 <div className="flex items-center gap-4">
-                  <div className="w-20 h-20 rounded-lg bg-white border border-[#E4E1D8] p-2 flex items-center justify-center shrink-0">
+                  <div className="w-20 h-20 rounded-lg bg-white border border-[#E2E8F0] p-2 flex items-center justify-center shrink-0">
                     <img
                       src={schoolInfo.logoUrl}
                       alt={schoolInfo.name}
@@ -245,7 +245,7 @@ export const LandingPage: React.FC = () => {
                   </div>
                 </div>
 
-                <div className={`pt-4 border-t space-y-3 text-xs ${isLight ? 'border-[#E4E1D8]' : 'border-[#35404B]'}`}>
+                <div className={`pt-4 border-t space-y-3 text-xs ${isLight ? 'border-[#E2E8F0]' : 'border-[#334155]'}`}>
                   <div className="flex items-start gap-2.5">
                     <MapPin className={`w-4 h-4 shrink-0 mt-0.5 ${accentText}`} />
                     <div>
@@ -305,7 +305,7 @@ export const LandingPage: React.FC = () => {
               <button
                 type="button"
                 onClick={() => navigate('/admin/login')}
-                className="w-full p-4 bg-[#536B80] hover:bg-[#43586A] text-white rounded-lg flex items-center justify-between transition-colors shadow-xs"
+                className="w-full p-4 bg-[#2563EB] hover:bg-[#1D4ED8] text-white rounded-lg flex items-center justify-between transition-colors shadow-xs"
               >
                 <div className="flex items-center gap-3.5">
                   <div className="w-10 h-10 rounded bg-white/15 flex items-center justify-center shrink-0">
@@ -327,7 +327,7 @@ export const LandingPage: React.FC = () => {
               <button
                 type="button"
                 onClick={() => navigate('/staff/login')}
-                className={`w-full p-4 rounded-lg border flex items-center justify-between transition-colors ${cardBg} hover:border-[#536B80]`}
+                className={`w-full p-4 rounded-lg border flex items-center justify-between transition-colors ${cardBg} hover:border-[#2563EB]`}
               >
                 <div className="flex items-center gap-3.5">
                   <div className={`w-10 h-10 rounded border flex items-center justify-center shrink-0 ${subSurface}`}>
@@ -346,7 +346,7 @@ export const LandingPage: React.FC = () => {
               </button>
 
               {/* Portal Capabilities Strip */}
-              <div className={`pt-4 mt-2 border-t grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs ${isLight ? 'border-[#E4E1D8]' : 'border-[#35404B]'}`}>
+              <div className={`pt-4 mt-2 border-t grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs ${isLight ? 'border-[#E2E8F0]' : 'border-[#334155]'}`}>
                 <div>
                   <span className={`font-semibold block ${headingText}`}>Attendance &amp; Rosters</span>
                   <span className={subtleText}>Daily class tracking</span>
@@ -462,7 +462,7 @@ export const LandingPage: React.FC = () => {
             <button
               type="button"
               onClick={() => setIsContactOpen(false)}
-              className="w-full h-9 bg-[#536B80] hover:bg-[#43586A] text-white font-medium text-xs rounded transition-colors"
+              className="w-full h-9 bg-[#2563EB] hover:bg-[#1D4ED8] text-white font-medium text-xs rounded transition-colors"
             >
               Close
             </button>
@@ -521,7 +521,7 @@ export const LandingPage: React.FC = () => {
             <button
               type="button"
               onClick={() => setIsHelpOpen(false)}
-              className="w-full h-9 bg-[#536B80] hover:bg-[#43586A] text-white font-medium text-xs rounded transition-colors"
+              className="w-full h-9 bg-[#2563EB] hover:bg-[#1D4ED8] text-white font-medium text-xs rounded transition-colors"
             >
               Got it
             </button>

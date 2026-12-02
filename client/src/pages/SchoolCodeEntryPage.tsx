@@ -140,16 +140,16 @@ export const SchoolCodeEntryPage: React.FC = () => {
   });
 
   // Shared Editorial Palette Tokens
-  const bgPage = isLight ? 'bg-[#F6F5F1] text-[#242B32]' : 'bg-[#191E24] text-[#F6F5F1]';
+  const bgPage = isLight ? 'bg-[#F8FAFC] text-[#0F172A]' : 'bg-[#0B1120] text-[#F8FAFC]';
   const headerBg = isLight
-    ? 'bg-white/95 border-[#E4E1D8]'
-    : 'bg-[#191E24]/95 border-[#323B45]';
-  const cardBg = isLight ? 'bg-white border-[#E4E1D8]' : 'bg-[#242B32] border-[#35404B]';
-  const subSurface = isLight ? 'bg-[#F6F5F1] border-[#E4E1D8]' : 'bg-[#191E24] border-[#323B45]';
-  const headingText = isLight ? 'text-[#242B32]' : 'text-[#F6F5F1]';
-  const mutedText = isLight ? 'text-[#525B64]' : 'text-[#B8C0C8]';
-  const subtleText = isLight ? 'text-[#6B747D]' : 'text-[#949EA8]';
-  const accentText = isLight ? 'text-[#536B80]' : 'text-[#89A4BC]';
+    ? 'bg-white/95 border-[#E2E8F0]'
+    : 'bg-[#0B1120]/95 border-[#1E293B]';
+  const cardBg = isLight ? 'bg-white border-[#E2E8F0]' : 'bg-[#0F172A] border-[#334155]';
+  const subSurface = isLight ? 'bg-[#F8FAFC] border-[#E2E8F0]' : 'bg-[#0B1120] border-[#1E293B]';
+  const headingText = isLight ? 'text-[#0F172A]' : 'text-[#F8FAFC]';
+  const mutedText = isLight ? 'text-[#475569]' : 'text-[#CBD5E1]';
+  const subtleText = isLight ? 'text-[#64748B]' : 'text-[#94A3B8]';
+  const accentText = isLight ? 'text-[#2563EB]' : 'text-[#60A5FA]';
 
   return (
     <div className={`min-h-screen flex flex-col justify-between font-sans antialiased transition-colors ${bgPage}`}>
@@ -162,7 +162,7 @@ export const SchoolCodeEntryPage: React.FC = () => {
               onClick={() => navigate('/')}
               className="flex items-center gap-3 text-left focus:outline-none"
             >
-              <div className="w-9 h-9 rounded bg-white border border-[#E4E1D8] p-1 flex items-center justify-center shrink-0">
+              <div className="w-9 h-9 rounded bg-white border border-[#E2E8F0] p-1 flex items-center justify-center shrink-0">
                 <img
                   src="/pssr-logo.png"
                   alt="PSSR Technologies"
@@ -189,8 +189,8 @@ export const SchoolCodeEntryPage: React.FC = () => {
               onClick={() => navigate('/')}
               className={`h-9 px-3.5 rounded border text-xs font-medium inline-flex items-center gap-1.5 transition-colors ${
                 isLight
-                  ? 'bg-white hover:bg-[#F6F5F1] text-[#242B32] border-[#D5D0C5]'
-                  : 'bg-[#242B32] hover:bg-[#2F3841] text-[#F6F5F1] border-[#35404B]'
+                  ? 'bg-white hover:bg-[#F8FAFC] text-[#0F172A] border-[#CBD5E1]'
+                  : 'bg-[#0F172A] hover:bg-[#1E293B] text-[#F8FAFC] border-[#334155]'
               }`}
             >
               <ArrowLeft className="w-3.5 h-3.5" />
@@ -201,8 +201,8 @@ export const SchoolCodeEntryPage: React.FC = () => {
               onClick={() => navigate('/agent/login')}
               className={`hidden sm:inline-flex h-9 px-3.5 rounded border text-xs font-medium items-center gap-1.5 transition-colors ${
                 isLight
-                  ? 'bg-white hover:bg-[#F6F5F1] text-[#525B64] border-[#E4E1D8]'
-                  : 'bg-[#242B32] hover:bg-[#2F3841] text-[#B8C0C8] border-[#35404B]'
+                  ? 'bg-white hover:bg-[#F8FAFC] text-[#475569] border-[#E2E8F0]'
+                  : 'bg-[#0F172A] hover:bg-[#1E293B] text-[#CBD5E1] border-[#334155]'
               }`}
             >
               <Sparkles className={`w-3.5 h-3.5 ${accentText}`} />
@@ -266,7 +266,7 @@ export const SchoolCodeEntryPage: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => handleQuickSelect(lastVisitedSchool.schoolCode)}
-                    className="h-8 px-3 rounded bg-[#536B80] hover:bg-[#43586A] text-white text-xs font-semibold inline-flex items-center gap-1.5 shrink-0 transition-colors"
+                    className="h-8 px-3 rounded bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-xs font-semibold inline-flex items-center gap-1.5 shrink-0 transition-colors"
                   >
                     <span>Continue</span>
                     <ArrowRight className="w-3.5 h-3.5" />
@@ -276,7 +276,7 @@ export const SchoolCodeEntryPage: React.FC = () => {
             )}
 
             {/* Direct Role Sign-In Shortcuts */}
-            <div className={`pt-4 border-t space-y-2.5 ${isLight ? 'border-[#E4E1D8]' : 'border-[#323B45]'}`}>
+            <div className={`pt-4 border-t space-y-2.5 ${isLight ? 'border-[#E2E8F0]' : 'border-[#1E293B]'}`}>
               <span className={`text-xs font-semibold uppercase tracking-wider block ${subtleText}`}>
                 Already Know Your Role?
               </span>
@@ -284,7 +284,7 @@ export const SchoolCodeEntryPage: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => navigate('/admin/login')}
-                  className={`p-3 rounded-lg border text-left transition-colors flex items-center gap-2.5 ${cardBg} hover:border-[#536B80]`}
+                  className={`p-3 rounded-lg border text-left transition-colors flex items-center gap-2.5 ${cardBg} hover:border-[#2563EB]`}
                 >
                   <ShieldCheck className={`w-4 h-4 shrink-0 ${accentText}`} />
                   <div>
@@ -299,7 +299,7 @@ export const SchoolCodeEntryPage: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => navigate('/staff/login')}
-                  className={`p-3 rounded-lg border text-left transition-colors flex items-center gap-2.5 ${cardBg} hover:border-[#536B80]`}
+                  className={`p-3 rounded-lg border text-left transition-colors flex items-center gap-2.5 ${cardBg} hover:border-[#2563EB]`}
                 >
                   <UserCheck className={`w-4 h-4 shrink-0 ${accentText}`} />
                   <div>
@@ -342,10 +342,10 @@ export const SchoolCodeEntryPage: React.FC = () => {
                         if (errorMessage) setErrorMessage('');
                       }}
                       placeholder="Enter code (e.g. MHS)"
-                      className={`w-full h-12 rounded border pl-10 pr-10 text-base font-mono font-semibold uppercase tracking-widest focus:outline-none focus:border-[#536B80] transition-colors ${
+                      className={`w-full h-12 rounded border pl-10 pr-10 text-base font-mono font-semibold uppercase tracking-widest focus:outline-none focus:border-[#2563EB] transition-colors ${
                         isLight
-                          ? 'bg-[#F6F5F1] border-[#D5D0C5] text-[#242B32] placeholder:text-[#8B949E]'
-                          : 'bg-[#191E24] border-[#35404B] text-[#F6F5F1] placeholder:text-slate-500'
+                          ? 'bg-[#F8FAFC] border-[#CBD5E1] text-[#0F172A] placeholder:text-[#8B949E]'
+                          : 'bg-[#0B1120] border-[#334155] text-[#F8FAFC] placeholder:text-slate-500'
                       }`}
                     />
                     {schoolCode && (
@@ -371,7 +371,7 @@ export const SchoolCodeEntryPage: React.FC = () => {
                 <button
                   type="submit"
                   disabled={isLoading || !schoolCode.trim()}
-                  className="w-full h-11 bg-[#536B80] hover:bg-[#43586A] disabled:opacity-50 disabled:cursor-not-allowed text-white font-semibold text-sm rounded transition-colors flex items-center justify-center gap-2"
+                  className="w-full h-11 bg-[#2563EB] hover:bg-[#1D4ED8] disabled:opacity-50 disabled:cursor-not-allowed text-white font-semibold text-sm rounded transition-colors flex items-center justify-center gap-2"
                 >
                   {isLoading ? (
                     <>
@@ -388,7 +388,7 @@ export const SchoolCodeEntryPage: React.FC = () => {
               </form>
 
               {/* Quick Select Campuses */}
-              <div className={`pt-5 border-t space-y-3 ${isLight ? 'border-[#E4E1D8]' : 'border-[#35404B]'}`}>
+              <div className={`pt-5 border-t space-y-3 ${isLight ? 'border-[#E2E8F0]' : 'border-[#334155]'}`}>
                 <div className="flex items-center justify-between">
                   <span className={`text-xs font-semibold uppercase tracking-wider ${subtleText}`}>
                     Verified Campuses ({filteredSchools.length})
@@ -407,7 +407,7 @@ export const SchoolCodeEntryPage: React.FC = () => {
                         key={s.id || s.schoolCode}
                         type="button"
                         onClick={() => handleQuickSelect(s.schoolCode)}
-                        className={`p-3 rounded border text-left transition-colors flex items-center justify-between gap-3 ${subSurface} hover:border-[#536B80]`}
+                        className={`p-3 rounded border text-left transition-colors flex items-center justify-between gap-3 ${subSurface} hover:border-[#2563EB]`}
                       >
                         <div className="flex items-center gap-3 min-w-0">
                           <div className="w-9 h-9 rounded bg-white border border-slate-200 p-1 flex items-center justify-center shrink-0">
@@ -448,7 +448,7 @@ export const SchoolCodeEntryPage: React.FC = () => {
               </div>
 
               {/* Trust Strip */}
-              <div className={`pt-4 border-t flex flex-wrap items-center justify-between gap-3 text-[11px] ${isLight ? 'border-[#E4E1D8]' : 'border-[#35404B]'} ${subtleText}`}>
+              <div className={`pt-4 border-t flex flex-wrap items-center justify-between gap-3 text-[11px] ${isLight ? 'border-[#E2E8F0]' : 'border-[#334155]'} ${subtleText}`}>
                 <span className="inline-flex items-center gap-1.5">
                   <CheckCircle2 className={`w-3.5 h-3.5 ${accentText}`} />
                   Dedicated Campus Entrance

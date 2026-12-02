@@ -94,15 +94,15 @@ export const LoginPage: React.FC<LoginPageProps> = ({ defaultRole }) => {
     }
   };
 
-  const bgPage = isLight ? 'bg-[#F6F5F1] text-[#242B32]' : 'bg-[#191E24] text-[#F6F5F1]';
-  const cardBg = isLight ? 'bg-white border-[#E4E1D8]' : 'bg-[#242B32] border-[#35404B]';
+  const bgPage = isLight ? 'bg-[#F8FAFC] text-[#0F172A]' : 'bg-[#0B1120] text-[#F8FAFC]';
+  const cardBg = isLight ? 'bg-white border-[#E2E8F0]' : 'bg-[#0F172A] border-[#334155]';
   const inputBg = isLight
-    ? 'bg-[#F6F5F1] border-[#D5D0C5] text-[#242B32] placeholder:text-[#8B949E]'
-    : 'bg-[#191E24] border-[#35404B] text-[#F6F5F1] placeholder:text-slate-500';
-  const headingText = isLight ? 'text-[#242B32]' : 'text-[#F6F5F1]';
-  const mutedText = isLight ? 'text-[#525B64]' : 'text-[#B8C0C8]';
-  const subtleText = isLight ? 'text-[#6B747D]' : 'text-[#949EA8]';
-  const accentText = isLight ? 'text-[#536B80]' : 'text-[#89A4BC]';
+    ? 'bg-[#F8FAFC] border-[#CBD5E1] text-[#0F172A] placeholder:text-[#8B949E]'
+    : 'bg-[#0B1120] border-[#334155] text-[#F8FAFC] placeholder:text-slate-500';
+  const headingText = isLight ? 'text-[#0F172A]' : 'text-[#F8FAFC]';
+  const mutedText = isLight ? 'text-[#475569]' : 'text-[#CBD5E1]';
+  const subtleText = isLight ? 'text-[#64748B]' : 'text-[#94A3B8]';
+  const accentText = isLight ? 'text-[#2563EB]' : 'text-[#60A5FA]';
 
   return (
     <div className={`min-h-screen flex flex-col justify-center items-center p-5 sm:p-6 font-sans antialiased transition-colors ${bgPage}`}>
@@ -110,7 +110,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({ defaultRole }) => {
       <div className="w-full max-w-md flex justify-between items-center mb-6">
         <Link
           to={selectedSchool?.schoolCode ? `/school/${selectedSchool.schoolCode}` : '/portal'}
-          className={`inline-flex items-center gap-2 px-3 h-9 rounded border text-xs font-medium transition-colors ${cardBg} hover:border-[#536B80]`}
+          className={`inline-flex items-center gap-2 px-3 h-9 rounded border text-xs font-medium transition-colors ${cardBg} hover:border-[#2563EB]`}
         >
           <ArrowLeft className={`w-3.5 h-3.5 ${accentText}`} />
           <span>{selectedSchool?.schoolCode ? `Back to ${selectedSchool.schoolCode}` : 'Back to Portal'}</span>
@@ -121,7 +121,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({ defaultRole }) => {
       <div className="w-full max-w-md">
         {/* Header Logo & Title */}
         <div className="text-center mb-7">
-          <div className="inline-flex items-center justify-center p-2 rounded-lg bg-white border border-[#E4E1D8] mb-3">
+          <div className="inline-flex items-center justify-center p-2 rounded-lg bg-white border border-[#E2E8F0] mb-3">
             <img
               src={selectedSchool?.logoUrl || '/pssr-logo.png'}
               alt="School OS Logo"
@@ -158,7 +158,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({ defaultRole }) => {
                 onClick={() => setActiveTab('admin')}
                 className={`flex items-center justify-center gap-2 py-2 rounded text-xs font-semibold transition-colors ${
                   activeTab === 'admin'
-                    ? 'bg-[#536B80] text-white'
+                    ? 'bg-[#2563EB] text-white'
                     : mutedText
                 }`}
               >
@@ -170,7 +170,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({ defaultRole }) => {
                 onClick={() => setActiveTab('staff')}
                 className={`flex items-center justify-center gap-2 py-2 rounded text-xs font-semibold transition-colors ${
                   activeTab === 'staff'
-                    ? 'bg-[#536B80] text-white'
+                    ? 'bg-[#2563EB] text-white'
                     : mutedText
                 }`}
               >
@@ -205,7 +205,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({ defaultRole }) => {
                       ? 'admin@school.com or MHS01ADM'
                       : 'staff@school.com, MHS01TCR, or 9876543210'
                   }
-                  className={`w-full h-10 border rounded pl-9 pr-3 text-xs focus:outline-none focus:border-[#536B80] transition-colors ${inputBg}`}
+                  className={`w-full h-10 border rounded pl-9 pr-3 text-xs focus:outline-none focus:border-[#2563EB] transition-colors ${inputBg}`}
                 />
               </div>
             </div>
@@ -222,7 +222,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({ defaultRole }) => {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="••••••••"
-                  className={`w-full h-10 border rounded pl-9 pr-9 text-xs focus:outline-none focus:border-[#536B80] transition-colors ${inputBg}`}
+                  className={`w-full h-10 border rounded pl-9 pr-9 text-xs focus:outline-none focus:border-[#2563EB] transition-colors ${inputBg}`}
                 />
                 <button
                   type="button"
@@ -246,7 +246,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({ defaultRole }) => {
             <button
               type="submit"
               disabled={isLoading}
-              className="w-full h-10 font-semibold text-xs rounded transition-colors flex items-center justify-center gap-2 mt-2 text-white bg-[#536B80] hover:bg-[#43586A]"
+              className="w-full h-10 font-semibold text-xs rounded transition-colors flex items-center justify-center gap-2 mt-2 text-white bg-[#2563EB] hover:bg-[#1D4ED8]"
             >
               <span>
                 {isLoading
@@ -259,7 +259,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({ defaultRole }) => {
 
           <div
             className={`text-center text-[11px] border-t pt-4 mt-6 ${
-              isLight ? 'border-[#E4E1D8]' : 'border-[#35404B]'
+              isLight ? 'border-[#E2E8F0]' : 'border-[#334155]'
             } ${subtleText}`}
           >
             Licensed Product • Contact Administrator for Account Access

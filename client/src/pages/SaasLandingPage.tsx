@@ -385,24 +385,24 @@ export const SaasLandingPage: React.FC = () => {
   const activeSlide = CAROUSEL_SLIDES[currentSlide];
 
   // Editorial Neutral Palette:
-  // Light Mode: Warm off-white #F6F5F1, White #FFFFFF, Charcoal #242B32, Muted Blue #536B80
-  // Dark Mode: Charcoal #191E24 / #242B32, Muted Blue #7E9AB3
+  // Light Mode: Warm off-white #F8FAFC, White #FFFFFF, Charcoal #0F172A, Muted Blue #2563EB
+  // Dark Mode: Charcoal #0B1120 / #0F172A, Muted Blue #7E9AB3
   const surfaceWarm = isLight
-    ? 'bg-[#F6F5F1] text-[#242B32] border-[#E4E1D8]'
-    : 'bg-[#191E24] text-[#F6F5F1] border-[#323B45]';
+    ? 'bg-[#F8FAFC] text-[#0F172A] border-[#E2E8F0]'
+    : 'bg-[#0B1120] text-[#F8FAFC] border-[#1E293B]';
   const surfaceWhite = surfaceWarm;
   const cardSurface = isLight
-    ? 'bg-white border-[#E4E1D8]'
-    : 'bg-[#242B32] border-[#35404B]';
-  const mutedText = isLight ? 'text-[#525B64]' : 'text-[#B8C0C8]';
-  const subtleText = isLight ? 'text-[#6B747D]' : 'text-[#949EA8]';
-  const headingText = isLight ? 'text-[#242B32]' : 'text-[#F6F5F1]';
-  const accentText = isLight ? 'text-[#536B80]' : 'text-[#89A4BC]';
+    ? 'bg-white border-[#E2E8F0]'
+    : 'bg-[#0F172A] border-[#334155]';
+  const mutedText = isLight ? 'text-[#475569]' : 'text-[#CBD5E1]';
+  const subtleText = isLight ? 'text-[#64748B]' : 'text-[#94A3B8]';
+  const headingText = isLight ? 'text-[#0F172A]' : 'text-[#F8FAFC]';
+  const accentText = isLight ? 'text-[#2563EB]' : 'text-[#60A5FA]';
 
   return (
     <div
       className={`min-h-screen font-sans antialiased overflow-x-clip transition-colors ${
-        isLight ? 'bg-[#F6F5F1] text-[#242B32]' : 'bg-[#191E24] text-[#F6F5F1]'
+        isLight ? 'bg-[#F8FAFC] text-[#0F172A]' : 'bg-[#0B1120] text-[#F8FAFC]'
       }`}
     >
       {/* STICKY NAVIGATION BAR */}
@@ -410,11 +410,11 @@ export const SaasLandingPage: React.FC = () => {
         className={`sticky top-0 z-40 transition-all duration-200 ${
           hasScrolled
             ? isLight
-              ? 'bg-white/95 backdrop-blur-sm border-b border-[#E4E1D8] shadow-[0_1px_12px_rgba(36,43,50,0.05)]'
-              : 'bg-[#191E24]/95 backdrop-blur-sm border-b border-[#323B45] shadow-md'
+              ? 'bg-white/95 backdrop-blur-sm border-b border-[#E2E8F0] shadow-[0_1px_12px_rgba(36,43,50,0.05)]'
+              : 'bg-[#0B1120]/95 backdrop-blur-sm border-b border-[#1E293B] shadow-md'
             : isLight
-              ? 'bg-[#F6F5F1]/90 border-b border-transparent'
-              : 'bg-[#191E24]/90 border-b border-transparent'
+              ? 'bg-[#F8FAFC]/90 border-b border-transparent'
+              : 'bg-[#0B1120]/90 border-b border-transparent'
         }`}
       >
         <div className="max-w-[1180px] mx-auto px-5 sm:px-8 h-16 flex items-center justify-between gap-4">
@@ -424,7 +424,7 @@ export const SaasLandingPage: React.FC = () => {
             onClick={() => scrollToSection('home')}
             className="flex items-center gap-3 text-left focus:outline-none shrink-0"
           >
-            <div className="w-9 h-9 rounded bg-white border border-[#E4E1D8] p-1 flex items-center justify-center shrink-0">
+            <div className="w-9 h-9 rounded bg-white border border-[#E2E8F0] p-1 flex items-center justify-center shrink-0">
               <img
                 src="/pssr-logo.png"
                 alt="PSSR Technologies"
@@ -456,16 +456,16 @@ export const SaasLandingPage: React.FC = () => {
                     className={`px-3 py-1.5 rounded transition-colors relative ${
                       isLight
                         ? isActive
-                          ? 'text-[#242B32] font-semibold'
-                          : 'text-[#525B64] hover:text-[#242B32]'
+                          ? 'text-[#0F172A] font-semibold'
+                          : 'text-[#475569] hover:text-[#0F172A]'
                         : isActive
                           ? 'text-white font-semibold'
-                          : 'text-[#B8C0C8] hover:text-white'
+                          : 'text-[#CBD5E1] hover:text-white'
                     }`}
                   >
                     {item.label}
                     {isActive && (
-                      <span className="absolute bottom-0 left-3 right-3 h-[2px] bg-[#536B80]" />
+                      <span className="absolute bottom-0 left-3 right-3 h-[2px] bg-[#2563EB]" />
                     )}
                   </button>
                 );
@@ -477,7 +477,7 @@ export const SaasLandingPage: React.FC = () => {
             <button
               type="button"
               onClick={() => navigate('/portal')}
-              className="h-9 inline-flex items-center gap-2 px-4 text-[13px] font-semibold text-white bg-[#536B80] hover:bg-[#43586A] rounded transition-colors"
+              className="h-9 inline-flex items-center gap-2 px-4 text-[13px] font-semibold text-white bg-[#2563EB] hover:bg-[#1D4ED8] rounded transition-colors"
             >
               <LogIn className="w-3.5 h-3.5" />
               <span>School Login</span>
@@ -502,7 +502,7 @@ export const SaasLandingPage: React.FC = () => {
         {mobileMenuOpen && (
           <div
             className={`lg:hidden border-t px-5 py-4 space-y-1 ${
-              isLight ? 'border-[#E4E1D8] bg-white' : 'border-[#323B45] bg-[#20262D]'
+              isLight ? 'border-[#E2E8F0] bg-white' : 'border-[#1E293B] bg-[#0F172A]'
             }`}
           >
             {NAV_SECTIONS.map((item) => (
@@ -519,13 +519,13 @@ export const SaasLandingPage: React.FC = () => {
             ))}
             <div
               className={`pt-3 mt-2 border-t ${
-                isLight ? 'border-[#E4E1D8]' : 'border-[#323B45]'
+                isLight ? 'border-[#E2E8F0]' : 'border-[#1E293B]'
               }`}
             >
               <button
                 type="button"
                 onClick={() => navigate('/portal')}
-                className="w-full h-10 px-4 text-sm font-semibold text-white bg-[#536B80] hover:bg-[#43586A] rounded flex items-center justify-center gap-2"
+                className="w-full h-10 px-4 text-sm font-semibold text-white bg-[#2563EB] hover:bg-[#1D4ED8] rounded flex items-center justify-center gap-2"
               >
                 <LogIn className="w-4 h-4" />
                 <span>School Login</span>
@@ -563,7 +563,7 @@ export const SaasLandingPage: React.FC = () => {
               <button
                 type="button"
                 onClick={() => scrollToSection('showcase')}
-                className="h-11 inline-flex items-center gap-2 px-6 bg-[#242B32] hover:bg-[#191E24] text-white text-sm font-semibold rounded transition-colors"
+                className="h-11 inline-flex items-center gap-2 px-6 bg-[#0F172A] hover:bg-[#0B1120] text-white text-sm font-semibold rounded transition-colors"
               >
                 <span>Explore School OS</span>
                 <ArrowRight className="w-4 h-4" />
@@ -574,8 +574,8 @@ export const SaasLandingPage: React.FC = () => {
                 onClick={() => scrollToSection('contact')}
                 className={`h-11 inline-flex items-center gap-2 px-6 border text-sm font-medium rounded transition-colors ${
                   isLight
-                    ? 'bg-white hover:bg-[#EFECE6] text-[#242B32] border-[#D5D0C5]'
-                    : 'bg-[#242B32] hover:bg-[#2F3841] text-[#F6F5F1] border-[#3C4752]'
+                    ? 'bg-white hover:bg-[#EFECE6] text-[#0F172A] border-[#CBD5E1]'
+                    : 'bg-[#0F172A] hover:bg-[#1E293B] text-[#F8FAFC] border-[#3C4752]'
                 }`}
               >
                 <span>Contact Us</span>
@@ -651,7 +651,7 @@ export const SaasLandingPage: React.FC = () => {
         <div className="max-w-[1180px] mx-auto px-5 sm:px-8">
           <Reveal className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
             <div className="lg:col-span-6 space-y-6">
-              <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded bg-[#536B80]/10 border border-[#536B80]/30 text-xs font-semibold text-[#536B80] dark:text-[#89A4BC]">
+              <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded bg-[#2563EB]/10 border border-[#2563EB]/30 text-xs font-semibold text-[#2563EB] dark:text-[#60A5FA]">
                 <MessageSquare className="w-3.5 h-3.5" />
                 <span>Featured capability · Bulk SMS</span>
               </div>
@@ -670,15 +670,15 @@ export const SaasLandingPage: React.FC = () => {
               <div
                 className={`p-3.5 rounded-lg border flex flex-wrap items-center gap-2 text-xs font-semibold ${cardSurface}`}
               >
-                <span className={`px-2.5 py-1 rounded bg-[#536B80]/10 ${accentText}`}>
+                <span className={`px-2.5 py-1 rounded bg-[#2563EB]/10 ${accentText}`}>
                   1. Select recipients
                 </span>
                 <ArrowRight className={`w-3.5 h-3.5 ${subtleText}`} />
-                <span className={`px-2.5 py-1 rounded bg-[#536B80]/10 ${accentText}`}>
+                <span className={`px-2.5 py-1 rounded bg-[#2563EB]/10 ${accentText}`}>
                   2. Prepare message
                 </span>
                 <ArrowRight className={`w-3.5 h-3.5 ${subtleText}`} />
-                <span className={`px-2.5 py-1 rounded bg-[#536B80]/10 ${accentText}`}>
+                <span className={`px-2.5 py-1 rounded bg-[#2563EB]/10 ${accentText}`}>
                   3. Send communication
                 </span>
               </div>
@@ -727,10 +727,10 @@ export const SaasLandingPage: React.FC = () => {
 
             {/* Right: Focused Quick Bulk SMS Presets Preview (Modeled directly on SmsCampaignPage.tsx) */}
             <div className="lg:col-span-6">
-              <div className="bg-white text-slate-900 rounded-lg border border-[#D5D0C5] shadow-[0_18px_45px_-16px_rgba(36,43,50,0.16)] p-4 sm:p-5 space-y-4">
+              <div className="bg-white text-slate-900 rounded-lg border border-[#CBD5E1] shadow-[0_18px_45px_-16px_rgba(36,43,50,0.16)] p-4 sm:p-5 space-y-4">
                 <div className="flex items-center justify-between text-[11px] text-slate-500 pb-2.5 border-b border-slate-200">
                   <span className="inline-flex items-center gap-1.5 font-semibold text-slate-800">
-                    <MessageSquare className="w-3.5 h-3.5 text-[#536B80]" />
+                    <MessageSquare className="w-3.5 h-3.5 text-[#2563EB]" />
                     <span>Quick Bulk SMS Presets</span>
                   </span>
                   <span className="font-mono text-[10px] uppercase tracking-wider text-slate-500">
@@ -795,11 +795,11 @@ export const SaasLandingPage: React.FC = () => {
                               onClick={() => setSelectedSmsPreset(idx)}
                               className={`text-left p-3 rounded border transition-colors ${
                                 isSelected
-                                  ? 'bg-[#F6F5F1] border-[#536B80] ring-1 ring-[#536B80]/30'
+                                  ? 'bg-[#F8FAFC] border-[#2563EB] ring-1 ring-[#2563EB]/30'
                                   : 'bg-white border-slate-200 hover:border-slate-300 hover:bg-slate-50/60'
                               }`}
                             >
-                              <span className="text-[10px] font-mono font-semibold text-[#536B80] block">
+                              <span className="text-[10px] font-mono font-semibold text-[#2563EB] block">
                                 {preset.category}
                               </span>
                               <span className="text-xs font-bold text-slate-900 block mt-0.5 truncate">
@@ -813,12 +813,12 @@ export const SaasLandingPage: React.FC = () => {
                         })}
                       </div>
 
-                      <div className="rounded border border-[#E4E1D8] bg-[#F6F5F1] p-3.5 space-y-1.5">
+                      <div className="rounded border border-[#E2E8F0] bg-[#F8FAFC] p-3.5 space-y-1.5">
                         <div className="flex items-center justify-between text-[11px]">
                           <span className="font-semibold text-slate-800">
                             Selected Template: {activePreset.title}
                           </span>
-                          <span className="font-mono text-[10px] text-[#536B80]">
+                          <span className="font-mono text-[10px] text-[#2563EB]">
                             {activePreset.category}
                           </span>
                         </div>
@@ -840,10 +840,10 @@ export const SaasLandingPage: React.FC = () => {
         <div className="max-w-[1180px] mx-auto px-5 sm:px-8">
           <Reveal className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
             <div className="lg:col-span-7 order-2 lg:order-1">
-              <div className="bg-white text-slate-900 rounded-lg border border-[#D5D0C5] shadow-[0_18px_45px_-16px_rgba(36,43,50,0.16)] p-4 sm:p-5 space-y-3">
+              <div className="bg-white text-slate-900 rounded-lg border border-[#CBD5E1] shadow-[0_18px_45px_-16px_rgba(36,43,50,0.16)] p-4 sm:p-5 space-y-3">
                 <div className="flex items-center justify-between text-[11px] text-slate-500 pb-2 border-b border-slate-200">
                   <span className="inline-flex items-center gap-1.5 font-medium text-slate-700">
-                    <Printer className="w-3.5 h-3.5 text-[#536B80]" />
+                    <Printer className="w-3.5 h-3.5 text-[#2563EB]" />
                     <span>A4 Dual-Copy Printable Fee Receipt</span>
                   </span>
                   <span className="font-mono">A4 Portrait · 2 Copies / Sheet</span>
@@ -868,7 +868,7 @@ export const SaasLandingPage: React.FC = () => {
                     </div>
 
                     <div className="text-right">
-                      <span className="inline-block px-2 py-0.5 rounded bg-[#242B32] text-white text-[9px] font-bold tracking-wider uppercase">
+                      <span className="inline-block px-2 py-0.5 rounded bg-[#0F172A] text-white text-[9px] font-bold tracking-wider uppercase">
                         PARENT COPY
                       </span>
                       <p className="text-[11px] font-mono font-bold text-slate-900 mt-1">
@@ -878,7 +878,7 @@ export const SaasLandingPage: React.FC = () => {
                     </div>
                   </div>
 
-                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-[11px] bg-[#F6F5F1] p-2.5 rounded border border-[#E4E1D8]">
+                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-[11px] bg-[#F8FAFC] p-2.5 rounded border border-[#E2E8F0]">
                     <div>
                       <span className="text-slate-500 block text-[10px]">Student Name</span>
                       <span className="font-semibold text-slate-900">Palika Pavan</span>
@@ -919,7 +919,7 @@ export const SaasLandingPage: React.FC = () => {
                   </div>
 
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-1 text-[11px]">
-                    <div className="p-2 rounded bg-[#F6F5F1] border border-[#E4E1D8]">
+                    <div className="p-2 rounded bg-[#F8FAFC] border border-[#E2E8F0]">
                       <span className="text-slate-500 block text-[10px]">Total Payable</span>
                       <span className="font-mono font-bold text-slate-900">₹ 17,200</span>
                     </div>
@@ -927,7 +927,7 @@ export const SaasLandingPage: React.FC = () => {
                       <span className="text-emerald-700 block text-[10px]">Amount Paid</span>
                       <span className="font-mono font-bold text-emerald-800">₹ 17,200</span>
                     </div>
-                    <div className="p-2 rounded bg-[#F6F5F1] border border-[#E4E1D8]">
+                    <div className="p-2 rounded bg-[#F8FAFC] border border-[#E2E8F0]">
                       <span className="text-slate-500 block text-[10px]">Remaining Balance</span>
                       <span className="font-mono font-bold text-slate-900">₹ 0</span>
                     </div>
@@ -951,7 +951,7 @@ export const SaasLandingPage: React.FC = () => {
             </div>
 
             <div className="lg:col-span-5 space-y-5 order-1 lg:order-2">
-              <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded bg-[#536B80]/10 border border-[#536B80]/30 text-xs font-semibold text-[#536B80] dark:text-[#89A4BC]">
+              <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded bg-[#2563EB]/10 border border-[#2563EB]/30 text-xs font-semibold text-[#2563EB] dark:text-[#60A5FA]">
                 <Printer className="w-3.5 h-3.5" />
                 <span>Featured capability · A4 Fee Receipts</span>
               </div>
@@ -968,7 +968,7 @@ export const SaasLandingPage: React.FC = () => {
 
               <ul
                 className={`space-y-2 text-sm pt-2 border-t ${
-                  isLight ? 'border-[#E4E1D8]' : 'border-[#323B45]'
+                  isLight ? 'border-[#E2E8F0]' : 'border-[#1E293B]'
                 } ${mutedText}`}
               >
                 {[
@@ -1091,8 +1091,8 @@ export const SaasLandingPage: React.FC = () => {
                   onClick={() => setIsAutoPlaying((prev) => !prev)}
                   className={`h-9 px-3 rounded border text-xs font-medium inline-flex items-center gap-1.5 transition-colors ${
                     isLight
-                      ? 'border-[#D5D0C5] bg-white hover:bg-[#F6F5F1] text-[#242B32]'
-                      : 'border-[#35404B] bg-[#242B32] hover:bg-[#2F3841] text-[#F6F5F1]'
+                      ? 'border-[#CBD5E1] bg-white hover:bg-[#F8FAFC] text-[#0F172A]'
+                      : 'border-[#334155] bg-[#0F172A] hover:bg-[#1E293B] text-[#F8FAFC]'
                   }`}
                 >
                   {isAutoPlaying ? (
@@ -1102,7 +1102,7 @@ export const SaasLandingPage: React.FC = () => {
                     </>
                   ) : (
                     <>
-                      <Play className="w-3.5 h-3.5 text-[#536B80]" />
+                      <Play className="w-3.5 h-3.5 text-[#2563EB]" />
                       <span>Auto</span>
                     </>
                   )}
@@ -1112,8 +1112,8 @@ export const SaasLandingPage: React.FC = () => {
                   onClick={() => handleManualSlide(currentSlide - 1)}
                   className={`h-9 w-9 rounded border inline-flex items-center justify-center transition-colors ${
                     isLight
-                      ? 'border-[#D5D0C5] bg-white hover:border-[#536B80] text-[#242B32]'
-                      : 'border-[#35404B] bg-[#242B32] hover:border-[#89A4BC] text-[#F6F5F1]'
+                      ? 'border-[#CBD5E1] bg-white hover:border-[#2563EB] text-[#0F172A]'
+                      : 'border-[#334155] bg-[#0F172A] hover:border-[#60A5FA] text-[#F8FAFC]'
                   }`}
                   aria-label="Previous screenshot"
                 >
@@ -1124,8 +1124,8 @@ export const SaasLandingPage: React.FC = () => {
                   onClick={() => handleManualSlide(currentSlide + 1)}
                   className={`h-9 w-9 rounded border inline-flex items-center justify-center transition-colors ${
                     isLight
-                      ? 'border-[#D5D0C5] bg-white hover:border-[#536B80] text-[#242B32]'
-                      : 'border-[#35404B] bg-[#242B32] hover:border-[#89A4BC] text-[#F6F5F1]'
+                      ? 'border-[#CBD5E1] bg-white hover:border-[#2563EB] text-[#0F172A]'
+                      : 'border-[#334155] bg-[#0F172A] hover:border-[#60A5FA] text-[#F8FAFC]'
                   }`}
                   aria-label="Next screenshot"
                 >
@@ -1144,10 +1144,10 @@ export const SaasLandingPage: React.FC = () => {
                     onClick={() => handleManualSlide(idx)}
                     className={`h-10 px-3 rounded border text-xs font-medium flex items-center gap-2 transition-colors text-left ${
                       isActive
-                        ? 'bg-[#536B80] text-white border-[#536B80]'
+                        ? 'bg-[#2563EB] text-white border-[#2563EB]'
                         : isLight
-                          ? 'bg-[#F6F5F1] hover:bg-[#ECEAE4] text-[#242B32] border-[#E4E1D8]'
-                          : 'bg-[#242B32] hover:bg-[#2F3841] text-[#B8C0C8] border-[#35404B]'
+                          ? 'bg-[#F8FAFC] hover:bg-[#F1F5F9] text-[#0F172A] border-[#E2E8F0]'
+                          : 'bg-[#0F172A] hover:bg-[#1E293B] text-[#CBD5E1] border-[#334155]'
                     }`}
                   >
                     <span
@@ -1169,10 +1169,10 @@ export const SaasLandingPage: React.FC = () => {
                 onMouseEnter={() => setIsCarouselHovered(true)}
                 onMouseLeave={() => setIsCarouselHovered(false)}
                 className={`rounded-lg border bg-[#0D1117] overflow-hidden shadow-[0_20px_50px_-15px_rgba(36,43,50,0.18)] ${
-                  isLight ? 'border-[#D5D0C5]' : 'border-[#35404B]'
+                  isLight ? 'border-[#CBD5E1]' : 'border-[#334155]'
                 }`}
               >
-                <div className="h-9 px-4 flex items-center justify-between border-b bg-[#181E24] border-[#2C353F]">
+                <div className="h-9 px-4 flex items-center justify-between border-b bg-[#0F172A] border-[#1E293B]">
                   <div className="flex items-center gap-1.5">
                     <span className="w-2.5 h-2.5 rounded-full bg-slate-500" />
                     <span className="w-2.5 h-2.5 rounded-full bg-slate-500" />
@@ -1240,8 +1240,8 @@ export const SaasLandingPage: React.FC = () => {
                   onClick={() => setLightboxIndex(currentSlide)}
                   className={`h-9 px-4 rounded border text-xs font-semibold inline-flex items-center gap-2 shrink-0 transition-colors ${
                     isLight
-                      ? 'border-[#D5D0C5] bg-white hover:border-[#536B80] text-[#242B32]'
-                      : 'border-[#35404B] bg-[#242B32] hover:border-[#89A4BC] text-[#F6F5F1]'
+                      ? 'border-[#CBD5E1] bg-white hover:border-[#2563EB] text-[#0F172A]'
+                      : 'border-[#334155] bg-[#0F172A] hover:border-[#60A5FA] text-[#F8FAFC]'
                   }`}
                 >
                   <Maximize2 className="w-3.5 h-3.5" />
@@ -1289,7 +1289,7 @@ export const SaasLandingPage: React.FC = () => {
             </div>
           </Reveal>
 
-          <Reveal className={`pt-12 border-t space-y-8 ${isLight ? 'border-[#E4E1D8]' : 'border-[#323B45]'}`}>
+          <Reveal className={`pt-12 border-t space-y-8 ${isLight ? 'border-[#E2E8F0]' : 'border-[#1E293B]'}`}>
             <div className="space-y-2">
               <span className={`text-xs font-semibold uppercase tracking-[0.16em] block ${accentText}`}>
                 How It Works
@@ -1303,7 +1303,7 @@ export const SaasLandingPage: React.FC = () => {
 
             <div
               className={`grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 rounded-lg border overflow-hidden gap-px ${
-                isLight ? 'border-[#E4E1D8] bg-[#E4E1D8]' : 'border-[#35404B] bg-[#35404B]'
+                isLight ? 'border-[#E2E8F0] bg-[#E2E8F0]' : 'border-[#334155] bg-[#334155]'
               }`}
             >
               {[
@@ -1330,7 +1330,7 @@ export const SaasLandingPage: React.FC = () => {
               ].map((item) => (
                 <div
                   key={item.step}
-                  className={`p-6 space-y-2 ${isLight ? 'bg-white' : 'bg-[#20262D]'}`}
+                  className={`p-6 space-y-2 ${isLight ? 'bg-white' : 'bg-[#0F172A]'}`}
                 >
                   <span className={`font-mono text-xs font-bold ${accentText}`}>
                     STEP {item.step}
@@ -1354,7 +1354,7 @@ export const SaasLandingPage: React.FC = () => {
             <div className="lg:col-span-6">
               <div
                 className={`rounded-lg overflow-hidden border ${
-                  isLight ? 'border-[#E4E1D8] bg-[#F6F5F1]' : 'border-[#35404B] bg-[#242B32]'
+                  isLight ? 'border-[#E2E8F0] bg-[#F8FAFC]' : 'border-[#334155] bg-[#0F172A]'
                 }`}
               >
                 <img
@@ -1383,7 +1383,7 @@ export const SaasLandingPage: React.FC = () => {
 
               <div
                 className={`space-y-3 pt-4 border-t ${
-                  isLight ? 'border-[#E4E1D8]' : 'border-[#323B45]'
+                  isLight ? 'border-[#E2E8F0]' : 'border-[#1E293B]'
                 }`}
               >
                 <span className={`text-xs font-semibold uppercase tracking-wider block ${subtleText}`}>
@@ -1424,8 +1424,8 @@ export const SaasLandingPage: React.FC = () => {
                       onClick={() => navigate(`/school/${school.schoolCode}`)}
                       className={`h-8 px-3 rounded border text-xs font-medium inline-flex items-center gap-1.5 shrink-0 transition-colors ${
                         isLight
-                          ? 'border-[#D5D0C5] bg-white hover:border-[#536B80] text-[#242B32]'
-                          : 'border-[#35404B] bg-[#191E24] hover:border-[#89A4BC] text-[#F6F5F1]'
+                          ? 'border-[#CBD5E1] bg-white hover:border-[#2563EB] text-[#0F172A]'
+                          : 'border-[#334155] bg-[#0B1120] hover:border-[#60A5FA] text-[#F8FAFC]'
                       }`}
                     >
                       <span>Portal</span>
@@ -1442,7 +1442,7 @@ export const SaasLandingPage: React.FC = () => {
       {/* 9. PSSR TECHNOLOGIES — COMPANY INTRODUCTION */}
       <section
         id="pssr"
-        className="py-16 sm:py-22 border-b scroll-mt-16 bg-[#242B32] text-[#F6F5F1] border-[#35404B]"
+        className="py-16 sm:py-22 border-b scroll-mt-16 bg-[#0F172A] text-[#F8FAFC] border-[#334155]"
       >
         <div className="max-w-[1180px] mx-auto px-5 sm:px-8 space-y-12">
           <Reveal className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
@@ -1459,7 +1459,7 @@ export const SaasLandingPage: React.FC = () => {
                   <span className="text-xs font-semibold uppercase tracking-[0.14em] text-[#9BB3C7] block">
                     PSSR Technologies
                   </span>
-                  <span className="text-xs text-[#B8C0C8]">
+                  <span className="text-xs text-[#CBD5E1]">
                     Software &amp; Digital Solutions Startup
                   </span>
                 </div>
@@ -1479,7 +1479,7 @@ export const SaasLandingPage: React.FC = () => {
                 <h3 className="font-['Plus_Jakarta_Sans',sans-serif] text-xl font-bold text-white leading-snug">
                   Have an Idea? Let&apos;s Build It Together.
                 </h3>
-                <p className="text-sm text-[#B8C0C8] leading-relaxed">
+                <p className="text-sm text-[#CBD5E1] leading-relaxed">
                   Every solution can be designed around your organisation&apos;s specific requirements—from internal business portals to full web applications.
                 </p>
                 <button
@@ -1491,7 +1491,7 @@ export const SaasLandingPage: React.FC = () => {
                     }));
                     scrollToSection('contact');
                   }}
-                  className="h-10 w-full bg-[#536B80] hover:bg-[#43586A] text-white text-sm font-semibold rounded transition-colors inline-flex items-center justify-center gap-2"
+                  className="h-10 w-full bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-sm font-semibold rounded transition-colors inline-flex items-center justify-center gap-2"
                 >
                   <span>Start a Conversation</span>
                   <ArrowRight className="w-4 h-4" />
@@ -1501,11 +1501,11 @@ export const SaasLandingPage: React.FC = () => {
           </Reveal>
 
           <Reveal>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 rounded-lg border border-[#35404B] bg-[#35404B] gap-px overflow-hidden">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 rounded-lg border border-[#334155] bg-[#334155] gap-px overflow-hidden">
               {PSSR_SERVICES.map((service) => (
                 <div key={service.title} className="p-6 space-y-2 bg-[#1D2329]">
                   <h4 className="text-sm font-semibold text-white">{service.title}</h4>
-                  <p className="text-xs leading-relaxed text-[#B8C0C8]">{service.detail}</p>
+                  <p className="text-xs leading-relaxed text-[#CBD5E1]">{service.detail}</p>
                 </div>
               ))}
             </div>
@@ -1537,7 +1537,7 @@ export const SaasLandingPage: React.FC = () => {
 
               <div
                 className={`space-y-3 pt-4 border-t text-sm ${
-                  isLight ? 'border-[#E4E1D8]' : 'border-[#323B45]'
+                  isLight ? 'border-[#E2E8F0]' : 'border-[#1E293B]'
                 } ${mutedText}`}
               >
                 <div className="flex items-center gap-3">
@@ -1584,7 +1584,7 @@ export const SaasLandingPage: React.FC = () => {
                     <button
                       type="button"
                       onClick={() => setEnquirySuccess(null)}
-                      className="h-10 px-5 bg-[#536B80] hover:bg-[#43586A] text-white text-xs font-semibold rounded transition-colors"
+                      className="h-10 px-5 bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-xs font-semibold rounded transition-colors"
                     >
                       Send Another Enquiry
                     </button>
@@ -1630,10 +1630,10 @@ export const SaasLandingPage: React.FC = () => {
                             setEnquiryForm({ ...enquiryForm, fullName: e.target.value })
                           }
                           placeholder="e.g. Dr. Ramesh Kumar"
-                          className={`w-full h-10 px-3 text-sm border rounded focus:outline-none focus:border-[#536B80] ${
+                          className={`w-full h-10 px-3 text-sm border rounded focus:outline-none focus:border-[#2563EB] ${
                             isLight
-                              ? 'bg-[#F6F5F1] border-[#D5D0C5] text-[#242B32]'
-                              : 'bg-[#191E24] border-[#35404B] text-white placeholder:text-slate-500'
+                              ? 'bg-[#F8FAFC] border-[#CBD5E1] text-[#0F172A]'
+                              : 'bg-[#0B1120] border-[#334155] text-white placeholder:text-slate-500'
                           }`}
                         />
                       </div>
@@ -1654,10 +1654,10 @@ export const SaasLandingPage: React.FC = () => {
                             setEnquiryForm({ ...enquiryForm, email: e.target.value })
                           }
                           placeholder="name@organization.com"
-                          className={`w-full h-10 px-3 text-sm border rounded focus:outline-none focus:border-[#536B80] ${
+                          className={`w-full h-10 px-3 text-sm border rounded focus:outline-none focus:border-[#2563EB] ${
                             isLight
-                              ? 'bg-[#F6F5F1] border-[#D5D0C5] text-[#242B32]'
-                              : 'bg-[#191E24] border-[#35404B] text-white placeholder:text-slate-500'
+                              ? 'bg-[#F8FAFC] border-[#CBD5E1] text-[#0F172A]'
+                              : 'bg-[#0B1120] border-[#334155] text-white placeholder:text-slate-500'
                           }`}
                         />
                       </div>
@@ -1680,10 +1680,10 @@ export const SaasLandingPage: React.FC = () => {
                             setEnquiryForm({ ...enquiryForm, phone: e.target.value })
                           }
                           placeholder="+91 98765 43210"
-                          className={`w-full h-10 px-3 text-sm border rounded focus:outline-none focus:border-[#536B80] ${
+                          className={`w-full h-10 px-3 text-sm border rounded focus:outline-none focus:border-[#2563EB] ${
                             isLight
-                              ? 'bg-[#F6F5F1] border-[#D5D0C5] text-[#242B32]'
-                              : 'bg-[#191E24] border-[#35404B] text-white placeholder:text-slate-500'
+                              ? 'bg-[#F8FAFC] border-[#CBD5E1] text-[#0F172A]'
+                              : 'bg-[#0B1120] border-[#334155] text-white placeholder:text-slate-500'
                           }`}
                         />
                       </div>
@@ -1706,10 +1706,10 @@ export const SaasLandingPage: React.FC = () => {
                             })
                           }
                           placeholder="School or company name"
-                          className={`w-full h-10 px-3 text-sm border rounded focus:outline-none focus:border-[#536B80] ${
+                          className={`w-full h-10 px-3 text-sm border rounded focus:outline-none focus:border-[#2563EB] ${
                             isLight
-                              ? 'bg-[#F6F5F1] border-[#D5D0C5] text-[#242B32]'
-                              : 'bg-[#191E24] border-[#35404B] text-white placeholder:text-slate-500'
+                              ? 'bg-[#F8FAFC] border-[#CBD5E1] text-[#0F172A]'
+                              : 'bg-[#0B1120] border-[#334155] text-white placeholder:text-slate-500'
                           }`}
                         />
                       </div>
@@ -1731,10 +1731,10 @@ export const SaasLandingPage: React.FC = () => {
                             enquiryType: e.target.value as any
                           })
                         }
-                        className={`w-full h-10 px-3 text-sm border rounded focus:outline-none focus:border-[#536B80] ${
+                        className={`w-full h-10 px-3 text-sm border rounded focus:outline-none focus:border-[#2563EB] ${
                           isLight
-                            ? 'bg-[#F6F5F1] border-[#D5D0C5] text-[#242B32]'
-                            : 'bg-[#191E24] border-[#35404B] text-white'
+                            ? 'bg-[#F8FAFC] border-[#CBD5E1] text-[#0F172A]'
+                            : 'bg-[#0B1120] border-[#334155] text-white'
                         }`}
                       >
                         <option value="School OS">School OS Enquiry</option>
@@ -1764,10 +1764,10 @@ export const SaasLandingPage: React.FC = () => {
                           })
                         }
                         placeholder="Tell us about your school or software requirements..."
-                        className={`w-full p-3 text-sm border rounded focus:outline-none focus:border-[#536B80] ${
+                        className={`w-full p-3 text-sm border rounded focus:outline-none focus:border-[#2563EB] ${
                           isLight
-                            ? 'bg-[#F6F5F1] border-[#D5D0C5] text-[#242B32]'
-                            : 'bg-[#191E24] border-[#35404B] text-white placeholder:text-slate-500'
+                            ? 'bg-[#F8FAFC] border-[#CBD5E1] text-[#0F172A]'
+                            : 'bg-[#0B1120] border-[#334155] text-white placeholder:text-slate-500'
                         }`}
                       />
                     </div>
@@ -1779,7 +1779,7 @@ export const SaasLandingPage: React.FC = () => {
                       <button
                         type="submit"
                         disabled={isSubmittingEnquiry}
-                        className="h-10 px-6 bg-[#536B80] hover:bg-[#43586A] disabled:opacity-50 text-white text-sm font-semibold rounded transition-colors inline-flex items-center justify-center gap-2"
+                        className="h-10 px-6 bg-[#2563EB] hover:bg-[#1D4ED8] disabled:opacity-50 text-white text-sm font-semibold rounded transition-colors inline-flex items-center justify-center gap-2"
                       >
                         <span>
                           {isSubmittingEnquiry ? 'Submitting...' : 'Submit Enquiry'}
@@ -1858,7 +1858,7 @@ export const SaasLandingPage: React.FC = () => {
 
         <div
           className={`border-t py-4 px-5 sm:px-8 text-center text-[11px] ${
-            isLight ? 'border-[#E4E1D8]' : 'border-[#323B45]'
+            isLight ? 'border-[#E2E8F0]' : 'border-[#1E293B]'
           } ${subtleText}`}
         >
           © 2026 PSSR Technologies. All rights reserved.
@@ -1875,7 +1875,7 @@ export const SaasLandingPage: React.FC = () => {
             className="relative max-w-6xl w-full bg-[#0D1117] border border-slate-700 rounded-lg overflow-hidden shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex items-center justify-between px-4 sm:px-5 py-3.5 border-b border-slate-800 bg-[#181E24] gap-4">
+            <div className="flex items-center justify-between px-4 sm:px-5 py-3.5 border-b border-slate-800 bg-[#0F172A] gap-4">
               <div className="min-w-0">
                 <h4 className="text-sm font-semibold text-white truncate">
                   {CAROUSEL_SLIDES[lightboxIndex].number}.{' '}
