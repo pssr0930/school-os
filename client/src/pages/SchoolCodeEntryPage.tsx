@@ -6,8 +6,6 @@ import {
   Home,
   AlertCircle,
   X,
-  ShieldCheck,
-  UserCheck,
   Sparkles,
   MapPin
 } from 'lucide-react';
@@ -384,26 +382,6 @@ export const SchoolCodeEntryPage: React.FC = () => {
                 ))}
               </div>
             )}
-          </div>
-
-          {/* Direct Role Shortcuts */}
-          <div className={`pt-4 border-t grid grid-cols-2 gap-2.5 ${isLight ? 'border-[#E2E8F0]' : 'border-[#1E293B]'}`}>
-            <button
-              type="button"
-              onClick={() => navigate('/admin/login')}
-              className={`p-2.5 rounded border text-left transition-colors flex items-center gap-2 ${surfaceCard} hover:border-[#2563EB]`}
-            >
-              <ShieldCheck className="w-4 h-4 text-[#2563EB] shrink-0" />
-              <span className={`text-xs font-semibold ${headingText}`}>Admin Sign In</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => navigate('/staff/login')}
-              className={`p-2.5 rounded border text-left transition-colors flex items-center gap-2 ${surfaceCard} hover:border-[#2563EB]`}
-            >
-              <UserCheck className="w-4 h-4 text-[#2563EB] shrink-0" />
-              <span className={`text-xs font-semibold ${headingText}`}>Staff Sign In</span>
-            </button>
           </div>
         </div>
 
