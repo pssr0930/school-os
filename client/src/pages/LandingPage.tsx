@@ -11,8 +11,7 @@ import {
   Mail,
   MapPin,
   Sparkles,
-  X,
-  CheckCircle2
+  X
 } from 'lucide-react';
 import api from '../services/api';
 import { useTheme } from '../context/ThemeContext';
@@ -278,9 +277,6 @@ export const LandingPage: React.FC = () => {
                   <span className="block font-semibold text-sm sm:text-base">
                     School Administrator Login
                   </span>
-                  <span className="block text-xs text-white/85 mt-0.5">
-                    Full school management, fee receipts, Bulk SMS &amp; staff controls
-                  </span>
                 </div>
               </div>
               <ArrowRight className="w-5 h-5 text-white/90 shrink-0" />
@@ -300,38 +296,10 @@ export const LandingPage: React.FC = () => {
                   <span className={`block font-semibold text-sm sm:text-base ${headingText}`}>
                     Staff / Teacher Login
                   </span>
-                  <span className={`block text-xs mt-0.5 ${subtleText}`}>
-                    Classroom attendance, student directory &amp; teaching tools
-                  </span>
                 </div>
               </div>
               <ArrowRight className={`w-5 h-5 shrink-0 ${subtleText}`} />
             </button>
-          </div>
-
-          {/* Portal Capabilities Summary */}
-          <div className={`pt-5 border-t grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs ${isLight ? 'border-[#E2E8F0]' : 'border-[#1E293B]'}`}>
-            <div className="flex items-start gap-2">
-              <CheckCircle2 className="w-4 h-4 text-[#2563EB] shrink-0 mt-0.5" />
-              <div>
-                <span className={`font-semibold block ${headingText}`}>Attendance</span>
-                <span className={subtleText}>Daily class registers</span>
-              </div>
-            </div>
-            <div className="flex items-start gap-2">
-              <CheckCircle2 className="w-4 h-4 text-[#2563EB] shrink-0 mt-0.5" />
-              <div>
-                <span className={`font-semibold block ${headingText}`}>A4 Receipts</span>
-                <span className={subtleText}>Dual-copy fee records</span>
-              </div>
-            </div>
-            <div className="flex items-start gap-2">
-              <CheckCircle2 className="w-4 h-4 text-[#2563EB] shrink-0 mt-0.5" />
-              <div>
-                <span className={`font-semibold block ${headingText}`}>Bulk SMS</span>
-                <span className={subtleText}>Parent announcements</span>
-              </div>
-            </div>
           </div>
 
           <div className="flex items-center justify-end text-xs">
