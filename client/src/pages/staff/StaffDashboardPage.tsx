@@ -75,7 +75,7 @@ export const StaffDashboardPage: React.FC = () => {
               {hasPermission('attendance.mark') && (
                 <button
                   onClick={() => navigate('/staff/attendance')}
-                  className="flex items-center gap-1.5 px-3.5 py-1.5 bg-blue-600 hover:bg-blue-500 text-white font-medium text-xs rounded-lg transition-colors"
+                  className="h-9 flex items-center gap-1.5 px-3.5 bg-blue-600 hover:bg-blue-500 text-white font-medium text-xs rounded-lg transition-colors"
                 >
                   <UserCheck className="w-4 h-4" />
                   <span>Mark Attendance</span>
@@ -85,7 +85,7 @@ export const StaffDashboardPage: React.FC = () => {
               {hasPermission('payments.record') && (
                 <button
                   onClick={() => navigate('/staff/payments')}
-                  className="flex items-center gap-1.5 px-3.5 py-1.5 bg-[#243244] hover:bg-gray-700 text-[#F3F4F6] font-medium text-xs rounded-lg border border-[#303B4D] transition-colors"
+                  className="h-9 flex items-center gap-1.5 px-3.5 bg-[#243244] hover:bg-gray-700 text-[#F3F4F6] font-medium text-xs rounded-lg border border-[#303B4D] transition-colors"
                 >
                   <Receipt className="w-4 h-4" />
                   <span>Record Fee</span>
@@ -175,13 +175,13 @@ export const StaffDashboardPage: React.FC = () => {
               </h2>
             </div>
 
-            <div className="flex items-center gap-1.5 bg-[#243244] border border-[#303B4D] px-2.5 py-1 rounded-lg text-xs text-[#F3F4F6]">
+            <div className="h-8 flex items-center gap-1.5 bg-[#243244] border border-[#303B4D] px-2.5 rounded-lg text-xs text-[#F3F4F6]">
               <Calendar className="w-3.5 h-3.5 text-blue-400" />
               <input
                 type="date"
                 value={selectedDate}
                 onChange={(e) => setSelectedDate(e.target.value)}
-                className="bg-transparent border-none text-xs text-[#F3F4F6] focus:outline-none cursor-pointer [color-scheme:dark]"
+                className="bg-transparent border-none text-xs text-[#F3F4F6] focus:outline-none cursor-pointer"
               />
             </div>
           </div>

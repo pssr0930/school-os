@@ -27,6 +27,7 @@ import {
   Filter
 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
+import { useTheme } from '../../context/ThemeContext';
 
 // CLEAN SVG DONUT CHART COMPONENT
 const AttendanceDonutChart: React.FC<{ 
@@ -34,8 +35,9 @@ const AttendanceDonutChart: React.FC<{
   absent: number; 
   total: number; 
   primaryColor?: string;
+  trackColor?: string;
   size?: number;
-}> = ({ present, absent, total, primaryColor = '#3B82F6', size = 84 }) => {
+}> = ({ present, absent, total, primaryColor = '#3B82F6', trackColor = '#374151', size = 84 }) => {
   const radius = 22;
   const strokeWidth = 4.5;
   const circumference = 2 * Math.PI * radius;
@@ -51,9 +53,9 @@ const AttendanceDonutChart: React.FC<{
           cy="27"
           r={radius}
           fill="none"
-          stroke={absent > 0 ? '#EF4444' : '#374151'}
+          stroke={absent > 0 ? '#EF4444' : trackColor}
           strokeWidth={strokeWidth}
-          opacity={absent > 0 ? 0.35 : 0.6}
+          opacity={absent > 0 ? 0.35 : 0.7}
         />
         {/* Present circle */}
         <circle
@@ -78,6 +80,7 @@ const AttendanceDonutChart: React.FC<{
 
 export const AdminDashboardPage: React.FC = () => {
   const navigate = useNavigate();
+  const { isLight } = useTheme();
   const [summary, setSummary] = useState<any>(null);
   const [attendanceData, setAttendanceData] = useState<any[]>([]);
   const [selectedDate, setSelectedDate] = useState<string>(new Date().toISOString().split('T')[0]);
@@ -181,8 +184,8 @@ export const AdminDashboardPage: React.FC = () => {
             </p>
           </div>
 
-          <div className="flex items-center gap-3">
-            <div className="flex items-center gap-2 bg-[#1F2937] border border-[#303B4D] px-3 py-1.5 rounded-lg text-xs">
+          <div className="flex items-center gap-2.5">
+            <div className="h-9 flex items-center gap-2 bg-[#1F2937] border border-[#303B4D] px-3 rounded-lg text-xs">
               <Calendar className="w-3.5 h-3.5 text-[#9CA3AF]" />
               <input
                 type="date"
@@ -195,7 +198,7 @@ export const AdminDashboardPage: React.FC = () => {
             <button
               onClick={handleGenerateAiInsights}
               disabled={isAiLoading}
-              className="flex items-center gap-2 px-3.5 py-1.5 bg-[#1F2937] hover:bg-gray-700 border border-[#303B4D] text-[#F3F4F6] text-xs font-medium rounded-lg transition-colors"
+              className="h-9 flex items-center gap-2 px-3.5 bg-[#1F2937] hover:bg-gray-700 border border-[#303B4D] text-[#F3F4F6] text-xs font-medium rounded-lg transition-colors"
             >
               <Sparkles className="w-3.5 h-3.5 text-blue-400" />
               <span>{isAiLoading ? 'Analyzing...' : 'AI Insights'}</span>
@@ -204,53 +207,53 @@ export const AdminDashboardPage: React.FC = () => {
         </div>
 
         {/* 2. FOUR UNIFORM SUMMARY CARDS */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 items-stretch">
           {/* Card 1: Total Students */}
-          <div className="bg-[#1F2937] border border-[#303B4D] rounded-lg p-5">
+          <div className="bg-[#1F2937] border border-[#303B4D] rounded-lg p-5 flex flex-col justify-between">
             <div className="flex items-center justify-between">
               <p className="text-xs font-medium text-[#9CA3AF]">Total Students</p>
               <GraduationCap className="w-4 h-4 text-[#9CA3AF]" />
             </div>
-            <p className="text-2xl font-semibold text-[#F3F4F6] mt-2">{totalStudents}</p>
+            <p className="text-2xl font-semibold text-[#F3F4F6] tabular-nums mt-2">{totalStudents}</p>
             <p className="text-xs text-[#9CA3AF] mt-1">Enrolled headcount</p>
           </div>
 
           {/* Card 2: Teaching Staff */}
-          <div className="bg-[#1F2937] border border-[#303B4D] rounded-lg p-5">
+          <div className="bg-[#1F2937] border border-[#303B4D] rounded-lg p-5 flex flex-col justify-between">
             <div className="flex items-center justify-between">
               <p className="text-xs font-medium text-[#9CA3AF]">Teaching Staff</p>
               <Users className="w-4 h-4 text-[#9CA3AF]" />
             </div>
-            <p className="text-2xl font-semibold text-[#F3F4F6] mt-2">{totalTeachers}</p>
+            <p className="text-2xl font-semibold text-[#F3F4F6] tabular-nums mt-2">{totalTeachers}</p>
             <p className="text-xs text-[#9CA3AF] mt-1">Active faculty</p>
           </div>
 
           {/* Card 3: Today's Fee Collection */}
-          <div className="bg-[#1F2937] border border-[#303B4D] rounded-lg p-5">
+          <div className="bg-[#1F2937] border border-[#303B4D] rounded-lg p-5 flex flex-col justify-between">
             <div className="flex items-center justify-between">
               <p className="text-xs font-medium text-[#9CA3AF]">Today's Collection</p>
               <IndianRupee className="w-4 h-4 text-[#9CA3AF]" />
             </div>
-            <p className="text-2xl font-semibold text-[#F3F4F6] mt-2">₹ {todayTotalCollection.toLocaleString('en-IN')}</p>
+            <p className="text-2xl font-semibold text-[#F3F4F6] tabular-nums mt-2">₹ {todayTotalCollection.toLocaleString('en-IN')}</p>
             <p className="text-xs text-[#9CA3AF] mt-1">Daily receipts</p>
           </div>
 
           {/* Card 4: Attendance Rate */}
-          <div className="bg-[#1F2937] border border-[#303B4D] rounded-lg p-5">
+          <div className="bg-[#1F2937] border border-[#303B4D] rounded-lg p-5 flex flex-col justify-between">
             <div className="flex items-center justify-between">
               <p className="text-xs font-medium text-[#9CA3AF]">Attendance Rate</p>
               <TrendingUp className="w-4 h-4 text-[#9CA3AF]" />
             </div>
-            <p className="text-2xl font-semibold text-[#F3F4F6] mt-2">{todayAttendancePct}%</p>
+            <p className="text-2xl font-semibold text-[#F3F4F6] tabular-nums mt-2">{todayAttendancePct}%</p>
             <p className="text-xs text-[#9CA3AF] mt-1">Overall daily</p>
           </div>
         </div>
 
         {/* 3. PRIMARY HERO: ATTENDANCE & FEE SNAPSHOT */}
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-stretch">
           {/* MAIN ATTENDANCE CARD */}
-          <div className="lg:col-span-2 bg-[#1F2937] border border-[#303B4D] rounded-lg p-5 flex flex-col justify-between space-y-4">
-            <div className="flex items-center justify-between border-b border-[#303B4D] pb-3 flex-wrap gap-2">
+          <div className="lg:col-span-2 bg-[#1F2937] border border-[#303B4D] rounded-lg p-5 flex flex-col justify-between gap-4">
+            <div className="min-h-[36px] flex items-center justify-between border-b border-[#303B4D] pb-3 flex-wrap gap-2">
               <div className="flex items-center gap-2">
                 <PieChartIcon className="w-4 h-4 text-blue-400" />
                 <span className="text-sm font-semibold text-[#F3F4F6]">{focusTitle}</span>
@@ -286,12 +289,13 @@ export const AdminDashboardPage: React.FC = () => {
             {/* Attendance Split Layout: Donut + 4 Metric Tiles */}
             <div className="flex flex-col sm:flex-row items-center justify-between gap-6 py-1">
               {/* Donut Chart */}
-              <div className="flex flex-col items-center justify-center p-3">
+              <div className="flex flex-col items-center justify-center p-2">
                 <AttendanceDonutChart
                   present={focusPresent}
                   absent={focusAbsent}
                   total={focusTotal}
-                  primaryColor={selectedClassFilter === 'all' ? '#3B82F6' : '#10B981'}
+                  primaryColor={selectedClassFilter === 'all' ? '#2563EB' : (isLight ? '#059669' : '#10B981')}
+                  trackColor={isLight ? '#E2E8F0' : '#374151'}
                   size={84}
                 />
                 <span className="text-[11px] text-[#9CA3AF] mt-1.5">
@@ -302,27 +306,27 @@ export const AdminDashboardPage: React.FC = () => {
               {/* 4 Metric Tiles in uniform grid */}
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 flex-1 w-full">
                 {/* Total Enrolled */}
-                <div className="p-3 bg-[#111827] border border-[#303B4D] rounded-md">
+                <div className="p-3.5 bg-[#111827] border border-[#303B4D] rounded-md flex flex-col justify-between">
                   <p className="text-xs font-medium text-[#9CA3AF]">Enrolled</p>
-                  <p className="text-xl font-semibold text-[#F3F4F6] mt-1">{focusTotal}</p>
+                  <p className="text-xl font-semibold text-[#F3F4F6] tabular-nums mt-1">{focusTotal}</p>
                 </div>
 
                 {/* Present */}
-                <div className="p-3 bg-[#111827] border border-[#303B4D] rounded-md">
-                  <p className="text-xs font-medium text-[#9CA3AF]">Present</p>
-                  <p className="text-xl font-semibold text-[#10B981] mt-1">{focusPresent}</p>
+                <div className="p-3.5 bg-emerald-950/40 border border-emerald-800/40 rounded-md flex flex-col justify-between">
+                  <p className="text-xs font-medium text-emerald-400">Present</p>
+                  <p className="text-xl font-semibold text-emerald-400 tabular-nums mt-1">{focusPresent}</p>
                 </div>
 
                 {/* Absent */}
-                <div className="p-3 bg-[#111827] border border-[#303B4D] rounded-md">
-                  <p className="text-xs font-medium text-[#9CA3AF]">Absent</p>
-                  <p className="text-xl font-semibold text-[#EF4444] mt-1">{focusAbsent}</p>
+                <div className="p-3.5 bg-red-950/40 border border-red-800/40 rounded-md flex flex-col justify-between">
+                  <p className="text-xs font-medium text-red-400">Absent</p>
+                  <p className="text-xl font-semibold text-red-400 tabular-nums mt-1">{focusAbsent}</p>
                 </div>
 
                 {/* Rate % */}
-                <div className="p-3 bg-[#111827] border border-[#303B4D] rounded-md">
+                <div className="p-3.5 bg-[#111827] border border-[#303B4D] rounded-md flex flex-col justify-between">
                   <p className="text-xs font-medium text-[#9CA3AF]">Rate</p>
-                  <p className="text-xl font-semibold text-[#F3F4F6] mt-1">{focusRate}%</p>
+                  <p className="text-xl font-semibold text-[#F3F4F6] tabular-nums mt-1">{focusRate}%</p>
                 </div>
               </div>
             </div>
@@ -343,8 +347,8 @@ export const AdminDashboardPage: React.FC = () => {
           </div>
 
           {/* TODAY'S FEE COLLECTION CARD */}
-          <div className="bg-[#1F2937] border border-[#303B4D] rounded-lg p-5 flex flex-col justify-between space-y-4">
-            <div className="flex items-center justify-between border-b border-[#303B4D] pb-3">
+          <div className="bg-[#1F2937] border border-[#303B4D] rounded-lg p-5 flex flex-col justify-between gap-4">
+            <div className="min-h-[36px] flex items-center justify-between border-b border-[#303B4D] pb-3">
               <div className="flex items-center gap-2">
                 <IndianRupee className="w-4 h-4 text-[#9CA3AF]" />
                 <span className="text-sm font-semibold text-[#F3F4F6]">Today's Collection</span>
@@ -404,14 +408,18 @@ export const AdminDashboardPage: React.FC = () => {
             </span>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs items-stretch">
             {/* Absentees Alert */}
-            <div className="p-3.5 bg-[#111827] border border-[#303B4D] rounded-md flex items-center justify-between gap-3">
-              <div className="flex items-center gap-2.5">
-                <div className="w-7 h-7 rounded-md bg-[#1F2937] text-amber-400 border border-[#303B4D] flex items-center justify-center shrink-0">
-                  <XCircle className="w-4 h-4" />
+            <div className="p-3.5 bg-[#111827] border border-[#303B4D] rounded-md flex items-center justify-between gap-3 h-full">
+              <div className="flex items-center gap-3 min-w-0">
+                <div className={`w-8 h-8 rounded-md border flex items-center justify-center shrink-0 ${
+                  totalAbsentToday > 0
+                    ? 'bg-red-950/40 text-red-400 border-red-800/50'
+                    : 'bg-emerald-950/40 text-emerald-400 border-emerald-800/50'
+                }`}>
+                  {totalAbsentToday > 0 ? <XCircle className="w-4 h-4" /> : <CheckCircle2 className="w-4 h-4" />}
                 </div>
-                <div>
+                <div className="min-w-0">
                   <p className="font-medium text-[#F3F4F6] text-xs">
                     {totalAbsentToday > 0 ? `${totalAbsentToday} absent students today` : 'No absentees reported today'}
                   </p>
@@ -426,7 +434,7 @@ export const AdminDashboardPage: React.FC = () => {
               {totalAbsentToday > 0 && (
                 <button
                   onClick={() => navigate('/admin/sms')}
-                  className="px-3 py-1.5 bg-blue-600 hover:bg-blue-500 text-white font-medium text-xs rounded-md transition-colors shrink-0"
+                  className="h-8 px-3 bg-blue-600 hover:bg-blue-500 text-white font-medium text-xs rounded-md transition-colors shrink-0"
                 >
                   Send SMS
                 </button>
@@ -434,12 +442,16 @@ export const AdminDashboardPage: React.FC = () => {
             </div>
 
             {/* Pending Register Alert */}
-            <div className="p-3.5 bg-[#111827] border border-[#303B4D] rounded-md flex items-center justify-between gap-3">
-              <div className="flex items-center gap-2.5">
-                <div className="w-7 h-7 rounded-md bg-[#1F2937] text-[#9CA3AF] border border-[#303B4D] flex items-center justify-center shrink-0">
+            <div className="p-3.5 bg-[#111827] border border-[#303B4D] rounded-md flex items-center justify-between gap-3 h-full">
+              <div className="flex items-center gap-3 min-w-0">
+                <div className={`w-8 h-8 rounded-md border flex items-center justify-center shrink-0 ${
+                  unmarkedClasses.length > 0
+                    ? 'bg-amber-950/40 text-amber-400 border-amber-800/50'
+                    : 'bg-emerald-950/40 text-emerald-400 border-emerald-800/50'
+                }`}>
                   <Clock className="w-4 h-4" />
                 </div>
-                <div>
+                <div className="min-w-0">
                   <p className="font-medium text-[#F3F4F6] text-xs">
                     {unmarkedClasses.length > 0 ? `${unmarkedClasses.length} unmarked registers` : 'All registers marked'}
                   </p>
@@ -451,7 +463,7 @@ export const AdminDashboardPage: React.FC = () => {
 
               <button
                 onClick={() => navigate('/admin/attendance')}
-                className="px-3 py-1.5 bg-[#1F2937] hover:bg-gray-700 text-[#F3F4F6] font-medium text-xs rounded-md border border-[#303B4D] transition-colors shrink-0"
+                className="h-8 px-3 bg-[#1F2937] hover:bg-gray-700 text-[#F3F4F6] font-medium text-xs rounded-md border border-[#303B4D] transition-colors shrink-0"
               >
                 Open Registers
               </button>
@@ -476,7 +488,7 @@ export const AdminDashboardPage: React.FC = () => {
           <div className="flex items-center gap-2 flex-wrap">
             <button
               onClick={() => navigate('/admin/students/new')}
-              className="flex items-center gap-1.5 px-3 py-1.5 bg-blue-600 hover:bg-blue-500 text-white font-medium text-xs rounded-md transition-colors"
+              className="h-9 flex items-center gap-1.5 px-3.5 bg-blue-600 hover:bg-blue-500 text-white font-medium text-xs rounded-md transition-colors"
             >
               <UserPlus className="w-3.5 h-3.5" />
               <span>Add Student</span>
@@ -484,7 +496,7 @@ export const AdminDashboardPage: React.FC = () => {
 
             <button
               onClick={() => navigate('/admin/payments')}
-              className="flex items-center gap-1.5 px-3 py-1.5 bg-[#111827] hover:bg-gray-700 text-[#F3F4F6] font-medium text-xs rounded-md border border-[#303B4D] transition-colors"
+              className="h-9 flex items-center gap-1.5 px-3.5 bg-[#111827] hover:bg-gray-700 text-[#F3F4F6] font-medium text-xs rounded-md border border-[#303B4D] transition-colors"
             >
               <IndianRupee className="w-3.5 h-3.5 text-[#9CA3AF]" />
               <span>Record Fee</span>
@@ -492,7 +504,7 @@ export const AdminDashboardPage: React.FC = () => {
 
             <button
               onClick={() => navigate('/admin/attendance')}
-              className="flex items-center gap-1.5 px-3 py-1.5 bg-[#111827] hover:bg-gray-700 text-[#F3F4F6] font-medium text-xs rounded-md border border-[#303B4D] transition-colors"
+              className="h-9 flex items-center gap-1.5 px-3.5 bg-[#111827] hover:bg-gray-700 text-[#F3F4F6] font-medium text-xs rounded-md border border-[#303B4D] transition-colors"
             >
               <UserCheck className="w-3.5 h-3.5 text-[#9CA3AF]" />
               <span>Mark Attendance</span>
@@ -500,7 +512,7 @@ export const AdminDashboardPage: React.FC = () => {
 
             <button
               onClick={() => navigate('/admin/sms')}
-              className="flex items-center gap-1.5 px-3 py-1.5 bg-[#111827] hover:bg-gray-700 text-[#F3F4F6] font-medium text-xs rounded-md border border-[#303B4D] transition-colors"
+              className="h-9 flex items-center gap-1.5 px-3.5 bg-[#111827] hover:bg-gray-700 text-[#F3F4F6] font-medium text-xs rounded-md border border-[#303B4D] transition-colors"
             >
               <Send className="w-3.5 h-3.5 text-[#9CA3AF]" />
               <span>SMS Broadcast</span>
@@ -508,7 +520,7 @@ export const AdminDashboardPage: React.FC = () => {
 
             <button
               onClick={() => navigate('/admin/staff/new')}
-              className="flex items-center gap-1.5 px-3 py-1.5 bg-[#111827] hover:bg-gray-700 text-[#F3F4F6] font-medium text-xs rounded-md border border-[#303B4D] transition-colors"
+              className="h-9 flex items-center gap-1.5 px-3.5 bg-[#111827] hover:bg-gray-700 text-[#F3F4F6] font-medium text-xs rounded-md border border-[#303B4D] transition-colors"
             >
               <Users className="w-3.5 h-3.5 text-[#9CA3AF]" />
               <span>Add Staff</span>

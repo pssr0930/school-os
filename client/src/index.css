@@ -65,6 +65,11 @@ html[data-theme="light"] .placeholder\:text-\[\#9CA3AF\]::placeholder {
 }
 
 html[data-theme="light"] .hover\:bg-gray-700:hover,
+html[data-theme="light"] .hover\:bg-gray-700\/50:hover,
+html[data-theme="light"] .hover\:bg-gray-700\/60:hover,
+html[data-theme="light"] .hover\:bg-gray-800:hover,
+html[data-theme="light"] .hover\:bg-slate-700:hover,
+html[data-theme="light"] .hover\:bg-slate-800:hover,
 html[data-theme="light"] .hover\:bg-\[\#1F2937\]:hover,
 html[data-theme="light"] .hover\:bg-\[\#111827\]:hover,
 html[data-theme="light"] .hover\:bg-\[\#243244\]:hover,
@@ -75,6 +80,10 @@ html[data-theme="light"] .hover\:bg-\[\#243244\]\/60:hover {
 
 html[data-theme="light"] .hover\:text-\[\#F3F4F6\]:hover {
   color: #0F172A !important;
+}
+
+html[data-theme="light"] input[type="date"] {
+  color-scheme: light !important;
 }
 
 html[data-theme="light"] .text-slate-300 {
@@ -89,20 +98,109 @@ html[data-theme="light"] .dark-panel .text-slate-400 {
   color: #94A3B8 !important;
 }
 
-html[data-theme="light"] .bg-red-950\/40 {
+/* Light Mode: Red / Rose Cards, Badges & Buttons */
+html[data-theme="light"] .bg-red-950\/30,
+html[data-theme="light"] .bg-red-950\/40,
+html[data-theme="light"] .bg-red-950\/60,
+html[data-theme="light"] .bg-red-500\/10 {
   background-color: #FEF2F2 !important;
 }
 
-html[data-theme="light"] .border-red-800\/50 {
+html[data-theme="light"] .bg-red-900\/50,
+html[data-theme="light"] .bg-red-500\/20,
+html[data-theme="light"] .hover\:bg-red-900\/50:hover {
+  background-color: #FEE2E2 !important;
+}
+
+html[data-theme="light"] .border-red-800\/40,
+html[data-theme="light"] .border-red-800\/50,
+html[data-theme="light"] .border-red-800\/60,
+html[data-theme="light"] .border-red-700\/50,
+html[data-theme="light"] .border-red-500\/20,
+html[data-theme="light"] .border-red-500\/30,
+html[data-theme="light"] .border-red-500\/40 {
   border-color: #FECACA !important;
 }
 
-html[data-theme="light"] .text-red-400 {
+html[data-theme="light"] .text-red-300,
+html[data-theme="light"] .text-red-400,
+html[data-theme="light"] .text-rose-300,
+html[data-theme="light"] .text-rose-400,
+html[data-theme="light"] .text-\[\#EF4444\] {
   color: #DC2626 !important;
 }
 
-html[data-theme="light"] .text-blue-400 {
+/* Light Mode: Green / Emerald Cards, Badges & Buttons */
+html[data-theme="light"] .bg-emerald-950\/30,
+html[data-theme="light"] .bg-emerald-950\/40,
+html[data-theme="light"] .bg-emerald-950\/60,
+html[data-theme="light"] .bg-emerald-500\/10 {
+  background-color: #ECFDF5 !important;
+}
+
+html[data-theme="light"] .bg-emerald-900\/50,
+html[data-theme="light"] .hover\:bg-emerald-900\/50:hover {
+  background-color: #D1FAE5 !important;
+}
+
+html[data-theme="light"] .border-emerald-800,
+html[data-theme="light"] .border-emerald-800\/40,
+html[data-theme="light"] .border-emerald-800\/50,
+html[data-theme="light"] .border-emerald-800\/60,
+html[data-theme="light"] .border-emerald-700\/50,
+html[data-theme="light"] .border-emerald-500\/20,
+html[data-theme="light"] .border-emerald-500\/30 {
+  border-color: #A7F3D0 !important;
+}
+
+html[data-theme="light"] .text-emerald-300,
+html[data-theme="light"] .text-emerald-400,
+html[data-theme="light"] .text-\[\#10B981\],
+html[data-theme="light"] .text-\[\#22C55E\] {
+  color: #059669 !important;
+}
+
+/* Light Mode: Amber / Warning Cards, Badges & Buttons */
+html[data-theme="light"] .bg-amber-950\/30,
+html[data-theme="light"] .bg-amber-950\/40,
+html[data-theme="light"] .bg-amber-950\/60,
+html[data-theme="light"] .bg-amber-500\/10 {
+  background-color: #FFFBEB !important;
+}
+
+html[data-theme="light"] .bg-amber-500\/20,
+html[data-theme="light"] .hover\:bg-amber-500\/20:hover {
+  background-color: #FEF3C7 !important;
+}
+
+html[data-theme="light"] .border-amber-800\/40,
+html[data-theme="light"] .border-amber-800\/50,
+html[data-theme="light"] .border-amber-800\/60,
+html[data-theme="light"] .border-amber-700\/50,
+html[data-theme="light"] .border-amber-500\/20,
+html[data-theme="light"] .border-amber-500\/30,
+html[data-theme="light"] .border-amber-500\/40 {
+  border-color: #FDE68A !important;
+}
+
+html[data-theme="light"] .text-amber-300,
+html[data-theme="light"] .text-amber-400,
+html[data-theme="light"] .text-\[\#F59E0B\] {
+  color: #D97706 !important;
+}
+
+/* Light Mode: Accent Icon & Link Colors */
+html[data-theme="light"] .text-blue-400,
+html[data-theme="light"] .text-blue-300 {
   color: #2563EB;
+}
+
+html[data-theme="light"] .text-purple-400 {
+  color: #7C3AED;
+}
+
+html[data-theme="light"] .text-indigo-400 {
+  color: #4F46E5;
 }
 
 html[data-theme="light"] .glass-card {
