@@ -127,7 +127,30 @@ export const LandingPage: React.FC = () => {
       {/* TOP NAVIGATION HEADER */}
       <header className={`sticky top-0 z-30 border-b backdrop-blur-sm transition-colors ${headerBg}`}>
         <div className="max-w-[1180px] mx-auto px-5 sm:px-8 h-16 flex items-center justify-between gap-4">
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="w-9 h-9 rounded bg-white border border-[#E4E1D8] p-1 flex items-center justify-center shrink-0">
+              <img
+                src={schoolInfo.logoUrl}
+                alt={schoolInfo.name}
+                className="w-full h-full object-contain"
+                onError={(e) => {
+                  (e.currentTarget as HTMLImageElement).src = '/pssr-logo.png';
+                }}
+              />
+            </div>
+            <div className="min-w-0">
+              <span
+                className={`font-['Plus_Jakarta_Sans',sans-serif] font-bold text-[15px] tracking-tight block leading-tight truncate ${headingText}`}
+              >
+                {schoolInfo.name}
+              </span>
+              <span className={`text-[11px] font-medium block leading-tight ${subtleText}`}>
+                Official Digital Campus · <span className="font-mono">{schoolInfo.schoolCode}</span>
+              </span>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-2 text-xs font-medium shrink-0">
             <button
               type="button"
               onClick={() => navigate('/portal')}
@@ -138,43 +161,45 @@ export const LandingPage: React.FC = () => {
               }`}
             >
               <ArrowLeft className={`w-3.5 h-3.5 ${accentText}`} />
-              <span>Switch School</span>
+              <span className="hidden sm:inline">Switch School</span>
             </button>
 
-            <span className={`text-[11px] font-mono uppercase tracking-wider hidden sm:inline-block ${subtleText}`}>
-              Code: {schoolInfo.schoolCode}
-            </span>
-          </div>
-
-          <div className="flex items-center gap-3 text-xs font-medium">
             <button
               type="button"
               onClick={() => setIsHelpOpen(true)}
-              className={`inline-flex items-center gap-1.5 transition-colors ${mutedText}`}
+              className={`h-9 px-2.5 rounded border inline-flex items-center gap-1.5 transition-colors ${
+                isLight
+                  ? 'bg-white hover:bg-[#F6F5F1] text-[#525B64] border-[#E4E1D8]'
+                  : 'bg-[#242B32] hover:bg-[#2F3841] text-[#B8C0C8] border-[#35404B]'
+              }`}
             >
               <HelpCircle className="w-3.5 h-3.5" />
-              <span className="hidden sm:inline">Help</span>
+              <span className="hidden md:inline">Help</span>
             </button>
 
             <button
               type="button"
               onClick={() => setIsContactOpen(true)}
-              className={`inline-flex items-center gap-1.5 transition-colors ${mutedText}`}
+              className={`h-9 px-2.5 rounded border inline-flex items-center gap-1.5 transition-colors ${
+                isLight
+                  ? 'bg-white hover:bg-[#F6F5F1] text-[#525B64] border-[#E4E1D8]'
+                  : 'bg-[#242B32] hover:bg-[#2F3841] text-[#B8C0C8] border-[#35404B]'
+              }`}
             >
               <Phone className="w-3.5 h-3.5" />
-              <span className="hidden sm:inline">Contact</span>
+              <span className="hidden md:inline">Contact</span>
             </button>
 
-            <div className={`flex items-center gap-1 rounded border px-2 h-9 text-[11px] font-medium ${cardBg}`}>
+            <div className={`hidden sm:flex items-center gap-1 rounded border px-2 h-9 text-[11px] font-medium ${cardBg}`}>
               <Globe className={`w-3 h-3 ${subtleText}`} />
               <select
                 value={language}
                 onChange={(e) => setLanguage(e.target.value as any)}
                 className={`bg-transparent focus:outline-none cursor-pointer text-[11px] ${headingText}`}
               >
-                <option value="EN" className="bg-white text-slate-900">English (EN)</option>
-                <option value="TE" className="bg-white text-slate-900">తెలుగు (TE)</option>
-                <option value="HI" className="bg-white text-slate-900">हिंदी (HI)</option>
+                <option value="EN" className="bg-white text-slate-900">EN</option>
+                <option value="TE" className="bg-white text-slate-900">TE</option>
+                <option value="HI" className="bg-white text-slate-900">HI</option>
               </select>
             </div>
 
@@ -185,36 +210,73 @@ export const LandingPage: React.FC = () => {
 
       {/* MAIN TWO-COLUMN CAMPUS ENTRANCE */}
       <main className="flex-1 max-w-[1180px] w-full mx-auto px-5 sm:px-8 py-12 sm:py-16 flex items-center">
-        <div className="w-full grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
-          {/* LEFT: SCHOOL IDENTITY */}
+        <div className="w-full grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
+          {/* LEFT: OFFICIAL SCHOOL IDENTITY & CONTACT CARD */}
           <div className="lg:col-span-5">
-            <div className={`rounded-lg border p-8 sm:p-10 text-center space-y-6 ${cardBg}`}>
-              <div className="w-32 h-32 mx-auto rounded-lg bg-white border border-[#E4E1D8] p-3 flex items-center justify-center">
-                <img
-                  src={schoolInfo.logoUrl}
-                  alt={schoolInfo.name}
-                  className="w-full h-full object-contain"
-                  onError={(e) => {
-                    const target = e.target as HTMLImageElement;
-                    if (!target.src.endsWith('/pssr-logo.png')) {
-                      target.src = '/pssr-logo.png';
-                    } else {
-                      target.style.display = 'none';
-                    }
-                  }}
-                />
-              </div>
+            <div className={`rounded-lg border overflow-hidden shadow-[0_14px_40px_-16px_rgba(36,43,50,0.12)] ${cardBg}`}>
+              <div className="h-1.5 bg-[#536B80]" />
+              <div className="p-6 sm:p-8 space-y-6">
+                <div className="flex items-center gap-4">
+                  <div className="w-20 h-20 rounded-lg bg-white border border-[#E4E1D8] p-2 flex items-center justify-center shrink-0">
+                    <img
+                      src={schoolInfo.logoUrl}
+                      alt={schoolInfo.name}
+                      className="w-full h-full object-contain"
+                      onError={(e) => {
+                        const target = e.target as HTMLImageElement;
+                        if (!target.src.endsWith('/pssr-logo.png')) {
+                          target.src = '/pssr-logo.png';
+                        } else {
+                          target.style.display = 'none';
+                        }
+                      }}
+                    />
+                  </div>
+                  <div className="min-w-0 space-y-1">
+                    <span className={`text-[11px] font-semibold uppercase tracking-[0.14em] block ${accentText}`}>
+                      Official Campus Portal
+                    </span>
+                    <h2 className={`font-['Plus_Jakarta_Sans',sans-serif] text-lg font-bold leading-snug ${headingText}`}>
+                      {schoolInfo.name}
+                    </h2>
+                    <p className={`text-xs font-mono font-semibold ${subtleText}`}>
+                      CODE: {schoolInfo.schoolCode}
+                    </p>
+                  </div>
+                </div>
 
-              <div className="space-y-1.5">
-                <span className={`text-[11px] font-semibold uppercase tracking-[0.16em] block ${accentText}`}>
-                  Official Digital Portal
-                </span>
-                <p className={`text-xs font-mono font-semibold ${subtleText}`}>
-                  INSTITUTION CODE: {schoolInfo.schoolCode}
-                </p>
-                {schoolInfo.city && (
-                  <p className={`text-xs ${subtleText}`}>{schoolInfo.city}</p>
-                )}
+                <div className={`pt-4 border-t space-y-3 text-xs ${isLight ? 'border-[#E4E1D8]' : 'border-[#35404B]'}`}>
+                  <div className="flex items-start gap-2.5">
+                    <MapPin className={`w-4 h-4 shrink-0 mt-0.5 ${accentText}`} />
+                    <div>
+                      <span className={`block text-[10px] uppercase tracking-wider font-semibold ${subtleText}`}>
+                        Campus Address
+                      </span>
+                      <span className={mutedText}>{schoolInfo.address}</span>
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+                    <div className="flex items-start gap-2">
+                      <Phone className={`w-3.5 h-3.5 shrink-0 mt-0.5 ${accentText}`} />
+                      <div>
+                        <span className={`block text-[10px] uppercase tracking-wider font-semibold ${subtleText}`}>
+                          Help Desk
+                        </span>
+                        <span className={`font-mono ${headingText}`}>{schoolInfo.phone}</span>
+                      </div>
+                    </div>
+                    <div className="flex items-start gap-2 min-w-0">
+                      <Mail className={`w-3.5 h-3.5 shrink-0 mt-0.5 ${accentText}`} />
+                      <div className="min-w-0">
+                        <span className={`block text-[10px] uppercase tracking-wider font-semibold ${subtleText}`}>
+                          Email
+                        </span>
+                        <span className={`truncate block ${headingText}`}>{schoolInfo.email}</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
               </div>
             </div>
           </div>
@@ -223,7 +285,7 @@ export const LandingPage: React.FC = () => {
           <div className="lg:col-span-7 space-y-6">
             <div className="space-y-3">
               <span className={`text-xs font-semibold uppercase tracking-[0.16em] block ${accentText}`}>
-                Step 02 · Select Role
+                Campus Entrance Portal
               </span>
               <h1
                 className={`font-['Plus_Jakarta_Sans',sans-serif] text-3xl sm:text-4xl lg:text-[42px] font-bold tracking-[-0.025em] leading-tight ${headingText}`}
@@ -234,7 +296,7 @@ export const LandingPage: React.FC = () => {
                 &ldquo;{schoolInfo.motto}&rdquo;
               </p>
               <p className={`text-sm leading-relaxed ${mutedText}`}>
-                Select your role below to sign in to {schoolInfo.name}&apos;s School OS workspace.
+                Sign in with your authorised school credentials to access academic records, daily attendance, fee receipts, and parent communication.
               </p>
             </div>
 
@@ -283,7 +345,23 @@ export const LandingPage: React.FC = () => {
                 <ArrowRight className={`w-4 h-4 shrink-0 ${subtleText}`} />
               </button>
 
-              {/* Agent Portal */}
+              {/* Portal Capabilities Strip */}
+              <div className={`pt-4 mt-2 border-t grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs ${isLight ? 'border-[#E4E1D8]' : 'border-[#35404B]'}`}>
+                <div>
+                  <span className={`font-semibold block ${headingText}`}>Attendance &amp; Rosters</span>
+                  <span className={subtleText}>Daily class tracking</span>
+                </div>
+                <div>
+                  <span className={`font-semibold block ${headingText}`}>Fee Ledgers</span>
+                  <span className={subtleText}>Dual-copy A4 receipts</span>
+                </div>
+                <div>
+                  <span className={`font-semibold block ${headingText}`}>Parent SMS</span>
+                  <span className={subtleText}>Bulk notices &amp; alerts</span>
+                </div>
+              </div>
+
+              {/* Bottom Utility Links */}
               <div className="pt-2 flex items-center justify-between text-xs">
                 <button
                   type="button"
@@ -295,7 +373,7 @@ export const LandingPage: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => navigate('/agent/login')}
-                  className={`inline-flex items-center gap-1.5 font-medium transition-colors ${mutedText} hover:${headingText}`}
+                  className={`inline-flex items-center gap-1.5 font-medium transition-colors ${mutedText}`}
                 >
                   <Sparkles className={`w-3.5 h-3.5 ${accentText}`} />
                   <span>Agent Portal Access</span>

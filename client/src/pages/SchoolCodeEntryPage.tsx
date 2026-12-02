@@ -219,7 +219,7 @@ export const SchoolCodeEntryPage: React.FC = () => {
           <div className="lg:col-span-5 space-y-6 pt-2">
             <div className="space-y-3">
               <span className={`text-xs font-semibold uppercase tracking-[0.16em] block ${accentText}`}>
-                Step 01 · Select Institution
+                Campus Access Gateway
               </span>
               <h1
                 className={`font-['Plus_Jakarta_Sans',sans-serif] text-3xl sm:text-4xl font-bold tracking-[-0.025em] leading-tight ${headingText}`}
@@ -259,7 +259,7 @@ export const SchoolCodeEntryPage: React.FC = () => {
                         {lastVisitedSchool.name}
                       </p>
                       {lastVisitedSchool.city && (
-                        <p className={`text-xs ${subtleText}`}>{lastVisitedSchool.city}</p>
+                        <p className={`text-xs capitalize ${subtleText}`}>{lastVisitedSchool.city}</p>
                       )}
                     </div>
                   </div>
@@ -431,7 +431,7 @@ export const SchoolCodeEntryPage: React.FC = () => {
                               {s.city && (
                                 <>
                                   <span>·</span>
-                                  <span className="inline-flex items-center gap-0.5 truncate">
+                                  <span className="inline-flex items-center gap-0.5 truncate capitalize">
                                     <MapPin className="w-2.5 h-2.5 shrink-0" />
                                     {s.city}
                                   </span>
