@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import api from '../../services/api';
+import { useAuth } from '../../context/AuthContext';
 import { Modal } from '../../components/Modal';
 import { ThemeToggle } from '../../components/ThemeToggle';
 import {
@@ -60,6 +61,8 @@ const normalizeStatus = (raw: string): 'New' | 'In Progress' | 'Completed' => {
 
 export const AgentDashboardPage: React.FC = () => {
   const navigate = useNavigate();
+  const { enterSchoolAsAgent } = useAuth();
+  const [enteringSchoolId, setEnteringSchoolId] = useState<string | null>(null);
 
   const [schools, setSchools] = useState<any[]>([]);
   const [enquiries, setEnquiries] = useState<EnquiryRecord[]>([]);
@@ -937,14 +940,38 @@ export const AgentDashboardPage: React.FC = () => {
                             {sch.studentCount}
                           </td>
                           <td className="py-3 px-4 text-right">
-                            <button
-                              type="button"
-                              onClick={() => navigate(`/school/${sch.schoolCode}`)}
-                              className="inline-flex items-center gap-1 px-2.5 py-1 bg-[#243244] hover:bg-blue-600 text-[#F3F4F6] hover:text-white border border-[#303B4D] rounded text-[11px] font-medium transition-colors"
-                            >
-                              <span>Open</span>
-                              <ExternalLink className="w-3 h-3" />
-                            </button>
+                            <div className="inline-flex items-center gap-1.5">
+                              <button
+                                type="button"
+                                disabled={enteringSchoolId === sch.id}
+                                onClick={async () => {
+                                  setEnteringSchoolId(sch.id);
+                                  try {
+                                    const res = await api.post(`/agent/schools/${sch.id}/access`);
+                                    if (res.data.success) {
+                                      enterSchoolAsAgent(res.data.token, res.data.user, res.data.school);
+                                      navigate('/admin/dashboard');
+                                    }
+                                  } catch (err) {
+                                    console.error('Failed to enter school portal', err);
+                                  } finally {
+                                    setEnteringSchoolId(null);
+                                  }
+                                }}
+                                className="inline-flex items-center gap-1 px-2.5 py-1 bg-blue-600 hover:bg-blue-500 disabled:opacity-50 text-white rounded text-[11px] font-medium transition-colors"
+                              >
+                                <span>{enteringSchoolId === sch.id ? 'Opening...' : 'Manage Portal'}</span>
+                                <ExternalLink className="w-3 h-3" />
+                              </button>
+                              <button
+                                type="button"
+                                title="Open Public School Page"
+                                onClick={() => navigate(`/school/${sch.schoolCode}`)}
+                                className="inline-flex items-center px-2 py-1 bg-[#243244] hover:bg-gray-700 text-[#9CA3AF] hover:text-[#F3F4F6] border border-[#303B4D] rounded text-[11px] transition-colors"
+                              >
+                                Public
+                              </button>
+                            </div>
                           </td>
                         </tr>
                       ))

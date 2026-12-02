@@ -101,6 +101,57 @@ router.get('/schools', (req, res) => {
   res.json({ success: true, data: schools });
 });
 
+// POST /api/agent/schools/:schoolId/access (Enter any school's Admin Portal with full edit permissions)
+router.post('/schools/:schoolId/access', requireAgentAuth, (req, res) => {
+  const { schoolId } = req.params;
+  const targetSchool = dbStore.schools.find(
+    (s) =>
+      s.id === schoolId ||
+      (s.schoolCode || s.school_code || '').toUpperCase() === schoolId.toUpperCase()
+  );
+
+  if (!targetSchool) {
+    return res.status(404).json({ success: false, message: 'School not found.' });
+  }
+
+  const normalizedSchool = {
+    ...targetSchool,
+    schoolCode: targetSchool.schoolCode || targetSchool.school_code || 'SCH',
+    logoUrl: targetSchool.logoUrl || targetSchool.logo_url || '',
+    logo_url: targetSchool.logoUrl || targetSchool.logo_url || '',
+    attendanceCutoffTime: targetSchool.attendanceCutoffTime || targetSchool.attendance_cutoff_time || '10:30',
+    attendanceSmsEnabled:
+      targetSchool.attendanceSmsEnabled !== undefined
+        ? targetSchool.attendanceSmsEnabled
+        : (targetSchool.attendance_sms_enabled ?? true),
+    defaultCurrency: targetSchool.defaultCurrency || targetSchool.default_currency || 'INR'
+  };
+
+  const defaultPerms = [
+    'students.view',
+    'attendance.view',
+    'attendance.mark',
+    'fees.view',
+    'fees.manage',
+    'payments.record',
+    'sms.send'
+  ];
+
+  return res.json({
+    success: true,
+    token: `agent-school-${targetSchool.id}`,
+    user: {
+      userId: 'agent-001',
+      email: 'agent@pssr.com',
+      fullName: 'PSSR Authorized Agent',
+      schoolId: targetSchool.id,
+      role: 'admin',
+      permissions: defaultPerms
+    },
+    school: normalizedSchool
+  });
+});
+
 // POST /api/agent/schools/register (Provision new buyer school)
 router.post('/schools/register', async (req, res, next) => {
   try {

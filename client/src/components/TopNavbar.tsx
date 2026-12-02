@@ -1,12 +1,16 @@
 import React from 'react';
 import { useAuth } from '../context/AuthContext';
-import { LogOut, School, ShieldCheck } from 'lucide-react';
+import { LogOut, School, ShieldCheck, ArrowLeft } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { ThemeToggle } from './ThemeToggle';
 
 export const TopNavbar: React.FC = () => {
   const { user, school, logout } = useAuth();
   const navigate = useNavigate();
+
+  const isAgentSession =
+    Boolean(localStorage.getItem('agent_token')) &&
+    Boolean(localStorage.getItem('school_os_admin_token')?.startsWith('agent-school-'));
 
   const handleLogout = () => {
     logout();
@@ -30,6 +34,17 @@ export const TopNavbar: React.FC = () => {
       </div>
 
       <div className="flex items-center gap-3 sm:gap-4">
+        {isAgentSession && (
+          <button
+            type="button"
+            onClick={() => navigate('/agent/dashboard')}
+            className="h-7 px-2.5 rounded-md bg-blue-600 hover:bg-blue-500 text-white text-[11px] font-medium inline-flex items-center gap-1 transition-colors"
+          >
+            <ArrowLeft className="w-3 h-3" />
+            <span>Agent Portal</span>
+          </button>
+        )}
+
         <ThemeToggle compact />
 
         <span className="text-xs px-2.5 py-0.5 rounded-md font-medium capitalize bg-[#111827] text-slate-300 border border-[#303B4D] flex items-center gap-1.5">

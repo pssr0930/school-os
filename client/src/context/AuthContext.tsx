@@ -37,6 +37,7 @@ interface AuthContextType {
   hasPermission: (perm: string) => boolean;
   refreshSession: () => Promise<void>;
   updateSchoolData: (updatedSchool: Partial<SchoolData>) => void;
+  enterSchoolAsAgent: (token: string, agentUser: UserProfile, targetSchool: SchoolData) => void;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -108,6 +109,14 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     setSchool(prev => prev ? ({ ...prev, ...updatedSchool }) : (updatedSchool as SchoolData));
   };
 
+  const enterSchoolAsAgent = (token: string, agentUser: UserProfile, targetSchool: SchoolData) => {
+    localStorage.setItem('school_os_admin_token', token);
+    localStorage.setItem('selected_school_code', targetSchool.schoolCode || '');
+    localStorage.setItem('selected_school_data', JSON.stringify(targetSchool));
+    setUser(agentUser);
+    setSchool(targetSchool);
+  };
+
   const login = async (email: string, password?: string, role?: string): Promise<boolean> => {
     try {
       const res = await api.post('/auth/login', { email, password: password || 'password', role });
@@ -149,7 +158,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   };
 
   return (
-    <AuthContext.Provider value={{ user, school, isLoading, login, logout, hasPermission, refreshSession, updateSchoolData }}>
+    <AuthContext.Provider value={{ user, school, isLoading, login, logout, hasPermission, refreshSession, updateSchoolData, enterSchoolAsAgent }}>
       {children}
     </AuthContext.Provider>
   );

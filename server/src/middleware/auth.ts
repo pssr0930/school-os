@@ -1,5 +1,5 @@
 import { Response, NextFunction } from 'express';
-import { AuthRequest, AuthenticatedUser } from '../types';
+import { AuthRequest, AuthenticatedUser, PermissionKey } from '../types';
 import { dbStore } from '../config/supabase';
 
 export const requireAuth = (req: AuthRequest, res: Response, next: NextFunction) => {
@@ -9,6 +9,34 @@ export const requireAuth = (req: AuthRequest, res: Response, next: NextFunction)
     
     // Check for authorization token or dev simulation token
     let token = authHeader && authHeader.startsWith('Bearer ') ? authHeader.substring(7) : null;
+    const defaultPerms: PermissionKey[] = ['students.view', 'attendance.view', 'attendance.mark', 'fees.view', 'fees.manage', 'payments.record', 'sms.send'];
+
+    // Superadmin Agent impersonation token for any school portal
+    if (token && (token.startsWith('agent-school-') || token === 'agent-token-superadmin')) {
+      const requestedSchoolId = token.startsWith('agent-school-')
+        ? token.replace('agent-school-', '').trim()
+        : (headerSchoolId || '');
+      const targetSchool = requestedSchoolId
+        ? dbStore.schools.find(
+            s => s.id === requestedSchoolId || (s.schoolCode || s.school_code || '').toUpperCase() === requestedSchoolId.toUpperCase()
+          )
+        : dbStore.schools[0];
+
+      if (!targetSchool) {
+        return res.status(404).json({ success: false, message: 'Target school not found for agent session' });
+      }
+
+      req.user = {
+        userId: 'agent-001',
+        email: 'agent@pssr.com',
+        fullName: 'PSSR Authorized Agent',
+        schoolId: targetSchool.id,
+        role: 'admin',
+        permissions: defaultPerms
+      };
+      req.schoolId = targetSchool.id;
+      return next();
+    }
     
     let targetUserId = '';
     if (token && token.startsWith('user-')) {
@@ -35,8 +63,6 @@ export const requireAuth = (req: AuthRequest, res: Response, next: NextFunction)
     let staffPerms = profile ? dbStore.staffPermissions
       .filter(sp => (sp.user_id === profile?.id || sp.userId === profile?.id) && (sp.school_id === schoolId || sp.schoolId === schoolId))
       .map(sp => sp.permission_key || sp.permissionKey) : [];
-
-    const defaultPerms = ['students.view', 'attendance.view', 'attendance.mark', 'fees.view', 'fees.manage', 'payments.record', 'sms.send'];
 
     req.user = {
       userId: profile?.id || member?.user_id || 'usr-default',
