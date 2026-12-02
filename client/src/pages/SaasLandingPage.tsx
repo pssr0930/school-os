@@ -186,6 +186,7 @@ export const SaasLandingPage: React.FC = () => {
 
   // Carousel State
   const [currentSlide, setCurrentSlide] = useState(0);
+  const [selectedSmsPreset, setSelectedSmsPreset] = useState(0);
   const [isAutoPlaying, setIsAutoPlaying] = useState(true);
   const [isCarouselHovered, setIsCarouselHovered] = useState(false);
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
@@ -726,59 +727,110 @@ export const SaasLandingPage: React.FC = () => {
               </div>
             </div>
 
-            <div className="lg:col-span-6 space-y-5">
-              <div className={`rounded-lg border p-5 space-y-3 ${cardSurface}`}>
-                <div className="flex items-center justify-between text-xs">
-                  <span className={`font-semibold ${headingText}`}>
-                    Example Parent Announcement Preview
+            {/* Right: Focused Quick Bulk SMS Presets Preview (Modeled directly on SmsCampaignPage.tsx) */}
+            <div className="lg:col-span-6">
+              <div className="bg-white text-slate-900 rounded-lg border border-[#D5D0C5] shadow-[0_18px_45px_-16px_rgba(36,43,50,0.16)] p-4 sm:p-5 space-y-4">
+                <div className="flex items-center justify-between text-[11px] text-slate-500 pb-2.5 border-b border-slate-200">
+                  <span className="inline-flex items-center gap-1.5 font-semibold text-slate-800">
+                    <MessageSquare className="w-3.5 h-3.5 text-[#536B80]" />
+                    <span>Quick Bulk SMS Presets</span>
                   </span>
-                  <span className={`font-mono text-[11px] ${subtleText}`}>
-                    All Parents / Class-Wise
+                  <span className="font-mono text-[10px] uppercase tracking-wider text-slate-500">
+                    8 Ready-to-Use Templates
                   </span>
                 </div>
-                <div
-                  className={`p-4 rounded border text-sm leading-relaxed ${
-                    isLight
-                      ? 'bg-[#F6F5F1] border-[#E4E1D8] text-[#242B32]'
-                      : 'bg-[#191E24] border-[#323B45] text-[#E6E9EC]'
-                  }`}
-                >
-                  &ldquo;Dear Parents, Murthy High School will hold the Parent-Teacher Meeting (PTM) this Saturday from 9:30 AM to 12:30 PM. Kindly attend with your ward&apos;s progress card.&rdquo;
-                </div>
-              </div>
 
-              <div
-                onClick={() => setLightboxIndex(4)}
-                role="button"
-                tabIndex={0}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter' || e.key === ' ') {
-                    e.preventDefault();
-                    setLightboxIndex(4);
-                  }
-                }}
-                aria-label="Enlarge Bulk SMS Portal screenshot"
-                className={`group relative rounded-lg border bg-[#0D1117] overflow-hidden cursor-zoom-in transition-all ${
-                  isLight
-                    ? 'border-[#D5D0C5] shadow-md hover:border-[#536B80]'
-                    : 'border-[#35404B] shadow-xl hover:border-[#89A4BC]'
-                }`}
-              >
-                <div className="h-8 px-3.5 flex items-center justify-between border-b bg-[#181E24] border-[#2C353F]">
-                  <span className="text-[11px] font-medium text-slate-300">
-                    School OS — Bulk SMS Broadcast &amp; Presets Portal
-                  </span>
-                  <span className="inline-flex items-center gap-1 text-[11px] text-slate-400 group-hover:text-white">
-                    <Maximize2 className="w-3 h-3" />
-                    <span>Expand</span>
-                  </span>
-                </div>
-                <img
-                  src="/screenshots/sms.png"
-                  alt="School OS Bulk SMS Broadcast Portal"
-                  loading="lazy"
-                  className="w-full h-auto block"
-                />
+                {(() => {
+                  const presets = [
+                    {
+                      category: 'ATTENDANCE',
+                      title: 'Absence Alert',
+                      body: 'Dear Parent, {student_name} of Class {class_name} has been marked ABSENT today ({date}). Please contact {school_name} for any query.'
+                    },
+                    {
+                      category: 'ATTENDANCE',
+                      title: 'Late Arrival Notice',
+                      body: 'Dear Parent, {student_name} of Class {class_name} arrived late to school today ({time}). Please ensure timely arrival.'
+                    },
+                    {
+                      category: 'FEE & DUES',
+                      title: 'Fee Outstanding Reminder',
+                      body: 'Dear Parent, fee balance of INR {due_amount} for {student_name} (Class {class_name}) is due. Kindly clear before {due_date}. Thank you, {school_name}.'
+                    },
+                    {
+                      category: 'FEE & DUES',
+                      title: 'Fee Receipt Confirmation',
+                      body: 'Dear Parent, fee payment of INR {amount} received for {student_name}. Receipt No: {receipt_no}. Thank you, {school_name}.'
+                    },
+                    {
+                      category: 'CIRCULAR',
+                      title: 'General Holiday Announcement',
+                      body: 'Dear Parents, {school_name} will remain closed on {date} on account of {holiday_reason}. Regular classes resume on {resume_date}.'
+                    },
+                    {
+                      category: 'EMERGENCY',
+                      title: 'Weather / Rain Holiday',
+                      body: 'Dear Parents, {school_name} remains closed today ({date}) due to heavy rain alert. Online study material sent.'
+                    },
+                    {
+                      category: 'ACADEMICS',
+                      title: 'Parent-Teacher Meeting (PTM)',
+                      body: 'Dear Parents, Parent-Teacher Meeting (PTM) & Progress Report Card distribution for {student_name} (Class {class_name}) is scheduled on {ptm_date} from {ptm_time}.'
+                    },
+                    {
+                      category: 'EVENTS',
+                      title: 'Annual Sports & Cultural Day',
+                      body: 'Dear Parents, Annual Sports & Cultural Day event is on {event_date} at {school_name} campus. All parents are cordially invited!'
+                    }
+                  ];
+                  const activePreset = presets[selectedSmsPreset] || presets[0];
+
+                  return (
+                    <>
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                        {presets.map((preset, idx) => {
+                          const isSelected = idx === selectedSmsPreset;
+                          return (
+                            <button
+                              key={preset.title}
+                              type="button"
+                              onClick={() => setSelectedSmsPreset(idx)}
+                              className={`text-left p-3 rounded border transition-colors ${
+                                isSelected
+                                  ? 'bg-[#F6F5F1] border-[#536B80] ring-1 ring-[#536B80]/30'
+                                  : 'bg-white border-slate-200 hover:border-slate-300 hover:bg-slate-50/60'
+                              }`}
+                            >
+                              <span className="text-[10px] font-mono font-semibold text-[#536B80] block">
+                                {preset.category}
+                              </span>
+                              <span className="text-xs font-bold text-slate-900 block mt-0.5 truncate">
+                                {preset.title}
+                              </span>
+                              <span className="text-[11px] text-slate-500 line-clamp-1 mt-0.5">
+                                {preset.body}
+                              </span>
+                            </button>
+                          );
+                        })}
+                      </div>
+
+                      <div className="rounded border border-[#E4E1D8] bg-[#F6F5F1] p-3.5 space-y-1.5">
+                        <div className="flex items-center justify-between text-[11px]">
+                          <span className="font-semibold text-slate-800">
+                            Selected Template: {activePreset.title}
+                          </span>
+                          <span className="font-mono text-[10px] text-[#536B80]">
+                            {activePreset.category}
+                          </span>
+                        </div>
+                        <p className="text-xs text-slate-700 leading-relaxed font-sans">
+                          &ldquo;{activePreset.body}&rdquo;
+                        </p>
+                      </div>
+                    </>
+                  );
+                })()}
               </div>
             </div>
           </Reveal>
