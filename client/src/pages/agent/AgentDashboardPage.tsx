@@ -13,13 +13,42 @@ import {
   LogOut, 
   Clock, 
   Sparkles,
-  Key
+  Key,
+  Inbox,
+  Mail,
+  Phone,
+  MessageSquareText
 } from 'lucide-react';
+import { ThemeToggle } from '../../components/ThemeToggle';
+
+interface EnquiryRecord {
+  id: string;
+  enquiryId: string;
+  fullName: string;
+  email: string;
+  phone: string;
+  organization: string;
+  enquiryType: string;
+  description: string;
+  status: 'New' | 'In Review' | 'Contacted' | 'Converted' | 'Closed';
+  assignedAgent: string;
+  assignedAgentName?: string;
+  followUpNotes?: string;
+  createdAt: string;
+  updatedAt?: string;
+}
 
 export const AgentDashboardPage: React.FC = () => {
   const navigate = useNavigate();
 
   const [schools, setSchools] = useState<any[]>([]);
+  const [enquiries, setEnquiries] = useState<EnquiryRecord[]>([]);
+  const [activeTab, setActiveTab] = useState<'schools' | 'enquiries'>('schools');
+  const [enquiryStatusFilter, setEnquiryStatusFilter] = useState<string>('All');
+  const [enquirySearchTerm, setEnquirySearchTerm] = useState('');
+  const [selectedEnquiry, setSelectedEnquiry] = useState<EnquiryRecord | null>(null);
+  const [followUpNotesDraft, setFollowUpNotesDraft] = useState('');
+  const [isSavingEnquiry, setIsSavingEnquiry] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState('');
   
@@ -77,9 +106,57 @@ export const AgentDashboardPage: React.FC = () => {
     }
   };
 
+  const fetchAgentEnquiries = async () => {
+    try {
+      const res = await api.get('/agent/enquiries');
+      if (res.data.success) {
+        setEnquiries(res.data.data || []);
+      }
+    } catch (err) {
+      console.error('Failed to fetch agent enquiries', err);
+    }
+  };
+
+  const handleUpdateEnquiryStatus = async (id: string, status: EnquiryRecord['status']) => {
+    try {
+      const res = await api.patch(`/agent/enquiries/${id}`, { status });
+      if (res.data.success && res.data.data) {
+        setEnquiries((prev) => prev.map((e) => (e.id === id ? res.data.data : e)));
+      }
+    } catch (err) {
+      console.error('Failed to update enquiry status', err);
+    }
+  };
+
+  const handleSaveFollowUpNotes = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!selectedEnquiry) return;
+    setIsSavingEnquiry(true);
+    try {
+      const res = await api.patch(`/agent/enquiries/${selectedEnquiry.id}`, {
+        followUpNotes: followUpNotesDraft
+      });
+      if (res.data.success && res.data.data) {
+        setEnquiries((prev) =>
+          prev.map((item) => (item.id === selectedEnquiry.id ? res.data.data : item))
+        );
+        setSelectedEnquiry(null);
+      }
+    } catch (err) {
+      console.error('Failed to save follow-up notes', err);
+    } finally {
+      setIsSavingEnquiry(false);
+    }
+  };
+
   useEffect(() => {
+    if (!localStorage.getItem('agent_token')) {
+      navigate('/agent/login', { replace: true });
+      return;
+    }
     fetchAgentSchools();
-  }, []);
+    fetchAgentEnquiries();
+  }, [navigate]);
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
@@ -179,6 +256,20 @@ export const AgentDashboardPage: React.FC = () => {
 
   const totalStudentsAllSchools = schools.reduce((sum, s) => sum + (s.studentCount || 0), 0);
 
+  const newEnquiriesCount = enquiries.filter((e) => e.status === 'New').length;
+  const filteredEnquiries = enquiries.filter((e) => {
+    const matchesStatus = enquiryStatusFilter === 'All' || e.status === enquiryStatusFilter;
+    const q = enquirySearchTerm.trim().toLowerCase();
+    const matchesSearch =
+      !q ||
+      e.enquiryId.toLowerCase().includes(q) ||
+      e.fullName.toLowerCase().includes(q) ||
+      e.email.toLowerCase().includes(q) ||
+      (e.organization || '').toLowerCase().includes(q) ||
+      e.enquiryType.toLowerCase().includes(q);
+    return matchesStatus && matchesSearch;
+  });
+
   return (
     <div className="min-h-screen bg-[#111827] text-[#F3F4F6] flex flex-col">
       {/* Agent Top Navbar */}
@@ -196,6 +287,7 @@ export const AgentDashboardPage: React.FC = () => {
         </div>
 
         <div className="flex items-center gap-2.5">
+          <ThemeToggle compact />
           <button
             onClick={() => setIsEditPasswordOpen(true)}
             className="h-8 px-3 bg-[#243244] hover:bg-[#303B4D] text-[#F3F4F6] font-medium text-xs rounded-lg border border-[#303B4D] transition-colors flex items-center gap-1.5"
@@ -267,13 +359,50 @@ export const AgentDashboardPage: React.FC = () => {
           </div>
 
           <div className="p-4 rounded-lg bg-[#1F2937] border border-[#303B4D] space-y-1">
-            <span className="text-xs font-medium text-[#9CA3AF] block">PSSR License Status</span>
-            <div className="text-2xl font-bold text-[#22C55E] font-mono">Enterprise Active</div>
-            <span className="text-[11px] text-[#9CA3AF] font-normal block">Agent SuperAdmin Operations</span>
+            <span className="text-xs font-medium text-[#9CA3AF] block">Public Enquiries</span>
+            <div className="text-2xl font-bold text-[#22C55E] font-mono">{enquiries.length} Total</div>
+            <span className="text-[11px] text-[#9CA3AF] font-normal block">
+              {newEnquiriesCount} new awaiting follow-up
+            </span>
           </div>
         </div>
 
-        {/* Schools Roster Table */}
+        {/* Section Tabs: Schools Roster vs Enquiries */}
+        <div className="flex items-center gap-2 border-b border-[#303B4D] pb-2">
+          <button
+            type="button"
+            onClick={() => setActiveTab('schools')}
+            className={`h-9 px-4 rounded-lg text-xs font-medium flex items-center gap-2 transition-colors ${
+              activeTab === 'schools'
+                ? 'bg-blue-600 text-white'
+                : 'bg-[#1F2937] text-[#9CA3AF] hover:text-[#F3F4F6] border border-[#303B4D]'
+            }`}
+          >
+            <Building className="w-3.5 h-3.5" />
+            <span>Provisioned Schools ({schools.length})</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setActiveTab('enquiries')}
+            className={`h-9 px-4 rounded-lg text-xs font-medium flex items-center gap-2 transition-colors ${
+              activeTab === 'enquiries'
+                ? 'bg-blue-600 text-white'
+                : 'bg-[#1F2937] text-[#9CA3AF] hover:text-[#F3F4F6] border border-[#303B4D]'
+            }`}
+          >
+            <Inbox className="w-3.5 h-3.5" />
+            <span>Enquiries &amp; Leads ({enquiries.length})</span>
+            {newEnquiriesCount > 0 && (
+              <span className="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 text-[10px] font-mono font-semibold">
+                {newEnquiriesCount} NEW
+              </span>
+            )}
+          </button>
+        </div>
+
+        {activeTab === 'schools' ? (
+        /* Schools Roster Table */
         <div className="bg-[#1F2937] rounded-lg border border-[#303B4D] overflow-hidden">
           <div className="p-4 border-b border-[#303B4D] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
             <div>
@@ -358,6 +487,147 @@ export const AgentDashboardPage: React.FC = () => {
             </table>
           </div>
         </div>
+        ) : (
+        /* Enquiries & Leads Panel */
+        <div className="bg-[#1F2937] rounded-lg border border-[#303B4D] overflow-hidden">
+          <div className="p-4 border-b border-[#303B4D] flex flex-col lg:flex-row items-start lg:items-center justify-between gap-3">
+            <div>
+              <h3 className="font-semibold text-sm text-[#F3F4F6] flex items-center gap-2">
+                <Inbox className="w-4 h-4 text-blue-400" />
+                <span>Incoming Website Enquiries ({filteredEnquiries.length})</span>
+              </h3>
+              <p className="text-xs text-[#9CA3AF]">
+                Track School OS and PSSR Technologies software enquiries, update status, and record follow-up notes.
+              </p>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2.5 w-full lg:w-auto">
+              <select
+                value={enquiryStatusFilter}
+                onChange={(e) => setEnquiryStatusFilter(e.target.value)}
+                className="h-9 bg-[#243244] border border-[#303B4D] rounded-lg px-3 text-xs text-[#F3F4F6] focus:border-blue-500 focus:outline-none"
+              >
+                <option value="All">All Statuses</option>
+                <option value="New">New</option>
+                <option value="In Review">In Review</option>
+                <option value="Contacted">Contacted</option>
+                <option value="Converted">Converted</option>
+                <option value="Closed">Closed</option>
+              </select>
+
+              <div className="relative flex-1 sm:w-64">
+                <Search className="w-3.5 h-3.5 text-[#9CA3AF] absolute left-3 top-3" />
+                <input
+                  type="text"
+                  value={enquirySearchTerm}
+                  onChange={(e) => setEnquirySearchTerm(e.target.value)}
+                  placeholder="Search ID, name, email, org..."
+                  className="w-full h-9 bg-[#243244] border border-[#303B4D] rounded-lg pl-9 pr-3 text-xs text-[#F3F4F6] placeholder-[#9CA3AF] focus:border-blue-500 focus:outline-none"
+                />
+              </div>
+            </div>
+          </div>
+
+          <div className="overflow-x-auto">
+            <table className="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr className="bg-[#243244] text-[#9CA3AF] font-medium text-[11px] uppercase tracking-wider border-b border-[#303B4D]">
+                  <th className="py-2.5 px-4">Enquiry ID</th>
+                  <th className="py-2.5 px-4">Contact</th>
+                  <th className="py-2.5 px-4">Category &amp; Org</th>
+                  <th className="py-2.5 px-4">Requirement</th>
+                  <th className="py-2.5 px-4">Assigned</th>
+                  <th className="py-2.5 px-4">Status</th>
+                  <th className="py-2.5 px-4 text-right">Follow-up</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-[#303B4D] bg-[#1F2937]">
+                {filteredEnquiries.length === 0 ? (
+                  <tr>
+                    <td colSpan={7} className="py-10 text-center text-[#9CA3AF]">
+                      No enquiries match the current filter. Submissions from the public website will appear here.
+                    </td>
+                  </tr>
+                ) : (
+                  filteredEnquiries.map((enq) => (
+                    <tr key={enq.id} className="hover:bg-[#243244]/60 transition-colors align-top">
+                      <td className="py-3 px-4 font-mono font-medium text-blue-400 whitespace-nowrap">
+                        <div>{enq.enquiryId}</div>
+                        <div className="text-[10px] text-[#9CA3AF] font-sans mt-0.5">
+                          {new Date(enq.createdAt).toLocaleString()}
+                        </div>
+                      </td>
+                      <td className="py-3 px-4">
+                        <p className="font-medium text-[#F3F4F6]">{enq.fullName}</p>
+                        <p className="text-[11px] text-[#9CA3AF] flex items-center gap-1 mt-0.5">
+                          <Mail className="w-3 h-3 shrink-0" />
+                          <span>{enq.email}</span>
+                        </p>
+                        <p className="text-[11px] text-[#9CA3AF] flex items-center gap-1 mt-0.5">
+                          <Phone className="w-3 h-3 shrink-0" />
+                          <span>{enq.phone}</span>
+                        </p>
+                      </td>
+                      <td className="py-3 px-4">
+                        <span className="inline-block px-2 py-0.5 rounded bg-blue-500/10 border border-blue-500/20 text-blue-400 text-[11px] font-medium">
+                          {enq.enquiryType}
+                        </span>
+                        <p className="text-[11px] text-[#9CA3AF] mt-1">
+                          {enq.organization || 'Individual / Not specified'}
+                        </p>
+                      </td>
+                      <td className="py-3 px-4 max-w-xs">
+                        <p className="text-[#F3F4F6] leading-relaxed line-clamp-3">
+                          {enq.description}
+                        </p>
+                        {enq.followUpNotes && (
+                          <p className="text-[11px] text-emerald-400 mt-1">
+                            Note: {enq.followUpNotes}
+                          </p>
+                        )}
+                      </td>
+                      <td className="py-3 px-4 text-[11px] text-[#9CA3AF] whitespace-nowrap">
+                        {enq.assignedAgent}
+                      </td>
+                      <td className="py-3 px-4">
+                        <select
+                          value={enq.status}
+                          onChange={(e) =>
+                            handleUpdateEnquiryStatus(
+                              enq.id,
+                              e.target.value as EnquiryRecord['status']
+                            )
+                          }
+                          className="h-8 bg-[#243244] border border-[#303B4D] rounded px-2 text-xs text-[#F3F4F6] focus:border-blue-500 focus:outline-none"
+                        >
+                          <option value="New">New</option>
+                          <option value="In Review">In Review</option>
+                          <option value="Contacted">Contacted</option>
+                          <option value="Converted">Converted</option>
+                          <option value="Closed">Closed</option>
+                        </select>
+                      </td>
+                      <td className="py-3 px-4 text-right whitespace-nowrap">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setSelectedEnquiry(enq);
+                            setFollowUpNotesDraft(enq.followUpNotes || '');
+                          }}
+                          className="inline-flex items-center gap-1.5 px-2.5 py-1.5 bg-[#243244] hover:bg-blue-600 text-[#F3F4F6] hover:text-white border border-[#303B4D] rounded-md text-[11px] font-medium transition-colors"
+                        >
+                          <MessageSquareText className="w-3 h-3" />
+                          <span>Notes</span>
+                        </button>
+                      </td>
+                    </tr>
+                  ))
+                )}
+              </tbody>
+            </table>
+          </div>
+        </div>
+        )}
       </main>
 
       {/* EDIT AGENT PASSWORD MODAL */}
@@ -663,6 +933,45 @@ export const AgentDashboardPage: React.FC = () => {
             <span>{isSubmitting ? "Provisioning Buyer School..." : "Confirm & Provision School License"}</span>
           </button>
         </form>
+      </Modal>
+
+      {/* FOLLOW-UP NOTES MODAL */}
+      <Modal
+        isOpen={Boolean(selectedEnquiry)}
+        onClose={() => setSelectedEnquiry(null)}
+        title={`Follow-Up Notes · ${selectedEnquiry?.enquiryId || ''}`}
+      >
+        {selectedEnquiry && (
+          <form onSubmit={handleSaveFollowUpNotes} className="space-y-3.5 text-xs">
+            <div className="p-3 rounded-lg bg-[#243244] border border-[#303B4D] space-y-1">
+              <p className="font-semibold text-[#F3F4F6]">
+                {selectedEnquiry.fullName} ({selectedEnquiry.enquiryType})
+              </p>
+              <p className="text-[#9CA3AF]">{selectedEnquiry.description}</p>
+            </div>
+
+            <div>
+              <label className="block text-xs font-medium text-[#9CA3AF] mb-1">
+                Agent Follow-Up Notes
+              </label>
+              <textarea
+                rows={4}
+                value={followUpNotesDraft}
+                onChange={(e) => setFollowUpNotesDraft(e.target.value)}
+                placeholder="Record call summary, scheduled demo date, or next action..."
+                className="w-full bg-[#243244] border border-[#303B4D] rounded-lg p-3 text-xs text-[#F3F4F6] placeholder-[#9CA3AF] focus:border-blue-500 focus:outline-none"
+              />
+            </div>
+
+            <button
+              type="submit"
+              disabled={isSavingEnquiry}
+              className="w-full h-9 bg-blue-600 hover:bg-blue-500 text-white font-medium text-xs rounded-lg transition-colors disabled:opacity-50"
+            >
+              {isSavingEnquiry ? 'Saving Notes...' : 'Save Follow-Up Notes'}
+            </button>
+          </form>
+        )}
       </Modal>
     </div>
   );

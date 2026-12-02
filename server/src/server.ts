@@ -17,6 +17,7 @@ import smsRoutes from './routes/sms.routes';
 import staffRoutes from './routes/staff.routes';
 import aiRoutes from './routes/ai.routes';
 import agentRoutes from './routes/agent.routes';
+import enquiryRoutes from './routes/enquiry.routes';
 
 const app = express();
 
@@ -88,6 +89,7 @@ app.use('/api/payments', paymentRoutes);
 app.use('/api/sms', smsRoutes);
 app.use('/api/staff', staffRoutes);
 app.use('/api/ai', aiRoutes);
+app.use('/api/enquiries', enquiryRoutes);
 
 // Health check
 app.get('/health', (req, res) => {

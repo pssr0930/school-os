@@ -56,6 +56,7 @@ class InStore {
   smsCampaigns: any[] = [];
   smsCampaignRecipients: any[] = [];
   schoolSettings: any[] = [];
+  enquiries: any[] = [];
 
   constructor() {
     this.loadFromDisk();
@@ -512,7 +513,8 @@ class InStore {
         smsLogs: this.smsLogs,
         smsCampaigns: this.smsCampaigns,
         smsCampaignRecipients: this.smsCampaignRecipients,
-        schoolSettings: this.schoolSettings
+        schoolSettings: this.schoolSettings,
+        enquiries: this.enquiries
       };
       fs.writeFileSync(DB_FILE_PATH, JSON.stringify(data, null, 2), 'utf-8');
       
@@ -548,6 +550,7 @@ class InStore {
         this.smsCampaigns = data.smsCampaigns || [];
         this.smsCampaignRecipients = data.smsCampaignRecipients || [];
         this.schoolSettings = data.schoolSettings || [];
+        this.enquiries = data.enquiries || [];
       } catch (err) {
         console.warn('[Disk Store Load Error]', err);
       }

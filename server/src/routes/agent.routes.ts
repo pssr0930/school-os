@@ -1,8 +1,18 @@
-import { Router } from 'express';
+import { Router, Request, Response, NextFunction } from 'express';
 import { AuthService } from '../services/auth.service';
 import { dbStore } from '../config/supabase';
+import { updateEnquirySchema } from '../validators/enquiry.validator';
 
 const router = Router();
+
+const requireAgentAuth = (req: Request, res: Response, next: NextFunction) => {
+  const authHeader = req.headers.authorization || '';
+  const token = authHeader.startsWith('Bearer ') ? authHeader.slice(7).trim() : '';
+  if (token !== 'agent-token-superadmin') {
+    return res.status(401).json({ success: false, message: 'Unauthorized Agent access.' });
+  }
+  next();
+};
 
 // Store for dynamic Agent passwords
 const agentPasswords: Record<string, string> = {
@@ -102,6 +112,59 @@ router.post('/schools/register', async (req, res, next) => {
   } catch (err) {
     next(err);
   }
+});
+
+// GET /api/agent/enquiries (List all public enquiries assigned to Agent Portal)
+router.get('/enquiries', requireAgentAuth, (req, res) => {
+  const statusFilter = (req.query.status as string)?.trim();
+  let items = [...dbStore.enquiries].sort(
+    (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
+  );
+
+  if (statusFilter && statusFilter !== 'All') {
+    items = items.filter((e) => e.status === statusFilter);
+  }
+
+  res.json({
+    success: true,
+    data: items
+  });
+});
+
+// PATCH /api/agent/enquiries/:id (Update enquiry status, follow-up notes, or assignment)
+router.patch('/enquiries/:id', requireAgentAuth, (req, res) => {
+  const { id } = req.params;
+  const parsed = updateEnquirySchema.safeParse(req.body);
+  if (!parsed.success) {
+    return res.status(400).json({
+      success: false,
+      message: parsed.error.issues[0]?.message || 'Invalid update payload.'
+    });
+  }
+
+  const enquiry = dbStore.enquiries.find((e) => e.id === id || e.enquiryId === id);
+  if (!enquiry) {
+    return res.status(404).json({ success: false, message: 'Enquiry not found.' });
+  }
+
+  if (parsed.data.status !== undefined) {
+    enquiry.status = parsed.data.status;
+  }
+  if (parsed.data.followUpNotes !== undefined) {
+    enquiry.followUpNotes = parsed.data.followUpNotes;
+  }
+  if (parsed.data.assignedAgent !== undefined) {
+    enquiry.assignedAgent = parsed.data.assignedAgent;
+  }
+  enquiry.updatedAt = new Date().toISOString();
+
+  dbStore.saveToDisk();
+
+  return res.json({
+    success: true,
+    message: 'Enquiry updated.',
+    data: enquiry
+  });
 });
 
 export default router;
