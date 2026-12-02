@@ -3,9 +3,8 @@ import { useNavigate } from 'react-router-dom';
 import {
   Building2,
   ArrowRight,
-  ArrowLeft,
+  Home,
   AlertCircle,
-  CheckCircle2,
   X,
   ShieldCheck,
   UserCheck,
@@ -148,67 +147,36 @@ export const SchoolCodeEntryPage: React.FC = () => {
 
   return (
     <div className="min-h-screen flex flex-col lg:flex-row font-sans antialiased">
-      {/* LEFT BRAND & CONTEXT PANEL (DEEP NAVY) */}
+      {/* LEFT BRAND PANEL (DEEP NAVY — CLEAN SCHOOL OS LOGO) */}
       <aside className="dark-panel lg:w-[44%] xl:w-[42%] bg-[#0B1528] text-white p-6 sm:p-10 lg:p-12 flex flex-col justify-between border-b lg:border-b-0 lg:border-r border-slate-800">
-        {/* Top Brand + Back Link */}
-        <div className="flex items-center justify-between gap-4">
-          <button
-            type="button"
-            onClick={() => navigate('/')}
-            className="flex items-center gap-3 text-left focus:outline-none"
-          >
-            <div className="w-9 h-9 rounded bg-white p-1 flex items-center justify-center shrink-0">
-              <img
-                src="/pssr-logo.png"
-                alt="PSSR Technologies"
-                className="w-full h-full object-contain"
-              />
-            </div>
-            <div>
-              <span className="font-['Plus_Jakarta_Sans',sans-serif] font-bold text-sm text-white block leading-tight">
-                School OS
-              </span>
-              <span className="text-[11px] text-slate-400 block leading-tight">
-                by PSSR Technologies
-              </span>
-            </div>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => navigate('/')}
-            className="h-8 px-3 rounded border border-slate-700 hover:border-slate-500 text-xs font-medium text-slate-300 hover:text-white inline-flex items-center gap-1.5 transition-colors"
-          >
-            <ArrowLeft className="w-3.5 h-3.5" />
-            <span>Home</span>
-          </button>
+        {/* Top Brand Wordmark */}
+        <div className="flex items-center gap-3">
+          <span className="font-['Plus_Jakarta_Sans',sans-serif] font-bold text-sm text-white tracking-tight">
+            School OS
+          </span>
+          <span className="text-slate-600">·</span>
+          <span className="text-[11px] text-slate-400">PSSR Technologies</span>
         </div>
 
-        {/* Center Hero Copy */}
-        <div className="py-10 lg:py-0 space-y-6 max-w-md">
-          <span className="text-[11px] font-semibold uppercase tracking-[0.16em] text-blue-400 block">
-            Campus Access Gateway
-          </span>
-          <h1 className="font-['Plus_Jakarta_Sans',sans-serif] text-3xl sm:text-4xl font-bold tracking-[-0.025em] leading-tight text-white">
-            Connect to Your School Workspace.
-          </h1>
-          <p className="text-sm sm:text-base text-slate-300 leading-relaxed">
-            Enter your institution&apos;s unique school code to reach your campus portal for administration, attendance, fee receipts, and parent communication.
-          </p>
-
-          <div className="pt-4 border-t border-slate-800 space-y-3 text-xs text-slate-300">
-            <div className="flex items-center gap-2.5">
-              <CheckCircle2 className="w-4 h-4 text-blue-400 shrink-0" />
-              <span>Dedicated campus entrance isolated per institution</span>
-            </div>
-            <div className="flex items-center gap-2.5">
-              <CheckCircle2 className="w-4 h-4 text-blue-400 shrink-0" />
-              <span>Role-based access for Administrators &amp; Teachers</span>
-            </div>
-            <div className="flex items-center gap-2.5">
-              <CheckCircle2 className="w-4 h-4 text-blue-400 shrink-0" />
-              <span>Dual-copy A4 receipts &amp; Bulk SMS communication</span>
-            </div>
+        {/* Centered School OS Logo Presentation */}
+        <div className="py-12 lg:py-0 flex flex-col items-center text-center space-y-5">
+          <div className="w-28 h-28 sm:w-32 sm:h-32 rounded-2xl bg-white p-4 flex items-center justify-center shadow-lg">
+            <img
+              src="/pssr-logo.png"
+              alt="School OS Logo"
+              className="w-full h-full object-contain"
+            />
+          </div>
+          <div className="space-y-1.5">
+            <span className="text-[11px] font-semibold uppercase tracking-[0.18em] text-blue-400 block">
+              Campus Access Gateway
+            </span>
+            <h1 className="font-['Plus_Jakarta_Sans',sans-serif] text-2xl sm:text-3xl font-bold tracking-tight text-white">
+              School OS
+            </h1>
+            <p className="text-xs text-slate-400">
+              by PSSR Technologies
+            </p>
           </div>
         </div>
 
@@ -228,12 +196,22 @@ export const SchoolCodeEntryPage: React.FC = () => {
 
       {/* RIGHT INTERACTIVE WORKSPACE PANEL */}
       <main className={`flex-1 flex flex-col justify-between p-6 sm:p-10 lg:p-12 transition-colors ${rightPanelBg}`}>
-        {/* Top Utility Bar */}
+        {/* Top Utility Bar with Home Button in Top-Right Corner */}
         <div className="flex items-center justify-between gap-4">
           <div className={`text-xs font-medium ${subtleText}`}>
             School OS · Campus Lookup
           </div>
-          <ThemeToggle compact className="!h-9 !w-9" />
+          <div className="flex items-center gap-2">
+            <ThemeToggle compact className="!h-9 !w-9" />
+            <button
+              type="button"
+              onClick={() => navigate('/')}
+              className={`h-9 px-3.5 rounded border text-xs font-medium inline-flex items-center gap-1.5 transition-colors ${surfaceCard} ${headingText} hover:border-[#2563EB]`}
+            >
+              <Home className="w-3.5 h-3.5 text-[#2563EB]" />
+              <span>Home</span>
+            </button>
+          </div>
         </div>
 
         {/* Centered Form Workspace */}
