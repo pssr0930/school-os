@@ -1,42 +1,59 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { 
-  Building2, 
-  ArrowRight, 
-  Search, 
-  Sparkles, 
-  AlertCircle, 
-  ShieldCheck, 
-  CheckCircle2, 
-  X, 
-  Layers, 
-  GraduationCap,
-  HelpCircle,
-  ExternalLink
+import {
+  Building2,
+  ArrowRight,
+  ArrowLeft,
+  AlertCircle,
+  CheckCircle2,
+  X,
+  ShieldCheck,
+  UserCheck,
+  Sparkles,
+  MapPin
 } from 'lucide-react';
 import api from '../services/api';
+import { useTheme } from '../context/ThemeContext';
 import { ThemeToggle } from '../components/ThemeToggle';
+
+interface PublicSchoolItem {
+  id: string;
+  name: string;
+  schoolCode: string;
+  city?: string;
+  logoUrl?: string;
+}
 
 export const SchoolCodeEntryPage: React.FC = () => {
   const navigate = useNavigate();
+  const { isLight } = useTheme();
+
   const [schoolCode, setSchoolCode] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
-  const [registeredSchools, setRegisteredSchools] = useState<Array<{
-    id: string;
-    name: string;
-    schoolCode: string;
-    city?: string;
-    logoUrl?: string;
-  }>>([
+  const [registeredSchools, setRegisteredSchools] = useState<PublicSchoolItem[]>([
     {
-      id: 'default',
+      id: 'ec18034a-1640-4e97-a5c2-097a36152a8b',
       name: 'Murthy High School',
       schoolCode: 'MHS',
       city: 'Kakinada',
       logoUrl: '/pssr-logo.png'
     }
   ]);
+
+  // Recover last visited school for 1-click continuity
+  const lastVisitedSchool: PublicSchoolItem | null = (() => {
+    try {
+      const raw = localStorage.getItem('selected_school_data');
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed?.schoolCode && parsed?.name) return parsed;
+      }
+    } catch {
+      // Ignore storage parse error
+    }
+    return null;
+  })();
 
   // Fetch available schools for quick selection discovery
   useEffect(() => {
@@ -62,8 +79,10 @@ export const SchoolCodeEntryPage: React.FC = () => {
       return;
     }
 
-    // High-speed Instant Path: If school is already in loaded public list or matches standard default
-    const localMatch = registeredSchools.find(s => (s.schoolCode || '').toUpperCase() === targetCode);
+    // Fast path for preloaded public schools
+    const localMatch = registeredSchools.find(
+      (s) => (s.schoolCode || '').toUpperCase() === targetCode
+    );
     if (localMatch && (targetCode === 'MHS' || localMatch.id)) {
       const fastSchoolData = {
         id: localMatch.id || 'ec18034a-1640-4e97-a5c2-097a36152a8b',
@@ -81,22 +100,19 @@ export const SchoolCodeEntryPage: React.FC = () => {
     }
 
     setIsLoading(true);
-
     try {
       const res = await api.get(`/schools/lookup/${targetCode}`);
       if (res.data.success && res.data.school) {
-        // Store selected school data for instant zero-latency entrance portal rendering
         localStorage.setItem('selected_school_code', targetCode);
         localStorage.setItem('selected_school_id', res.data.school.id);
         localStorage.setItem('selected_school_data', JSON.stringify(res.data.school));
-        
-        // Navigate directly to the school's tailored digital entrance portal with preloaded state
         navigate(`/school/${targetCode}`, { state: { school: res.data.school } });
       }
     } catch (err: any) {
       const serverMsg = err.response?.data?.message;
       setErrorMessage(
-        serverMsg || `No active institution found for code "${targetCode}". Please verify with your school administration.`
+        serverMsg ||
+          `No active institution found for code "${targetCode}". Please verify with your school administration.`
       );
     } finally {
       setIsLoading(false);
@@ -113,177 +129,353 @@ export const SchoolCodeEntryPage: React.FC = () => {
     handleLookupSchool(code);
   };
 
-  return (
-    <div className="min-h-screen h-screen w-full bg-[#111827] text-[#F3F4F6] flex flex-col justify-between overflow-hidden relative font-sans">
-      {/* TOP MINIMAL BRAND HEADER */}
-      <header className="relative z-20 w-full max-w-7xl mx-auto px-6 h-16 flex items-center justify-between shrink-0 border-b border-[#303B4D]/60">
-        <div className="flex items-center gap-3">
-          <div className="w-8 h-8 rounded-lg bg-blue-600 flex items-center justify-center p-1.5 shadow-sm">
-            <GraduationCap className="w-5 h-5 text-white" />
-          </div>
-          <div>
-            <div className="flex items-center gap-2">
-              <span className="font-semibold text-base text-[#F3F4F6] tracking-wider">SCHOOL OS</span>
-              <span className="text-[10px] font-medium uppercase tracking-wider text-blue-400 bg-blue-500/10 px-2 py-0.5 rounded border border-blue-500/20">
-                GATEWAY
-              </span>
-            </div>
-            <p className="text-[10px] text-[#9CA3AF]">Enterprise Institutional Operating System</p>
-          </div>
-        </div>
+  const filteredSchools = registeredSchools.filter((s) => {
+    const q = schoolCode.trim().toLowerCase();
+    if (!q) return true;
+    return (
+      s.schoolCode.toLowerCase().includes(q) ||
+      s.name.toLowerCase().includes(q) ||
+      (s.city || '').toLowerCase().includes(q)
+    );
+  });
 
-        <div className="flex items-center gap-3 text-xs font-medium text-[#9CA3AF]">
-          <ThemeToggle compact />
-          <button
-            onClick={() => navigate('/')}
-            className="flex items-center gap-1.5 bg-[#1F2937] hover:bg-gray-700 text-[#F3F4F6] border border-[#303B4D] px-3.5 py-1.5 rounded-lg transition-colors"
-          >
-            <span>Back to Home</span>
-          </button>
-          <button
-            onClick={() => navigate('/agent/login')}
-            className="hidden sm:flex items-center gap-1.5 text-[#9CA3AF] hover:text-[#F3F4F6] transition-colors py-1.5 px-3 rounded-lg hover:bg-[#1F2937]"
-          >
-            <Sparkles className="w-3.5 h-3.5 text-blue-400" />
-            <span>Agent Portal</span>
-          </button>
+  // Shared Editorial Palette Tokens
+  const bgPage = isLight ? 'bg-[#F6F5F1] text-[#242B32]' : 'bg-[#191E24] text-[#F6F5F1]';
+  const headerBg = isLight
+    ? 'bg-white/95 border-[#E4E1D8]'
+    : 'bg-[#191E24]/95 border-[#323B45]';
+  const cardBg = isLight ? 'bg-white border-[#E4E1D8]' : 'bg-[#242B32] border-[#35404B]';
+  const subSurface = isLight ? 'bg-[#F6F5F1] border-[#E4E1D8]' : 'bg-[#191E24] border-[#323B45]';
+  const headingText = isLight ? 'text-[#242B32]' : 'text-[#F6F5F1]';
+  const mutedText = isLight ? 'text-[#525B64]' : 'text-[#B8C0C8]';
+  const subtleText = isLight ? 'text-[#6B747D]' : 'text-[#949EA8]';
+  const accentText = isLight ? 'text-[#536B80]' : 'text-[#89A4BC]';
+
+  return (
+    <div className={`min-h-screen flex flex-col justify-between font-sans antialiased transition-colors ${bgPage}`}>
+      {/* CONTINUOUS EDITORIAL TOP BAR */}
+      <header className={`sticky top-0 z-30 border-b backdrop-blur-sm transition-colors ${headerBg}`}>
+        <div className="max-w-[1180px] mx-auto px-5 sm:px-8 h-16 flex items-center justify-between gap-4">
+          <div className="flex items-center gap-3">
+            <button
+              type="button"
+              onClick={() => navigate('/')}
+              className="flex items-center gap-3 text-left focus:outline-none"
+            >
+              <div className="w-9 h-9 rounded bg-white border border-[#E4E1D8] p-1 flex items-center justify-center shrink-0">
+                <img
+                  src="/pssr-logo.png"
+                  alt="PSSR Technologies"
+                  className="w-full h-full object-contain"
+                />
+              </div>
+              <div>
+                <span
+                  className={`font-['Plus_Jakarta_Sans',sans-serif] font-bold text-[15px] tracking-tight block leading-tight ${headingText}`}
+                >
+                  School OS
+                </span>
+                <span className={`text-[11px] font-medium block leading-tight ${subtleText}`}>
+                  Campus Access Gateway
+                </span>
+              </div>
+            </button>
+          </div>
+
+          <div className="flex items-center gap-2.5">
+            <ThemeToggle compact className="!h-9 !w-9" />
+            <button
+              type="button"
+              onClick={() => navigate('/')}
+              className={`h-9 px-3.5 rounded border text-xs font-medium inline-flex items-center gap-1.5 transition-colors ${
+                isLight
+                  ? 'bg-white hover:bg-[#F6F5F1] text-[#242B32] border-[#D5D0C5]'
+                  : 'bg-[#242B32] hover:bg-[#2F3841] text-[#F6F5F1] border-[#35404B]'
+              }`}
+            >
+              <ArrowLeft className="w-3.5 h-3.5" />
+              <span>Back to Home</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => navigate('/agent/login')}
+              className={`hidden sm:inline-flex h-9 px-3.5 rounded border text-xs font-medium items-center gap-1.5 transition-colors ${
+                isLight
+                  ? 'bg-white hover:bg-[#F6F5F1] text-[#525B64] border-[#E4E1D8]'
+                  : 'bg-[#242B32] hover:bg-[#2F3841] text-[#B8C0C8] border-[#35404B]'
+              }`}
+            >
+              <Sparkles className={`w-3.5 h-3.5 ${accentText}`} />
+              <span>Agent Portal</span>
+            </button>
+          </div>
         </div>
       </header>
 
-      {/* CENTRAL HERO & SCHOOL CODE ENTRY SECTION */}
-      <main className="relative z-10 w-full max-w-4xl mx-auto px-6 flex-1 flex flex-col items-center justify-center text-center space-y-6 my-auto">
-        {/* Eyebrow Pill */}
-        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-500/10 border border-blue-500/20 text-blue-400 text-xs font-medium">
-          <Sparkles className="w-3.5 h-3.5 text-blue-400" />
-          <span>CONNECT TO YOUR CAMPUS</span>
-        </div>
-
-        {/* Grand Headline & Supporting Copy */}
-        <div className="space-y-2 max-w-2xl">
-          <h1 className="text-3xl sm:text-5xl font-semibold text-[#F3F4F6] tracking-tight leading-tight">
-            Enter Your School Code
-          </h1>
-          <p className="text-xs sm:text-sm text-[#9CA3AF] max-w-lg mx-auto leading-relaxed">
-            Connect to your institution&apos;s tailored digital entrance portal for student attendance, fee receipts, parent notifications, and academic operations.
-          </p>
-        </div>
-
-        {/* Code Entry Card */}
-        <div className="w-full max-w-md bg-[#1F2937] border border-[#303B4D] rounded-lg p-6 sm:p-7 shadow-lg space-y-4 text-left">
-          <form onSubmit={handleFormSubmit} className="space-y-3.5">
-            <div>
-              <label className="block text-xs font-medium text-[#9CA3AF] mb-1.5">
-                Institution Code
-              </label>
-              
-              <div className="relative flex items-center">
-                <div className="absolute left-3.5 flex items-center pointer-events-none text-[#9CA3AF]">
-                  <Building2 className="w-4 h-4" />
-                </div>
-
-                <input
-                  type="text"
-                  autoFocus
-                  required
-                  value={schoolCode}
-                  onChange={(e) => {
-                    setSchoolCode(e.target.value.toUpperCase());
-                    if (errorMessage) setErrorMessage('');
-                  }}
-                  placeholder="e.g. MHS"
-                  className="w-full h-11 bg-[#243244] border border-[#303B4D] rounded-lg pl-10 pr-10 text-base font-mono font-semibold text-[#F3F4F6] uppercase tracking-widest placeholder:text-[#9CA3AF] focus:outline-none focus:border-blue-500 transition-colors"
-                />
-
-                {schoolCode && (
-                  <button
-                    type="button"
-                    onClick={() => setSchoolCode('')}
-                    className="absolute right-3 text-[#9CA3AF] hover:text-[#F3F4F6] p-1 transition-colors"
-                  >
-                    <X className="w-4 h-4" />
-                  </button>
-                )}
-              </div>
+      {/* MAIN TWO-COLUMN PORTAL CONTINUITY LAYOUT */}
+      <main className="flex-1 max-w-[1180px] w-full mx-auto px-5 sm:px-8 py-12 sm:py-16 flex items-center">
+        <div className="w-full grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
+          {/* Left Context & Step Continuity (5 cols) */}
+          <div className="lg:col-span-5 space-y-6 pt-2">
+            <div className="space-y-3">
+              <span className={`text-xs font-semibold uppercase tracking-[0.16em] block ${accentText}`}>
+                Step 01 · Select Institution
+              </span>
+              <h1
+                className={`font-['Plus_Jakarta_Sans',sans-serif] text-3xl sm:text-4xl font-bold tracking-[-0.025em] leading-tight ${headingText}`}
+              >
+                Access Your School Portal.
+              </h1>
+              <p className={`text-base leading-[1.7] ${mutedText}`}>
+                Enter your school&apos;s unique institution code to open your campus entrance for administrators, teachers, and staff.
+              </p>
             </div>
 
-            {/* Error Message Display */}
-            {errorMessage && (
-              <div className="p-3 bg-red-950/40 border border-red-800/50 rounded-lg text-xs text-red-400 flex items-start gap-2">
-                <AlertCircle className="w-4 h-4 text-red-400 shrink-0 mt-0.5" />
-                <span className="leading-snug">{errorMessage}</span>
+            {/* Continue to Recent School Shortcut */}
+            {lastVisitedSchool && (
+              <div className={`rounded-lg border p-4 space-y-3 ${cardBg}`}>
+                <div className="flex items-center justify-between text-[11px]">
+                  <span className={`font-semibold uppercase tracking-wider ${subtleText}`}>
+                    Recent Campus
+                  </span>
+                  <span className={`font-mono font-semibold ${accentText}`}>
+                    {lastVisitedSchool.schoolCode}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between gap-3">
+                  <div className="flex items-center gap-3 min-w-0">
+                    <div className="w-9 h-9 rounded bg-white border border-slate-200 p-1 flex items-center justify-center shrink-0">
+                      <img
+                        src={lastVisitedSchool.logoUrl || '/pssr-logo.png'}
+                        alt={lastVisitedSchool.name}
+                        className="w-full h-full object-contain"
+                        onError={(e) => {
+                          (e.currentTarget as HTMLImageElement).src = '/pssr-logo.png';
+                        }}
+                      />
+                    </div>
+                    <div className="min-w-0">
+                      <p className={`text-sm font-semibold truncate ${headingText}`}>
+                        {lastVisitedSchool.name}
+                      </p>
+                      {lastVisitedSchool.city && (
+                        <p className={`text-xs ${subtleText}`}>{lastVisitedSchool.city}</p>
+                      )}
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => handleQuickSelect(lastVisitedSchool.schoolCode)}
+                    className="h-8 px-3 rounded bg-[#536B80] hover:bg-[#43586A] text-white text-xs font-semibold inline-flex items-center gap-1.5 shrink-0 transition-colors"
+                  >
+                    <span>Continue</span>
+                    <ArrowRight className="w-3.5 h-3.5" />
+                  </button>
+                </div>
               </div>
             )}
 
-            {/* Submit Action Button */}
-            <button
-              type="submit"
-              disabled={isLoading || !schoolCode.trim()}
-              className="w-full h-10 py-2 px-4 bg-blue-600 hover:bg-blue-500 disabled:opacity-50 disabled:cursor-not-allowed text-white font-medium text-xs rounded-lg flex items-center justify-center gap-2 transition-colors"
-            >
-              {isLoading ? (
-                <>
-                  <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
-                  <span>Connecting to Campus...</span>
-                </>
-              ) : (
-                <>
-                  <span>Access School Portal</span>
-                  <ArrowRight className="w-4 h-4" />
-                </>
-              )}
-            </button>
-          </form>
-
-          {/* Quick Select Chips */}
-          <div className="pt-3 border-t border-[#303B4D] space-y-2">
-            <span className="text-[10px] font-medium uppercase tracking-wider text-[#9CA3AF] block">
-              Quick Access Campuses:
-            </span>
-            <div className="flex flex-wrap gap-2">
-              {registeredSchools.map((s) => (
+            {/* Direct Role Sign-In Shortcuts */}
+            <div className={`pt-4 border-t space-y-2.5 ${isLight ? 'border-[#E4E1D8]' : 'border-[#323B45]'}`}>
+              <span className={`text-xs font-semibold uppercase tracking-wider block ${subtleText}`}>
+                Already Know Your Role?
+              </span>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                 <button
-                  key={s.id || s.schoolCode}
                   type="button"
-                  onClick={() => handleQuickSelect(s.schoolCode)}
-                  className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-[#243244] hover:bg-gray-700 text-[#F3F4F6] text-xs font-medium rounded-md border border-[#303B4D] transition-colors"
+                  onClick={() => navigate('/admin/login')}
+                  className={`p-3 rounded-lg border text-left transition-colors flex items-center gap-2.5 ${cardBg} hover:border-[#536B80]`}
                 >
-                  <span className="font-mono text-blue-400">{s.schoolCode}</span>
-                  <span className="text-[#9CA3AF]">•</span>
-                  <span className="text-[#9CA3AF] truncate max-w-[150px]">{s.name}</span>
-                  <ArrowRight className="w-3 h-3 text-[#9CA3AF]" />
+                  <ShieldCheck className={`w-4 h-4 shrink-0 ${accentText}`} />
+                  <div>
+                    <span className={`text-xs font-semibold block ${headingText}`}>
+                      Admin Sign In
+                    </span>
+                    <span className={`text-[11px] block ${subtleText}`}>
+                      Full school controls
+                    </span>
+                  </div>
                 </button>
-              ))}
+                <button
+                  type="button"
+                  onClick={() => navigate('/staff/login')}
+                  className={`p-3 rounded-lg border text-left transition-colors flex items-center gap-2.5 ${cardBg} hover:border-[#536B80]`}
+                >
+                  <UserCheck className={`w-4 h-4 shrink-0 ${accentText}`} />
+                  <div>
+                    <span className={`text-xs font-semibold block ${headingText}`}>
+                      Staff / Teacher
+                    </span>
+                    <span className={`text-[11px] block ${subtleText}`}>
+                      Attendance &amp; classes
+                    </span>
+                  </div>
+                </button>
+              </div>
             </div>
           </div>
-        </div>
 
-        {/* Feature Highlights Strip */}
-        <div className="flex items-center justify-center gap-6 text-[11px] font-medium text-[#9CA3AF] flex-wrap pt-2">
-          <div className="flex items-center gap-1.5">
-            <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
-            <span>Dedicated Campus Entrance</span>
-          </div>
-          <div className="flex items-center gap-1.5">
-            <CheckCircle2 className="w-3.5 h-3.5 text-blue-400" />
-            <span>Role-Based Secure Auth</span>
-          </div>
-          <div className="flex items-center gap-1.5">
-            <CheckCircle2 className="w-3.5 h-3.5 text-purple-400" />
-            <span>Dual-Copy Fee Receipts</span>
+          {/* Right School Code Lookup Card (7 cols) */}
+          <div className="lg:col-span-7">
+            <div
+              className={`rounded-lg border p-6 sm:p-8 shadow-[0_14px_40px_-16px_rgba(36,43,50,0.12)] space-y-6 ${cardBg}`}
+            >
+              <form onSubmit={handleFormSubmit} className="space-y-4">
+                <div>
+                  <label
+                    htmlFor="school-code-input"
+                    className={`block text-xs font-semibold uppercase tracking-wider mb-2 ${mutedText}`}
+                  >
+                    Institution Code
+                  </label>
+
+                  <div className="relative flex items-center">
+                    <Building2 className={`w-4 h-4 absolute left-3.5 pointer-events-none ${subtleText}`} />
+                    <input
+                      id="school-code-input"
+                      type="text"
+                      autoFocus
+                      required
+                      value={schoolCode}
+                      onChange={(e) => {
+                        setSchoolCode(e.target.value.toUpperCase());
+                        if (errorMessage) setErrorMessage('');
+                      }}
+                      placeholder="Enter code (e.g. MHS)"
+                      className={`w-full h-12 rounded border pl-10 pr-10 text-base font-mono font-semibold uppercase tracking-widest focus:outline-none focus:border-[#536B80] transition-colors ${
+                        isLight
+                          ? 'bg-[#F6F5F1] border-[#D5D0C5] text-[#242B32] placeholder:text-[#8B949E]'
+                          : 'bg-[#191E24] border-[#35404B] text-[#F6F5F1] placeholder:text-slate-500'
+                      }`}
+                    />
+                    {schoolCode && (
+                      <button
+                        type="button"
+                        onClick={() => setSchoolCode('')}
+                        className={`absolute right-3 p-1 transition-colors ${subtleText} hover:${headingText}`}
+                        aria-label="Clear school code"
+                      >
+                        <X className="w-4 h-4" />
+                      </button>
+                    )}
+                  </div>
+                </div>
+
+                {errorMessage && (
+                  <div className="p-3 rounded border border-red-300 bg-red-50 text-red-700 text-xs font-medium flex items-start gap-2">
+                    <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
+                    <span>{errorMessage}</span>
+                  </div>
+                )}
+
+                <button
+                  type="submit"
+                  disabled={isLoading || !schoolCode.trim()}
+                  className="w-full h-11 bg-[#536B80] hover:bg-[#43586A] disabled:opacity-50 disabled:cursor-not-allowed text-white font-semibold text-sm rounded transition-colors flex items-center justify-center gap-2"
+                >
+                  {isLoading ? (
+                    <>
+                      <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                      <span>Connecting to Campus...</span>
+                    </>
+                  ) : (
+                    <>
+                      <span>Access School Portal</span>
+                      <ArrowRight className="w-4 h-4" />
+                    </>
+                  )}
+                </button>
+              </form>
+
+              {/* Quick Select Campuses */}
+              <div className={`pt-5 border-t space-y-3 ${isLight ? 'border-[#E4E1D8]' : 'border-[#35404B]'}`}>
+                <div className="flex items-center justify-between">
+                  <span className={`text-xs font-semibold uppercase tracking-wider ${subtleText}`}>
+                    Verified Campuses ({filteredSchools.length})
+                  </span>
+                  <span className={`text-[11px] ${subtleText}`}>Click to open portal</span>
+                </div>
+
+                {filteredSchools.length === 0 ? (
+                  <p className={`text-xs py-3 ${subtleText}`}>
+                    No matching campus in the quick list. Press &ldquo;Access School Portal&rdquo; to look up code &ldquo;{schoolCode}&rdquo; directly.
+                  </p>
+                ) : (
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                    {filteredSchools.map((s) => (
+                      <button
+                        key={s.id || s.schoolCode}
+                        type="button"
+                        onClick={() => handleQuickSelect(s.schoolCode)}
+                        className={`p-3 rounded border text-left transition-colors flex items-center justify-between gap-3 ${subSurface} hover:border-[#536B80]`}
+                      >
+                        <div className="flex items-center gap-3 min-w-0">
+                          <div className="w-9 h-9 rounded bg-white border border-slate-200 p-1 flex items-center justify-center shrink-0">
+                            <img
+                              src={s.logoUrl || '/pssr-logo.png'}
+                              alt={s.name}
+                              className="w-full h-full object-contain"
+                              onError={(e) => {
+                                (e.currentTarget as HTMLImageElement).src = '/pssr-logo.png';
+                              }}
+                            />
+                          </div>
+                          <div className="min-w-0">
+                            <p className={`text-xs font-semibold truncate ${headingText}`}>
+                              {s.name}
+                            </p>
+                            <p className={`text-[11px] flex items-center gap-1.5 ${subtleText}`}>
+                              <span className={`font-mono font-semibold ${accentText}`}>
+                                {s.schoolCode}
+                              </span>
+                              {s.city && (
+                                <>
+                                  <span>·</span>
+                                  <span className="inline-flex items-center gap-0.5 truncate">
+                                    <MapPin className="w-2.5 h-2.5 shrink-0" />
+                                    {s.city}
+                                  </span>
+                                </>
+                              )}
+                            </p>
+                          </div>
+                        </div>
+                        <ArrowRight className={`w-3.5 h-3.5 shrink-0 ${subtleText}`} />
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
+
+              {/* Trust Strip */}
+              <div className={`pt-4 border-t flex flex-wrap items-center justify-between gap-3 text-[11px] ${isLight ? 'border-[#E4E1D8]' : 'border-[#35404B]'} ${subtleText}`}>
+                <span className="inline-flex items-center gap-1.5">
+                  <CheckCircle2 className={`w-3.5 h-3.5 ${accentText}`} />
+                  Dedicated Campus Entrance
+                </span>
+                <span className="inline-flex items-center gap-1.5">
+                  <CheckCircle2 className={`w-3.5 h-3.5 ${accentText}`} />
+                  Role-Based Authentication
+                </span>
+                <span className="inline-flex items-center gap-1.5">
+                  <CheckCircle2 className={`w-3.5 h-3.5 ${accentText}`} />
+                  Dual-Copy A4 Receipts
+                </span>
+              </div>
+            </div>
           </div>
         </div>
       </main>
 
-      {/* MINIMAL FOOTER */}
-      <footer className="relative z-20 w-full max-w-7xl mx-auto px-6 h-12 border-t border-[#303B4D] flex flex-col sm:flex-row items-center justify-between gap-2 text-[11px] text-[#9CA3AF] shrink-0">
-        <div className="flex items-center gap-3">
-          <span>Need help finding your code? Contact your principal&apos;s office.</span>
-        </div>
-
-        <div className="flex items-center gap-4">
-          <span>Powered by <strong className="text-[#F3F4F6]">School OS</strong></span>
-          <span>•</span>
-          <span>© 2026 PSSR Technologies</span>
+      {/* FOOTER */}
+      <footer className={`border-t transition-colors ${headerBg}`}>
+        <div className="max-w-[1180px] mx-auto px-5 sm:px-8 h-12 flex flex-col sm:flex-row items-center justify-between gap-2 text-[11px]">
+          <span className={subtleText}>
+            Need your institution code? Contact your school principal&apos;s office.
+          </span>
+          <span className={subtleText}>
+            Powered by <strong className={headingText}>School OS</strong> · © 2026 PSSR Technologies
+          </span>
         </div>
       </footer>
     </div>
