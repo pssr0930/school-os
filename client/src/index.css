@@ -81,6 +81,14 @@ html[data-theme="light"] .text-slate-300 {
   color: #475569;
 }
 
+html[data-theme="light"] .dark-panel .text-slate-300 {
+  color: #CBD5E1 !important;
+}
+
+html[data-theme="light"] .dark-panel .text-slate-400 {
+  color: #94A3B8 !important;
+}
+
 html[data-theme="light"] .bg-red-950\/40 {
   background-color: #FEF2F2 !important;
 }

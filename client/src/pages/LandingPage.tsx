@@ -12,7 +12,7 @@ import {
   MapPin,
   Sparkles,
   X,
-  Building
+  CheckCircle2
 } from 'lucide-react';
 import api from '../services/api';
 import { useTheme } from '../context/ThemeContext';
@@ -113,84 +113,129 @@ export const LandingPage: React.FC = () => {
     fetchPublicSchoolInfo();
   }, [paramSchoolCode]);
 
-  const bgPage = isLight ? 'bg-[#F8FAFC] text-[#0F172A]' : 'bg-[#0B1120] text-[#F8FAFC]';
-  const headerBg = isLight ? 'bg-white/95 border-[#E2E8F0]' : 'bg-[#0B1120]/95 border-[#1E293B]';
-  const cardBg = isLight ? 'bg-white border-[#E2E8F0]' : 'bg-[#0F172A] border-[#334155]';
-  const subSurface = isLight ? 'bg-[#F8FAFC] border-[#E2E8F0]' : 'bg-[#0B1120] border-[#1E293B]';
-  const headingText = isLight ? 'text-[#0F172A]' : 'text-[#F8FAFC]';
+  const rightPanelBg = isLight
+    ? 'bg-white text-[#0F172A]'
+    : 'bg-[#0B1120] text-[#F8FAFC]';
+  const surfaceCard = isLight
+    ? 'bg-[#F8FAFC] border-[#E2E8F0]'
+    : 'bg-[#0F172A] border-[#1E293B]';
+  const modalBg = isLight
+    ? 'bg-white border-[#E2E8F0] text-[#0F172A]'
+    : 'bg-[#0F172A] border-[#334155] text-white';
+  const headingText = isLight ? 'text-[#0F172A]' : 'text-white';
   const mutedText = isLight ? 'text-[#475569]' : 'text-[#CBD5E1]';
   const subtleText = isLight ? 'text-[#64748B]' : 'text-[#94A3B8]';
-  const accentText = isLight ? 'text-[#2563EB]' : 'text-[#60A5FA]';
 
   return (
-    <div className={`min-h-screen flex flex-col justify-between font-sans antialiased transition-colors ${bgPage}`}>
-      {/* TOP NAVIGATION HEADER */}
-      <header className={`sticky top-0 z-30 border-b backdrop-blur-sm transition-colors ${headerBg}`}>
-        <div className="max-w-[1180px] mx-auto px-5 sm:px-8 h-16 flex items-center justify-between gap-4">
-          <div className="flex items-center gap-3 min-w-0">
-            <div className="w-9 h-9 rounded bg-white border border-[#E2E8F0] p-1 flex items-center justify-center shrink-0">
+    <div className="min-h-screen flex flex-col lg:flex-row font-sans antialiased">
+      {/* LEFT SCHOOL IDENTITY & CAMPUS INFO PANEL (DEEP NAVY) */}
+      <aside className="dark-panel lg:w-[44%] xl:w-[42%] bg-[#0B1528] text-white p-6 sm:p-10 lg:p-12 flex flex-col justify-between border-b lg:border-b-0 lg:border-r border-slate-800">
+        {/* Top Controls */}
+        <div className="flex items-center justify-between gap-4">
+          <button
+            type="button"
+            onClick={() => navigate('/portal')}
+            className="h-8 px-3 rounded border border-slate-700 hover:border-slate-500 text-xs font-medium text-slate-300 hover:text-white inline-flex items-center gap-1.5 transition-colors"
+          >
+            <ArrowLeft className="w-3.5 h-3.5" />
+            <span>Switch School</span>
+          </button>
+
+          <span className="text-[11px] font-mono uppercase tracking-wider text-blue-400">
+            CODE: {schoolInfo.schoolCode}
+          </span>
+        </div>
+
+        {/* Center School Crest & Details */}
+        <div className="py-10 lg:py-0 space-y-6 max-w-md">
+          <div className="flex items-center gap-4">
+            <div className="w-16 h-16 rounded-lg bg-white p-2 flex items-center justify-center shrink-0">
               <img
                 src={schoolInfo.logoUrl}
                 alt={schoolInfo.name}
                 className="w-full h-full object-contain"
                 onError={(e) => {
-                  (e.currentTarget as HTMLImageElement).src = '/pssr-logo.png';
+                  const target = e.target as HTMLImageElement;
+                  if (!target.src.endsWith('/pssr-logo.png')) {
+                    target.src = '/pssr-logo.png';
+                  } else {
+                    target.style.display = 'none';
+                  }
                 }}
               />
             </div>
             <div className="min-w-0">
-              <span
-                className={`font-['Plus_Jakarta_Sans',sans-serif] font-bold text-[15px] tracking-tight block leading-tight truncate ${headingText}`}
-              >
+              <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-blue-400 block">
+                Official Digital Campus
+              </span>
+              <h1 className="font-['Plus_Jakarta_Sans',sans-serif] text-2xl sm:text-3xl font-bold tracking-tight text-white leading-tight">
                 {schoolInfo.name}
-              </span>
-              <span className={`text-[11px] font-medium block leading-tight ${subtleText}`}>
-                Official Digital Campus · <span className="font-mono">{schoolInfo.schoolCode}</span>
-              </span>
+              </h1>
             </div>
           </div>
 
-          <div className="flex items-center gap-2 text-xs font-medium shrink-0">
-            <button
-              type="button"
-              onClick={() => navigate('/portal')}
-              className={`h-9 inline-flex items-center gap-1.5 text-xs font-medium px-3 rounded border transition-colors ${
-                isLight
-                  ? 'bg-white hover:bg-[#F8FAFC] text-[#0F172A] border-[#CBD5E1]'
-                  : 'bg-[#0F172A] hover:bg-[#1E293B] text-[#F8FAFC] border-[#334155]'
-              }`}
-            >
-              <ArrowLeft className={`w-3.5 h-3.5 ${accentText}`} />
-              <span className="hidden sm:inline">Switch School</span>
-            </button>
+          <p className="text-sm sm:text-base italic text-slate-300 leading-relaxed">
+            &ldquo;{schoolInfo.motto}&rdquo;
+          </p>
 
+          {/* Structured Campus Info */}
+          <div className="pt-4 border-t border-slate-800 space-y-3 text-xs text-slate-300">
+            <div className="flex items-start gap-2.5">
+              <MapPin className="w-4 h-4 text-blue-400 shrink-0 mt-0.5" />
+              <span>{schoolInfo.address}</span>
+            </div>
+            <div className="flex items-center gap-2.5">
+              <Phone className="w-4 h-4 text-blue-400 shrink-0" />
+              <span className="font-mono">{schoolInfo.phone}</span>
+            </div>
+            <div className="flex items-center gap-2.5">
+              <Mail className="w-4 h-4 text-blue-400 shrink-0" />
+              <span>{schoolInfo.email}</span>
+            </div>
+          </div>
+        </div>
+
+        {/* Bottom Footer */}
+        <div className="flex items-center justify-between text-[11px] text-slate-400 pt-4 border-t border-slate-800/80">
+          <span>Powered by School OS</span>
+          <button
+            type="button"
+            onClick={() => navigate('/')}
+            className="text-slate-300 hover:text-white transition-colors"
+          >
+            School OS Home →
+          </button>
+        </div>
+      </aside>
+
+      {/* RIGHT ROLE SELECTION WORKSPACE */}
+      <main className={`flex-1 flex flex-col justify-between p-6 sm:p-10 lg:p-12 transition-colors ${rightPanelBg}`}>
+        {/* Top Utility Bar */}
+        <div className="flex items-center justify-between gap-3">
+          <div className={`text-xs font-medium ${subtleText}`}>
+            Campus Entrance Portal
+          </div>
+
+          <div className="flex items-center gap-2">
             <button
               type="button"
               onClick={() => setIsHelpOpen(true)}
-              className={`h-9 px-2.5 rounded border inline-flex items-center gap-1.5 transition-colors ${
-                isLight
-                  ? 'bg-white hover:bg-[#F8FAFC] text-[#475569] border-[#E2E8F0]'
-                  : 'bg-[#0F172A] hover:bg-[#1E293B] text-[#CBD5E1] border-[#334155]'
-              }`}
+              className={`h-9 px-3 rounded border text-xs font-medium inline-flex items-center gap-1.5 transition-colors ${surfaceCard} ${mutedText}`}
             >
               <HelpCircle className="w-3.5 h-3.5" />
-              <span className="hidden md:inline">Help</span>
+              <span className="hidden sm:inline">Help</span>
             </button>
 
             <button
               type="button"
               onClick={() => setIsContactOpen(true)}
-              className={`h-9 px-2.5 rounded border inline-flex items-center gap-1.5 transition-colors ${
-                isLight
-                  ? 'bg-white hover:bg-[#F8FAFC] text-[#475569] border-[#E2E8F0]'
-                  : 'bg-[#0F172A] hover:bg-[#1E293B] text-[#CBD5E1] border-[#334155]'
-              }`}
+              className={`h-9 px-3 rounded border text-xs font-medium inline-flex items-center gap-1.5 transition-colors ${surfaceCard} ${mutedText}`}
             >
               <Phone className="w-3.5 h-3.5" />
-              <span className="hidden md:inline">Contact</span>
+              <span className="hidden sm:inline">Contact</span>
             </button>
 
-            <div className={`hidden sm:flex items-center gap-1 rounded border px-2 h-9 text-[11px] font-medium ${cardBg}`}>
+            <div className={`flex items-center gap-1 rounded border px-2 h-9 text-[11px] font-medium ${surfaceCard}`}>
               <Globe className={`w-3 h-3 ${subtleText}`} />
               <select
                 value={language}
@@ -206,200 +251,108 @@ export const LandingPage: React.FC = () => {
             <ThemeToggle compact className="!h-9 !w-9" />
           </div>
         </div>
-      </header>
 
-      {/* MAIN TWO-COLUMN CAMPUS ENTRANCE */}
-      <main className="flex-1 max-w-[1180px] w-full mx-auto px-5 sm:px-8 py-12 sm:py-16 flex items-center">
-        <div className="w-full grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
-          {/* LEFT: OFFICIAL SCHOOL IDENTITY & CONTACT CARD */}
-          <div className="lg:col-span-5">
-            <div className={`rounded-lg border overflow-hidden shadow-[0_14px_40px_-16px_rgba(36,43,50,0.12)] ${cardBg}`}>
-              <div className="h-1.5 bg-[#2563EB]" />
-              <div className="p-6 sm:p-8 space-y-6">
-                <div className="flex items-center gap-4">
-                  <div className="w-20 h-20 rounded-lg bg-white border border-[#E2E8F0] p-2 flex items-center justify-center shrink-0">
-                    <img
-                      src={schoolInfo.logoUrl}
-                      alt={schoolInfo.name}
-                      className="w-full h-full object-contain"
-                      onError={(e) => {
-                        const target = e.target as HTMLImageElement;
-                        if (!target.src.endsWith('/pssr-logo.png')) {
-                          target.src = '/pssr-logo.png';
-                        } else {
-                          target.style.display = 'none';
-                        }
-                      }}
-                    />
-                  </div>
-                  <div className="min-w-0 space-y-1">
-                    <span className={`text-[11px] font-semibold uppercase tracking-[0.14em] block ${accentText}`}>
-                      Official Campus Portal
-                    </span>
-                    <h2 className={`font-['Plus_Jakarta_Sans',sans-serif] text-lg font-bold leading-snug ${headingText}`}>
-                      {schoolInfo.name}
-                    </h2>
-                    <p className={`text-xs font-mono font-semibold ${subtleText}`}>
-                      CODE: {schoolInfo.schoolCode}
-                    </p>
-                  </div>
+        {/* Centered Role Selection */}
+        <div className="w-full max-w-lg mx-auto py-10 space-y-7">
+          <div className="space-y-2">
+            <span className="text-xs font-semibold uppercase tracking-[0.16em] text-[#2563EB] block">
+              Select Your Portal
+            </span>
+            <h2 className={`font-['Plus_Jakarta_Sans',sans-serif] text-2xl sm:text-3xl font-bold tracking-tight ${headingText}`}>
+              Sign in to {schoolInfo.name}
+            </h2>
+            <p className={`text-sm ${mutedText}`}>
+              Choose your role below to access your School OS workspace.
+            </p>
+          </div>
+
+          <div className="space-y-3.5">
+            {/* School Administrator Login */}
+            <button
+              type="button"
+              onClick={() => navigate('/admin/login')}
+              className="w-full p-4 sm:p-5 bg-[#2563EB] hover:bg-[#1D4ED8] text-white rounded-lg flex items-center justify-between transition-colors shadow-xs"
+            >
+              <div className="flex items-center gap-4">
+                <div className="w-11 h-11 rounded bg-white/15 flex items-center justify-center shrink-0">
+                  <ShieldCheck className="w-5 h-5 text-white" />
                 </div>
-
-                <div className={`pt-4 border-t space-y-3 text-xs ${isLight ? 'border-[#E2E8F0]' : 'border-[#334155]'}`}>
-                  <div className="flex items-start gap-2.5">
-                    <MapPin className={`w-4 h-4 shrink-0 mt-0.5 ${accentText}`} />
-                    <div>
-                      <span className={`block text-[10px] uppercase tracking-wider font-semibold ${subtleText}`}>
-                        Campus Address
-                      </span>
-                      <span className={mutedText}>{schoolInfo.address}</span>
-                    </div>
-                  </div>
-
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
-                    <div className="flex items-start gap-2">
-                      <Phone className={`w-3.5 h-3.5 shrink-0 mt-0.5 ${accentText}`} />
-                      <div>
-                        <span className={`block text-[10px] uppercase tracking-wider font-semibold ${subtleText}`}>
-                          Help Desk
-                        </span>
-                        <span className={`font-mono ${headingText}`}>{schoolInfo.phone}</span>
-                      </div>
-                    </div>
-                    <div className="flex items-start gap-2 min-w-0">
-                      <Mail className={`w-3.5 h-3.5 shrink-0 mt-0.5 ${accentText}`} />
-                      <div className="min-w-0">
-                        <span className={`block text-[10px] uppercase tracking-wider font-semibold ${subtleText}`}>
-                          Email
-                        </span>
-                        <span className={`truncate block ${headingText}`}>{schoolInfo.email}</span>
-                      </div>
-                    </div>
-                  </div>
+                <div className="text-left">
+                  <span className="block font-semibold text-sm sm:text-base">
+                    School Administrator Login
+                  </span>
+                  <span className="block text-xs text-white/85 mt-0.5">
+                    Full school management, fee receipts, Bulk SMS &amp; staff controls
+                  </span>
                 </div>
+              </div>
+              <ArrowRight className="w-5 h-5 text-white/90 shrink-0" />
+            </button>
+
+            {/* Staff / Teacher Login */}
+            <button
+              type="button"
+              onClick={() => navigate('/staff/login')}
+              className={`w-full p-4 sm:p-5 rounded-lg border flex items-center justify-between transition-colors ${surfaceCard} hover:border-[#2563EB]`}
+            >
+              <div className="flex items-center gap-4">
+                <div className={`w-11 h-11 rounded border flex items-center justify-center shrink-0 ${isLight ? 'bg-white border-[#E2E8F0]' : 'bg-[#1E293B] border-[#334155]'}`}>
+                  <UserCheck className="w-5 h-5 text-[#2563EB]" />
+                </div>
+                <div className="text-left">
+                  <span className={`block font-semibold text-sm sm:text-base ${headingText}`}>
+                    Staff / Teacher Login
+                  </span>
+                  <span className={`block text-xs mt-0.5 ${subtleText}`}>
+                    Classroom attendance, student directory &amp; teaching tools
+                  </span>
+                </div>
+              </div>
+              <ArrowRight className={`w-5 h-5 shrink-0 ${subtleText}`} />
+            </button>
+          </div>
+
+          {/* Portal Capabilities Summary */}
+          <div className={`pt-5 border-t grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs ${isLight ? 'border-[#E2E8F0]' : 'border-[#1E293B]'}`}>
+            <div className="flex items-start gap-2">
+              <CheckCircle2 className="w-4 h-4 text-[#2563EB] shrink-0 mt-0.5" />
+              <div>
+                <span className={`font-semibold block ${headingText}`}>Attendance</span>
+                <span className={subtleText}>Daily class registers</span>
+              </div>
+            </div>
+            <div className="flex items-start gap-2">
+              <CheckCircle2 className="w-4 h-4 text-[#2563EB] shrink-0 mt-0.5" />
+              <div>
+                <span className={`font-semibold block ${headingText}`}>A4 Receipts</span>
+                <span className={subtleText}>Dual-copy fee records</span>
+              </div>
+            </div>
+            <div className="flex items-start gap-2">
+              <CheckCircle2 className="w-4 h-4 text-[#2563EB] shrink-0 mt-0.5" />
+              <div>
+                <span className={`font-semibold block ${headingText}`}>Bulk SMS</span>
+                <span className={subtleText}>Parent announcements</span>
               </div>
             </div>
           </div>
 
-          {/* RIGHT: SCHOOL PORTAL SIGN-IN OPTIONS */}
-          <div className="lg:col-span-7 space-y-6">
-            <div className="space-y-3">
-              <span className={`text-xs font-semibold uppercase tracking-[0.16em] block ${accentText}`}>
-                Campus Entrance Portal
-              </span>
-              <h1
-                className={`font-['Plus_Jakarta_Sans',sans-serif] text-3xl sm:text-4xl lg:text-[42px] font-bold tracking-[-0.025em] leading-tight ${headingText}`}
-              >
-                {schoolInfo.name}
-              </h1>
-              <p className={`text-sm sm:text-base italic ${mutedText}`}>
-                &ldquo;{schoolInfo.motto}&rdquo;
-              </p>
-              <p className={`text-sm leading-relaxed ${mutedText}`}>
-                Sign in with your authorised school credentials to access academic records, daily attendance, fee receipts, and parent communication.
-              </p>
-            </div>
-
-            <div className="space-y-3 pt-1">
-              {/* School Administrator Login */}
-              <button
-                type="button"
-                onClick={() => navigate('/admin/login')}
-                className="w-full p-4 bg-[#2563EB] hover:bg-[#1D4ED8] text-white rounded-lg flex items-center justify-between transition-colors shadow-xs"
-              >
-                <div className="flex items-center gap-3.5">
-                  <div className="w-10 h-10 rounded bg-white/15 flex items-center justify-center shrink-0">
-                    <ShieldCheck className="w-5 h-5 text-white" />
-                  </div>
-                  <div className="text-left">
-                    <span className="block font-semibold text-sm">
-                      School Administrator Login
-                    </span>
-                    <span className="block text-xs text-white/80">
-                      Full school management, fee receipts, SMS &amp; staff controls
-                    </span>
-                  </div>
-                </div>
-                <ArrowRight className="w-5 h-5 text-white/85 shrink-0" />
-              </button>
-
-              {/* Staff / Teacher Login */}
-              <button
-                type="button"
-                onClick={() => navigate('/staff/login')}
-                className={`w-full p-4 rounded-lg border flex items-center justify-between transition-colors ${cardBg} hover:border-[#2563EB]`}
-              >
-                <div className="flex items-center gap-3.5">
-                  <div className={`w-10 h-10 rounded border flex items-center justify-center shrink-0 ${subSurface}`}>
-                    <UserCheck className={`w-5 h-5 ${accentText}`} />
-                  </div>
-                  <div className="text-left">
-                    <span className={`block font-semibold text-sm ${headingText}`}>
-                      Staff / Teacher Login
-                    </span>
-                    <span className={`block text-xs ${subtleText}`}>
-                      Classroom attendance, student directory &amp; teaching tools
-                    </span>
-                  </div>
-                </div>
-                <ArrowRight className={`w-4 h-4 shrink-0 ${subtleText}`} />
-              </button>
-
-              {/* Portal Capabilities Strip */}
-              <div className={`pt-4 mt-2 border-t grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs ${isLight ? 'border-[#E2E8F0]' : 'border-[#334155]'}`}>
-                <div>
-                  <span className={`font-semibold block ${headingText}`}>Attendance &amp; Rosters</span>
-                  <span className={subtleText}>Daily class tracking</span>
-                </div>
-                <div>
-                  <span className={`font-semibold block ${headingText}`}>Fee Ledgers</span>
-                  <span className={subtleText}>Dual-copy A4 receipts</span>
-                </div>
-                <div>
-                  <span className={`font-semibold block ${headingText}`}>Parent SMS</span>
-                  <span className={subtleText}>Bulk notices &amp; alerts</span>
-                </div>
-              </div>
-
-              {/* Bottom Utility Links */}
-              <div className="pt-2 flex items-center justify-between text-xs">
-                <button
-                  type="button"
-                  onClick={() => navigate('/')}
-                  className={`hover:underline ${subtleText}`}
-                >
-                  ← Back to School OS Home
-                </button>
-                <button
-                  type="button"
-                  onClick={() => navigate('/agent/login')}
-                  className={`inline-flex items-center gap-1.5 font-medium transition-colors ${mutedText}`}
-                >
-                  <Sparkles className={`w-3.5 h-3.5 ${accentText}`} />
-                  <span>Agent Portal Access</span>
-                </button>
-              </div>
-            </div>
+          <div className="flex items-center justify-end text-xs">
+            <button
+              type="button"
+              onClick={() => navigate('/agent/login')}
+              className={`inline-flex items-center gap-1.5 font-medium transition-colors ${mutedText}`}
+            >
+              <Sparkles className="w-3.5 h-3.5 text-[#2563EB]" />
+              <span>Agent Portal Access</span>
+            </button>
           </div>
+        </div>
+
+        <div className={`text-[11px] text-center ${subtleText}`}>
+          © 2026 {schoolInfo.name} · Powered by School OS
         </div>
       </main>
-
-      {/* FOOTER */}
-      <footer className={`border-t transition-colors ${headerBg}`}>
-        <div className="max-w-[1180px] mx-auto px-5 sm:px-8 h-14 flex flex-col sm:flex-row items-center justify-between gap-2 text-[11px]">
-          <div className={`flex items-center gap-2 truncate ${subtleText}`}>
-            <Building className="w-3.5 h-3.5 shrink-0" />
-            <span className="truncate">{schoolInfo.address}</span>
-          </div>
-          <div className={`flex items-center gap-3 shrink-0 ${subtleText}`}>
-            <span>
-              Powered by <strong className={headingText}>School OS</strong>
-            </span>
-            <span>•</span>
-            <span>© 2026 {schoolInfo.name}</span>
-          </div>
-        </div>
-      </footer>
 
       {/* CONTACT MODAL */}
       {isContactOpen && (
@@ -408,7 +361,7 @@ export const LandingPage: React.FC = () => {
           onClick={() => setIsContactOpen(false)}
         >
           <div
-            className={`border rounded-lg p-6 max-w-md w-full space-y-4 relative shadow-xl ${cardBg}`}
+            className={`border rounded-lg p-6 max-w-md w-full space-y-4 relative shadow-xl ${modalBg}`}
             onClick={(e) => e.stopPropagation()}
           >
             <button
@@ -420,8 +373,8 @@ export const LandingPage: React.FC = () => {
             </button>
 
             <div className="flex items-center gap-3">
-              <div className={`w-9 h-9 rounded border flex items-center justify-center ${subSurface}`}>
-                <Phone className={`w-4 h-4 ${accentText}`} />
+              <div className={`w-9 h-9 rounded border flex items-center justify-center ${surfaceCard}`}>
+                <Phone className="w-4 h-4 text-[#2563EB]" />
               </div>
               <div>
                 <h3 className={`font-semibold text-sm ${headingText}`}>{schoolInfo.name}</h3>
@@ -430,30 +383,30 @@ export const LandingPage: React.FC = () => {
             </div>
 
             <div className="space-y-3 pt-2 text-xs">
-              <div className={`p-3 rounded border space-y-1 ${subSurface}`}>
+              <div className={`p-3 rounded border space-y-1 ${surfaceCard}`}>
                 <span className={`font-medium uppercase text-[10px] block ${subtleText}`}>Address</span>
                 <p className={`font-medium flex items-start gap-2 ${headingText}`}>
-                  <MapPin className={`w-4 h-4 shrink-0 mt-0.5 ${accentText}`} />
+                  <MapPin className="w-4 h-4 shrink-0 mt-0.5 text-[#2563EB]" />
                   <span>{schoolInfo.address}</span>
                 </p>
               </div>
 
-              <div className={`p-3 rounded border space-y-1 ${subSurface}`}>
+              <div className={`p-3 rounded border space-y-1 ${surfaceCard}`}>
                 <span className={`font-medium uppercase text-[10px] block ${subtleText}`}>
                   Phone / Help Desk
                 </span>
                 <p className={`font-mono font-medium flex items-center gap-2 ${headingText}`}>
-                  <Phone className={`w-4 h-4 shrink-0 ${accentText}`} />
+                  <Phone className="w-4 h-4 shrink-0 text-[#2563EB]" />
                   <span>{schoolInfo.phone}</span>
                 </p>
               </div>
 
-              <div className={`p-3 rounded border space-y-1 ${subSurface}`}>
+              <div className={`p-3 rounded border space-y-1 ${surfaceCard}`}>
                 <span className={`font-medium uppercase text-[10px] block ${subtleText}`}>
                   Email Inquiry
                 </span>
                 <p className={`font-mono font-medium flex items-center gap-2 ${headingText}`}>
-                  <Mail className={`w-4 h-4 shrink-0 ${accentText}`} />
+                  <Mail className="w-4 h-4 shrink-0 text-[#2563EB]" />
                   <span>{schoolInfo.email}</span>
                 </p>
               </div>
@@ -477,7 +430,7 @@ export const LandingPage: React.FC = () => {
           onClick={() => setIsHelpOpen(false)}
         >
           <div
-            className={`border rounded-lg p-6 max-w-md w-full space-y-4 relative shadow-xl ${cardBg}`}
+            className={`border rounded-lg p-6 max-w-md w-full space-y-4 relative shadow-xl ${modalBg}`}
             onClick={(e) => e.stopPropagation()}
           >
             <button
@@ -489,8 +442,8 @@ export const LandingPage: React.FC = () => {
             </button>
 
             <div className="flex items-center gap-3">
-              <div className={`w-9 h-9 rounded border flex items-center justify-center ${subSurface}`}>
-                <HelpCircle className={`w-4 h-4 ${accentText}`} />
+              <div className={`w-9 h-9 rounded border flex items-center justify-center ${surfaceCard}`}>
+                <HelpCircle className="w-4 h-4 text-[#2563EB]" />
               </div>
               <div>
                 <h3 className={`font-semibold text-sm ${headingText}`}>Portal Support</h3>
@@ -499,19 +452,15 @@ export const LandingPage: React.FC = () => {
             </div>
 
             <div className="space-y-2.5 text-xs pt-1">
-              <div className={`p-3 rounded border space-y-1 ${subSurface}`}>
-                <h4 className={`font-semibold ${headingText}`}>
-                  Administrator Sign In
-                </h4>
+              <div className={`p-3 rounded border space-y-1 ${surfaceCard}`}>
+                <h4 className={`font-semibold ${headingText}`}>Administrator Sign In</h4>
                 <p className={`leading-relaxed ${mutedText}`}>
                   School principals and administrators should select &ldquo;School Administrator Login&rdquo; and sign in using their assigned Admin ID or email.
                 </p>
               </div>
 
-              <div className={`p-3 rounded border space-y-1 ${subSurface}`}>
-                <h4 className={`font-semibold ${headingText}`}>
-                  Staff / Teacher Login Credentials
-                </h4>
+              <div className={`p-3 rounded border space-y-1 ${surfaceCard}`}>
+                <h4 className={`font-semibold ${headingText}`}>Staff / Teacher Login Credentials</h4>
                 <p className={`leading-relaxed ${mutedText}`}>
                   Faculty and staff members should use their authorized staff login email, employee ID, or phone number assigned by school administration.
                 </p>
