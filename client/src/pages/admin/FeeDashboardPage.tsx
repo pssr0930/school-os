@@ -428,13 +428,8 @@ export const FeeDashboardPage: React.FC = () => {
               ) : (
                 classBreakdown.map((cb) => (
                   <tr key={cb.classId} className="hover:bg-gray-800/40 transition-colors">
-                    <td className="py-2.5 px-3.5">
-                      <div className="flex items-center gap-2.5">
-                        <span className="w-7 h-7 rounded-md bg-[#1F2937] border border-[#303B4D] text-[#F3F4F6] text-[11px] font-semibold flex items-center justify-center shrink-0 tabular-nums">
-                          {getClassBadgeLabel(cb.className)}
-                        </span>
-                        <span className="font-medium text-[#F3F4F6]">{cb.className}</span>
-                      </div>
+                    <td className="py-2.5 px-3.5 font-medium text-[#F3F4F6]">
+                      {cb.className}
                     </td>
 
                     <td className="py-2.5 px-3.5 text-center text-[#9CA3AF] tabular-nums">
