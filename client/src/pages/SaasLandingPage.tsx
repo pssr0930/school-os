@@ -579,47 +579,6 @@ export const SaasLandingPage: React.FC = () => {
               </button>
             </div>
           </div>
-
-          {/* Tasteful Supporting Product Visual Beneath Text */}
-          <div className="mt-12 sm:mt-14 max-w-4xl mx-auto">
-            <div
-              onClick={() => setLightboxIndex(0)}
-              role="button"
-              tabIndex={0}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter' || e.key === ' ') {
-                  e.preventDefault();
-                  setLightboxIndex(0);
-                }
-              }}
-              aria-label="Enlarge School OS Dashboard screenshot"
-              className={`group relative rounded-lg border bg-[#0D1117] overflow-hidden cursor-zoom-in transition-all duration-300 ${
-                isLight
-                  ? 'border-[#D5D0C5] shadow-[0_18px_45px_-16px_rgba(36,43,50,0.18)] hover:border-[#536B80]'
-                  : 'border-[#35404B] shadow-[0_22px_55px_-16px_rgba(0,0,0,0.5)] hover:border-[#89A4BC]'
-              }`}
-            >
-              <div className="h-8 px-3.5 flex items-center justify-between border-b bg-[#181E24] border-[#2C353F]">
-                <div className="flex items-center gap-1.5">
-                  <span className="w-2 h-2 rounded-full bg-slate-500" />
-                  <span className="w-2 h-2 rounded-full bg-slate-500" />
-                  <span className="w-2 h-2 rounded-full bg-slate-500" />
-                </div>
-                <span className="text-[11px] font-medium text-slate-300">
-                  School OS — Main Dashboard
-                </span>
-                <span className="inline-flex items-center gap-1 text-[11px] text-slate-400 group-hover:text-white transition-colors">
-                  <Maximize2 className="w-3 h-3" />
-                  <span className="hidden sm:inline">Expand</span>
-                </span>
-              </div>
-              <img
-                src="/screenshots/dashboard.png"
-                alt="School OS Main Dashboard"
-                className="w-full h-auto block"
-              />
-            </div>
-          </div>
         </div>
       </section>
 
@@ -1150,88 +1109,91 @@ export const SaasLandingPage: React.FC = () => {
               })}
             </div>
 
-            <div
-              onMouseEnter={() => setIsCarouselHovered(true)}
-              onMouseLeave={() => setIsCarouselHovered(false)}
-              className={`rounded-lg border bg-[#0D1117] overflow-hidden shadow-[0_20px_50px_-15px_rgba(36,43,50,0.18)] ${
-                isLight ? 'border-[#D5D0C5]' : 'border-[#35404B]'
-              }`}
-            >
-              <div className="h-9 px-4 flex items-center justify-between border-b bg-[#181E24] border-[#2C353F]">
-                <div className="flex items-center gap-1.5">
-                  <span className="w-2.5 h-2.5 rounded-full bg-slate-500" />
-                  <span className="w-2.5 h-2.5 rounded-full bg-slate-500" />
-                  <span className="w-2.5 h-2.5 rounded-full bg-slate-500" />
+            {/* Carousel Main Frame (55-60% width for balanced viewing) */}
+            <div className="max-w-2xl mx-auto">
+              <div
+                onMouseEnter={() => setIsCarouselHovered(true)}
+                onMouseLeave={() => setIsCarouselHovered(false)}
+                className={`rounded-lg border bg-[#0D1117] overflow-hidden shadow-[0_20px_50px_-15px_rgba(36,43,50,0.18)] ${
+                  isLight ? 'border-[#D5D0C5]' : 'border-[#35404B]'
+                }`}
+              >
+                <div className="h-9 px-4 flex items-center justify-between border-b bg-[#181E24] border-[#2C353F]">
+                  <div className="flex items-center gap-1.5">
+                    <span className="w-2.5 h-2.5 rounded-full bg-slate-500" />
+                    <span className="w-2.5 h-2.5 rounded-full bg-slate-500" />
+                    <span className="w-2.5 h-2.5 rounded-full bg-slate-500" />
+                  </div>
+                  <span className="text-xs font-medium text-slate-300 truncate px-3">
+                    {activeSlide.number}. {activeSlide.title}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setLightboxIndex(currentSlide)}
+                    className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-300 hover:text-white transition-colors"
+                  >
+                    <Maximize2 className="w-3.5 h-3.5" />
+                    <span className="hidden sm:inline">Full Screen</span>
+                  </button>
                 </div>
-                <span className="text-xs font-medium text-slate-300 truncate px-3">
-                  {activeSlide.number}. {activeSlide.title}
-                </span>
+
+                <div
+                  onClick={() => setLightboxIndex(currentSlide)}
+                  role="button"
+                  tabIndex={0}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      setLightboxIndex(currentSlide);
+                    }
+                  }}
+                  className="relative overflow-hidden cursor-zoom-in bg-[#0D1117]"
+                >
+                  <div
+                    className="flex transition-transform duration-500 ease-out"
+                    style={{ transform: `translateX(-${currentSlide * 100}%)` }}
+                  >
+                    {CAROUSEL_SLIDES.map((slide) => (
+                      <div key={slide.number} className="w-full shrink-0">
+                        <img
+                          src={slide.image}
+                          alt={slide.alt}
+                          className="w-full h-auto block"
+                        />
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+
+              <div className="mt-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div className="space-y-1">
+                  <div className="flex items-center gap-2">
+                    <span className={`font-mono text-xs font-bold ${accentText}`}>
+                      {activeSlide.number}
+                    </span>
+                    <h3 className={`text-base font-bold ${headingText}`}>
+                      {activeSlide.title}
+                    </h3>
+                  </div>
+                  <p className={`text-sm leading-relaxed ${mutedText}`}>
+                    {activeSlide.description}
+                  </p>
+                </div>
+
                 <button
                   type="button"
                   onClick={() => setLightboxIndex(currentSlide)}
-                  className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-300 hover:text-white transition-colors"
+                  className={`h-9 px-4 rounded border text-xs font-semibold inline-flex items-center gap-2 shrink-0 transition-colors ${
+                    isLight
+                      ? 'border-[#D5D0C5] bg-white hover:border-[#536B80] text-[#242B32]'
+                      : 'border-[#35404B] bg-[#242B32] hover:border-[#89A4BC] text-[#F6F5F1]'
+                  }`}
                 >
                   <Maximize2 className="w-3.5 h-3.5" />
-                  <span className="hidden sm:inline">Full Screen</span>
+                  <span>View Full Screen</span>
                 </button>
               </div>
-
-              <div
-                onClick={() => setLightboxIndex(currentSlide)}
-                role="button"
-                tabIndex={0}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter' || e.key === ' ') {
-                    e.preventDefault();
-                    setLightboxIndex(currentSlide);
-                  }
-                }}
-                className="relative overflow-hidden cursor-zoom-in bg-[#0D1117]"
-              >
-                <div
-                  className="flex transition-transform duration-500 ease-out"
-                  style={{ transform: `translateX(-${currentSlide * 100}%)` }}
-                >
-                  {CAROUSEL_SLIDES.map((slide) => (
-                    <div key={slide.number} className="w-full shrink-0">
-                      <img
-                        src={slide.image}
-                        alt={slide.alt}
-                        className="w-full h-auto block"
-                      />
-                    </div>
-                  ))}
-                </div>
-              </div>
-            </div>
-
-            <div className="mt-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-              <div className="space-y-1 max-w-3xl">
-                <div className="flex items-center gap-2">
-                  <span className={`font-mono text-xs font-bold ${accentText}`}>
-                    {activeSlide.number}
-                  </span>
-                  <h3 className={`text-base font-bold ${headingText}`}>
-                    {activeSlide.title}
-                  </h3>
-                </div>
-                <p className={`text-sm leading-relaxed ${mutedText}`}>
-                  {activeSlide.description}
-                </p>
-              </div>
-
-              <button
-                type="button"
-                onClick={() => setLightboxIndex(currentSlide)}
-                className={`h-9 px-4 rounded border text-xs font-semibold inline-flex items-center gap-2 shrink-0 transition-colors ${
-                  isLight
-                    ? 'border-[#D5D0C5] bg-white hover:border-[#536B80] text-[#242B32]'
-                    : 'border-[#35404B] bg-[#242B32] hover:border-[#89A4BC] text-[#F6F5F1]'
-                }`}
-              >
-                <Maximize2 className="w-3.5 h-3.5" />
-                <span>View Full Screen</span>
-              </button>
             </div>
           </Reveal>
         </div>
