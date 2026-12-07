@@ -111,6 +111,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const enterSchoolAsAgent = (token: string, agentUser: UserProfile, targetSchool: SchoolData) => {
     localStorage.setItem('school_os_admin_token', token);
+    localStorage.setItem('agent_impersonating_school', targetSchool.id);
     localStorage.setItem('selected_school_code', targetSchool.schoolCode || '');
     localStorage.setItem('selected_school_data', JSON.stringify(targetSchool));
     setUser(agentUser);
@@ -142,10 +143,12 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       localStorage.removeItem('school_os_staff_token');
     } else if (targetRole === 'admin' || path.startsWith('/admin')) {
       localStorage.removeItem('school_os_admin_token');
+      localStorage.removeItem('agent_impersonating_school');
     } else {
       localStorage.removeItem('school_os_admin_token');
       localStorage.removeItem('school_os_staff_token');
       localStorage.removeItem('school_os_token');
+      localStorage.removeItem('agent_impersonating_school');
     }
     setUser(null);
     setSchool(null);

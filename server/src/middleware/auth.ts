@@ -1,81 +1,96 @@
 import { Response, NextFunction } from 'express';
-import { AuthRequest, AuthenticatedUser, PermissionKey } from '../types';
+import jwt from 'jsonwebtoken';
+import { AuthRequest, PermissionKey, UserRole } from '../types';
 import { dbStore } from '../config/supabase';
+import { env } from '../config/env';
+
+const DEFAULT_ADMIN_PERMS: PermissionKey[] = [
+  'students.view',
+  'attendance.view',
+  'attendance.mark',
+  'fees.view',
+  'fees.manage',
+  'payments.record',
+  'sms.send'
+];
 
 export const requireAuth = (req: AuthRequest, res: Response, next: NextFunction) => {
   try {
     const authHeader = req.headers.authorization;
-    const headerSchoolId = req.headers['x-school-id'] as string;
-    
-    // Check for authorization token or dev simulation token
-    let token = authHeader && authHeader.startsWith('Bearer ') ? authHeader.substring(7) : null;
-    const defaultPerms: PermissionKey[] = ['students.view', 'attendance.view', 'attendance.mark', 'fees.view', 'fees.manage', 'payments.record', 'sms.send'];
+    const token = authHeader && authHeader.startsWith('Bearer ') ? authHeader.substring(7).trim() : null;
 
-    // Superadmin Agent impersonation token for any school portal
-    if (token && (token.startsWith('agent-school-') || token === 'agent-token-superadmin')) {
-      const requestedSchoolId = token.startsWith('agent-school-')
-        ? token.replace('agent-school-', '').trim()
-        : (headerSchoolId || '');
+    if (!token) {
+      return res.status(401).json({ success: false, message: 'Authentication required' });
+    }
+
+    const decoded = jwt.verify(token, env.JWT_SECRET) as {
+      userId?: string;
+      email?: string;
+      fullName?: string;
+      schoolId?: string;
+      role?: UserRole;
+      permissions?: PermissionKey[];
+      isAgent?: boolean;
+    };
+
+    // Authorized PSSR Agent scoped to a specific school portal
+    if (decoded.isAgent) {
+      const headerSchoolId = req.headers['x-school-id'] as string | undefined;
+      const requestedSchoolId = decoded.schoolId || headerSchoolId || '';
       const targetSchool = requestedSchoolId
         ? dbStore.schools.find(
             s => s.id === requestedSchoolId || (s.schoolCode || s.school_code || '').toUpperCase() === requestedSchoolId.toUpperCase()
           )
-        : dbStore.schools[0];
+        : null;
 
       if (!targetSchool) {
-        return res.status(404).json({ success: false, message: 'Target school not found for agent session' });
+        return res.status(403).json({ success: false, message: 'No target school selected for agent session' });
       }
 
       req.user = {
-        userId: 'agent-001',
-        email: 'agent@pssr.com',
-        fullName: 'PSSR Authorized Agent',
+        userId: decoded.userId || 'agent-001',
+        email: decoded.email || 'agent@pssr.com',
+        fullName: decoded.fullName || 'PSSR Authorized Agent',
         schoolId: targetSchool.id,
         role: 'admin',
-        permissions: defaultPerms
+        permissions: DEFAULT_ADMIN_PERMS
       };
       req.schoolId = targetSchool.id;
       return next();
     }
-    
-    let targetUserId = '';
-    if (token && token.startsWith('user-')) {
-      targetUserId = token.replace('user-', '');
+
+    if (!decoded.userId || !decoded.schoolId) {
+      return res.status(401).json({ success: false, message: 'Invalid session token' });
     }
 
-    let profile = targetUserId ? dbStore.profiles.find(p => p.id === targetUserId || p.auth_user_id === token) : null;
-    let member = profile ? dbStore.schoolMembers.find(sm => sm.user_id === profile.id) : null;
+    const profile = dbStore.profiles.find(p => p.id === decoded.userId);
+    const member = dbStore.schoolMembers.find(
+      sm => sm.user_id === decoded.userId && sm.school_id === decoded.schoolId
+    );
 
-    // Strict schoolId resolution based on user's active membership
-    let schoolId = member?.school_id || (profile as any)?.school_id || (profile as any)?.schoolId;
-
-    if (!schoolId) {
-      if (headerSchoolId && dbStore.schools.some(s => s.id === headerSchoolId)) {
-        schoolId = headerSchoolId;
-      } else {
-        // Fallback default admin/staff membership if dev bypass
-        member = dbStore.schoolMembers[dbStore.schoolMembers.length - 1] || dbStore.schoolMembers[0];
-        profile = profile || dbStore.profiles.find(p => p.id === member?.user_id) || dbStore.profiles[0];
-        schoolId = member?.school_id || dbStore.schools[0]?.id || 'ec18034a-1640-4e97-a5c2-097a36152a8b';
-      }
+    if (!profile || (member?.status && member.status !== 'active')) {
+      return res.status(401).json({ success: false, message: 'User session is no longer active' });
     }
 
-    let staffPerms = profile ? dbStore.staffPermissions
-      .filter(sp => (sp.user_id === profile?.id || sp.userId === profile?.id) && (sp.school_id === schoolId || sp.schoolId === schoolId))
-      .map(sp => sp.permission_key || sp.permissionKey) : [];
+    const schoolId = member?.school_id || decoded.schoolId;
+    const role: UserRole = (member?.role as UserRole) || decoded.role || 'staff';
+
+    const staffPerms = dbStore.staffPermissions
+      .filter(sp => (sp.user_id === profile.id || sp.userId === profile.id) && (sp.school_id === schoolId || sp.schoolId === schoolId))
+      .map(sp => (sp.permission_key || sp.permissionKey) as PermissionKey);
 
     req.user = {
-      userId: profile?.id || member?.user_id || 'usr-default',
-      email: profile?.email || 'user@school.com',
-      fullName: profile?.full_name || 'School User',
-      schoolId: schoolId,
-      role: member?.role || 'admin',
-      permissions: member?.role === 'admin' ? defaultPerms : (staffPerms.length > 0 ? staffPerms : defaultPerms)
+      userId: profile.id,
+      email: profile.email || decoded.email || '',
+      fullName: profile.full_name || decoded.fullName || 'School User',
+      schoolId,
+      role,
+      permissions: role === 'admin' ? DEFAULT_ADMIN_PERMS : (staffPerms.length > 0 ? staffPerms : (decoded.permissions || DEFAULT_ADMIN_PERMS))
     };
     req.schoolId = schoolId;
 
-    next();
+    return next();
   } catch (error) {
-    res.status(401).json({ success: false, message: 'Authentication failed' });
+    return res.status(401).json({ success: false, message: 'Invalid or expired authentication token' });
   }
 };

@@ -1,7 +1,9 @@
 import { Router, Request, Response, NextFunction } from 'express';
 import crypto from 'crypto';
+import jwt from 'jsonwebtoken';
 import { AuthService } from '../services/auth.service';
 import { dbStore } from '../config/supabase';
+import { env } from '../config/env';
 import { updateEnquirySchema } from '../validators/enquiry.validator';
 
 const router = Router();
@@ -9,10 +11,18 @@ const router = Router();
 const requireAgentAuth = (req: Request, res: Response, next: NextFunction) => {
   const authHeader = req.headers.authorization || '';
   const token = authHeader.startsWith('Bearer ') ? authHeader.slice(7).trim() : '';
-  if (token !== 'agent-token-superadmin') {
+  if (!token) {
     return res.status(401).json({ success: false, message: 'Unauthorized Agent access.' });
   }
-  next();
+  try {
+    const decoded = jwt.verify(token, env.JWT_SECRET) as { isAgent?: boolean };
+    if (!decoded?.isAgent) {
+      return res.status(401).json({ success: false, message: 'Unauthorized Agent access.' });
+    }
+    return next();
+  } catch {
+    return res.status(401).json({ success: false, message: 'Invalid or expired Agent session.' });
+  }
 };
 
 // Store for dynamic Agent passwords
@@ -34,15 +44,21 @@ router.post('/login', (req, res) => {
     (target === 'agent@pssr.com' || target === 'agent@schoolos.com' || target === 'agent') && 
     password === currentActivePassword
   ) {
+    const agentUser = {
+      id: 'agent-001',
+      email: 'agent@pssr.com',
+      fullName: 'PSSR Authorized Agent',
+      role: 'agent'
+    };
+    const token = jwt.sign(
+      { isAgent: true, userId: agentUser.id, email: agentUser.email, fullName: agentUser.fullName, role: 'agent' },
+      env.JWT_SECRET,
+      { expiresIn: env.JWT_EXPIRES_IN as jwt.SignOptions['expiresIn'] }
+    );
     return res.json({
       success: true,
-      token: 'agent-token-superadmin',
-      agent: {
-        id: 'agent-001',
-        email: 'agent@pssr.com',
-        fullName: 'PSSR Authorized Agent',
-        role: 'agent'
-      }
+      token,
+      agent: agentUser
     });
   }
 
@@ -137,9 +153,23 @@ router.post('/schools/:schoolId/access', requireAgentAuth, (req, res) => {
     'sms.send'
   ];
 
+  const token = jwt.sign(
+    {
+      isAgent: true,
+      userId: 'agent-001',
+      email: 'agent@pssr.com',
+      fullName: 'PSSR Authorized Agent',
+      schoolId: targetSchool.id,
+      role: 'admin',
+      permissions: defaultPerms
+    },
+    env.JWT_SECRET,
+    { expiresIn: env.JWT_EXPIRES_IN as jwt.SignOptions['expiresIn'] }
+  );
+
   return res.json({
     success: true,
-    token: `agent-school-${targetSchool.id}`,
+    token,
     user: {
       userId: 'agent-001',
       email: 'agent@pssr.com',

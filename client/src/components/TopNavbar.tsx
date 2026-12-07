@@ -10,7 +10,7 @@ export const TopNavbar: React.FC = () => {
 
   const isAgentSession =
     Boolean(localStorage.getItem('agent_token')) &&
-    Boolean(localStorage.getItem('school_os_admin_token')?.startsWith('agent-school-'));
+    Boolean(localStorage.getItem('agent_impersonating_school'));
 
   const handleLogout = () => {
     logout();

@@ -1,6 +1,25 @@
 import { dbStore, supabaseAdmin } from '../config/supabase';
 import { env } from '../config/env';
 import crypto from 'crypto';
+import jwt from 'jsonwebtoken';
+
+const verifyPassword = (inputPassword: string, storedPassword?: string): boolean => {
+  if (!storedPassword) return false;
+  if (storedPassword.startsWith('scrypt:')) {
+    const [, salt, expectedHex] = storedPassword.split(':');
+    if (!salt || !expectedHex) return false;
+    const derived = crypto.scryptSync(inputPassword, salt, 64);
+    const expected = Buffer.from(expectedHex, 'hex');
+    return derived.length === expected.length && crypto.timingSafeEqual(derived, expected);
+  }
+  return inputPassword === storedPassword;
+};
+
+export const hashPassword = (plainPassword: string): string => {
+  const salt = crypto.randomBytes(16).toString('hex');
+  const derived = crypto.scryptSync(plainPassword, salt, 64).toString('hex');
+  return `scrypt:${salt}:${derived}`;
+};
 
 export interface RegisterSchoolDTO {
   schoolName: string;
@@ -56,7 +75,7 @@ export class AuthService {
       full_name: data.adminFullName,
       email: data.adminEmail, // Custom ID or Email
       phone: data.adminPhone,
-      password: data.adminPassword || 'password',
+      password: hashPassword(data.adminPassword || 'password'),
       created_at: new Date().toISOString()
     };
 
@@ -197,95 +216,74 @@ export class AuthService {
       profile = dbStore.profiles.find(p => p.id === staffDetail.user_id);
     }
 
+    if (!profile) {
+      return null;
+    }
+
+    const storedPassword = profile.password || staffDetail?.password;
+    if (!password || !verifyPassword(password, storedPassword)) {
+      return null;
+    }
+
     let school = dbStore.schools[dbStore.schools.length - 1] || dbStore.schools[0] || {
       id: 'ec18034a-1640-4e97-a5c2-097a36152a8b',
       name: 'Murthy High School'
     };
 
-    let member: any = null;
-
-    if (profile) {
-      member = dbStore.schoolMembers.find(sm => sm.user_id === profile.id);
-      if (member) {
-        const foundSchool = dbStore.schools.find(s => s.id === member.school_id);
-        if (foundSchool) school = foundSchool;
-      }
+    let member: any = dbStore.schoolMembers.find(sm => sm.user_id === profile.id);
+    if (member) {
+      const foundSchool = dbStore.schools.find(s => s.id === member.school_id);
+      if (foundSchool) school = foundSchool;
     }
 
-    // Dynamic auto-registration for any new staff / admin credential
-    if (!profile) {
-      const newUserId = crypto.randomUUID();
-      const isStaffLogin = role === 'staff' || target.includes('stf') || target.includes('tcr') || target.includes('emp') || target.includes('teacher');
-      
-      profile = {
-        id: newUserId,
-        full_name: rawTarget.includes('@') ? rawTarget.split('@')[0] : (rawTarget.toUpperCase()),
-        email: rawTarget,
-        phone: '9121454554',
-        password: password || 'password',
-        created_at: new Date().toISOString()
-      };
-      
-      member = {
-        id: crypto.randomUUID(),
-        school_id: school.id,
-        user_id: newUserId,
-        role: isStaffLogin ? 'staff' : 'admin',
-        status: 'active'
-      };
-
-      if (isStaffLogin) {
-        staffDetail = {
-          id: crypto.randomUUID(),
-          school_id: school.id,
-          user_id: newUserId,
-          employeeId: rawTarget,
-          designation: 'Teacher',
-          phone: '9121454554',
-          password: password || 'password',
-          status: 'active'
-        };
-        dbStore.staffProfiles.push(staffDetail);
-      }
-
-      dbStore.profiles.push(profile);
-      dbStore.schoolMembers.push(member);
-      dbStore.saveToDisk();
+    if (member?.status && member.status !== 'active') {
+      return null;
     }
 
-    if (!member && profile) {
-      member = dbStore.schoolMembers.find(sm => sm.user_id === profile.id) || { user_id: profile.id, school_id: school.id, role: role || 'admin' };
+    // Standardize user role and enforce Admin Portal vs Staff Portal role separation
+    const resolvedMemberRole = member?.role || (staffDetail ? 'staff' : 'admin');
+    if (role === 'admin' && resolvedMemberRole !== 'admin') {
+      return null;
     }
 
     // Fetch permissions assigned to this staff member
     let staffPerms: string[] = [];
-    if (profile) {
-      staffPerms = dbStore.staffPermissions
-        .filter(sp => sp.user_id === profile.id || (staffDetail && sp.user_id === staffDetail.user_id))
-        .map(sp => sp.permission_key || sp.permissionKey);
-    }
+    staffPerms = dbStore.staffPermissions
+      .filter(sp => sp.user_id === profile.id || (staffDetail && sp.user_id === staffDetail.user_id))
+      .map(sp => sp.permission_key || sp.permissionKey);
 
     // Default permissions for staff if none explicitly allocated
-    if (staffPerms.length === 0 && (role === 'staff' || member?.role !== 'admin')) {
+    if (staffPerms.length === 0 && (role === 'staff' || resolvedMemberRole !== 'admin')) {
       staffPerms = ['students.view', 'attendance.view', 'attendance.mark', 'fees.view', 'fees.manage', 'payments.record'];
     }
 
-    // Standardize user role for Staff Portal vs Admin Portal
-    const userRole = (role === 'staff' || member?.role === 'staff' || member?.role === 'teacher') 
-      ? 'staff' 
-      : (member?.role || 'admin');
+    const userRole = (role === 'staff' || resolvedMemberRole === 'staff' || resolvedMemberRole === 'teacher')
+      ? 'staff'
+      : 'admin';
+
+    const permissions = userRole === 'admin'
+      ? ['students.view', 'attendance.view', 'attendance.mark', 'students.manage', 'fees.view', 'fees.manage', 'payments.record', 'sms.send']
+      : staffPerms;
+
+    const userPayload = {
+      userId: profile.id,
+      fullName: profile.full_name || staffDetail?.designation || (userRole === 'staff' ? 'Staff Member' : 'School Administrator'),
+      email: profile.email || rawTarget,
+      schoolId: school.id,
+      role: userRole,
+      permissions
+    };
+
+    const token = jwt.sign(
+      userPayload,
+      env.JWT_SECRET,
+      { expiresIn: env.JWT_EXPIRES_IN as jwt.SignOptions['expiresIn'] }
+    );
 
     return {
-      user: {
-        userId: profile.id,
-        fullName: profile.full_name || staffDetail?.designation || (userRole === 'staff' ? 'Staff Member' : 'School Administrator'),
-        email: profile.email || rawTarget,
-        schoolId: school.id,
-        role: userRole,
-        permissions: userRole === 'admin' ? ['students.view', 'attendance.view', 'attendance.mark', 'students.manage', 'fees.view', 'fees.manage', 'payments.record', 'sms.send'] : staffPerms
-      },
+      user: userPayload,
       school,
-      token: `user-${profile.id}`
+      token
     };
   }
 }

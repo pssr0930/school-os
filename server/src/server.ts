@@ -22,7 +22,22 @@ import enquiryRoutes from './routes/enquiry.routes';
 const app = express();
 
 // Security Middlewares
-app.use(cors({ origin: '*', credentials: true }));
+const allowedOrigins = env.CLIENT_URL.split(',').map((o) => o.trim()).filter(Boolean);
+if (env.NODE_ENV !== 'production') {
+  allowedOrigins.push('http://localhost:5173', 'http://127.0.0.1:5173');
+}
+
+app.use(
+  cors({
+    origin: (origin, callback) => {
+      if (!origin || allowedOrigins.includes(origin)) {
+        return callback(null, true);
+      }
+      return callback(new Error(`Origin ${origin} not allowed by CORS`));
+    },
+    credentials: true
+  })
+);
 app.use(express.json());
 
 // Root endpoint welcome & API status

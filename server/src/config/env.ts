@@ -17,6 +17,8 @@ const envSchema = z.object({
   TWILIO_ACCOUNT_SID: z.string().optional().default(''),
   TWILIO_AUTH_TOKEN: z.string().optional().default(''),
   TWILIO_PHONE_NUMBER: z.string().optional().default(''),
+  JWT_SECRET: z.string().min(16).default('vidyut-pssr-dev-jwt-secret-change-in-prod-2026'),
+  JWT_EXPIRES_IN: z.string().default('12h'),
   LOG_LEVEL: z.string().default('info')
 });
 
