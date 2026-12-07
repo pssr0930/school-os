@@ -22,7 +22,13 @@ import enquiryRoutes from './routes/enquiry.routes';
 const app = express();
 
 // Security Middlewares
-const allowedOrigins = env.CLIENT_URL.split(',').map((o) => o.trim()).filter(Boolean);
+const defaultProdOrigins = ['https://school-os-gray-nine.vercel.app'];
+const allowedOrigins = Array.from(
+  new Set([
+    ...defaultProdOrigins,
+    ...env.CLIENT_URL.split(',').map((o) => o.trim()).filter(Boolean)
+  ])
+);
 if (env.NODE_ENV !== 'production') {
   allowedOrigins.push('http://localhost:5173', 'http://127.0.0.1:5173');
 }
