@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { NavLink } from 'react-router-dom';
+import { VidyutWordmark } from './VidyutWordmark';
 import { 
   LayoutDashboard, 
   PieChart,
@@ -53,9 +54,9 @@ export const AdminSidebar: React.FC = () => {
           className="w-7 h-7 rounded-md object-contain bg-white p-0.5 shrink-0" 
         />
         {!isCollapsed && (
-          <div className="truncate">
-            <h1 className="font-semibold text-[#F3F4F6] tracking-tight text-sm leading-none">VIDYUT</h1>
-            <span className="text-[10px] text-[#9CA3AF]">Administration</span>
+          <div className="truncate space-y-0.5">
+            <VidyutWordmark className="h-3.5" />
+            <span className="text-[10px] text-[#9CA3AF] block">Administration</span>
           </div>
         )}
       </div>
@@ -96,8 +97,8 @@ export const AdminSidebar: React.FC = () => {
       <div className="p-3 border-t border-[#303B4D] flex items-center justify-between text-[11px] text-[#9CA3AF]">
         {!isCollapsed ? (
           <div>
-            <p className="font-medium text-slate-300">Vidyut</p>
-            <p className="text-[10px] text-[#9CA3AF]">v2.5</p>
+            <VidyutWordmark className="h-3" />
+            <p className="text-[10px] text-[#9CA3AF] mt-0.5">v2.5</p>
           </div>
         ) : (
           <button

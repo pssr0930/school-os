@@ -16,6 +16,7 @@ import {
 import api from '../services/api';
 import { useTheme } from '../context/ThemeContext';
 import { ThemeToggle } from '../components/ThemeToggle';
+import { VidyutWordmark } from '../components/VidyutWordmark';
 
 export const LandingPage: React.FC = () => {
   const navigate = useNavigate();
@@ -132,9 +133,7 @@ export const LandingPage: React.FC = () => {
         {/* Top Brand Wordmark */}
         <div className="flex items-center justify-between gap-3">
           <div className="flex items-center gap-3">
-            <span className="font-['Plus_Jakarta_Sans',sans-serif] font-bold text-sm text-white tracking-tight">
-              Vidyut
-            </span>
+            <VidyutWordmark variant="dark" className="h-4" />
             <span className="text-slate-600">·</span>
             <span className="text-[11px] text-slate-400">PSSR Technologies</span>
           </div>
@@ -152,12 +151,12 @@ export const LandingPage: React.FC = () => {
               className="w-full h-full object-contain"
             />
           </div>
-          <div className="space-y-1.5">
+          <div className="space-y-2">
             <span className="text-[11px] font-semibold uppercase tracking-[0.18em] text-blue-400 block">
               Campus Access Gateway
             </span>
-            <h1 className="font-['Plus_Jakarta_Sans',sans-serif] text-2xl sm:text-3xl font-bold tracking-tight text-white">
-              Vidyut
+            <h1 className="flex justify-center">
+              <VidyutWordmark variant="dark" className="h-8 sm:h-9" />
             </h1>
             <p className="text-xs text-slate-400">
               by PSSR Technologies
@@ -171,9 +170,10 @@ export const LandingPage: React.FC = () => {
           <button
             type="button"
             onClick={() => navigate('/')}
-            className="text-slate-300 hover:text-white transition-colors"
+            className="text-slate-300 hover:text-white transition-colors inline-flex items-center gap-1.5"
           >
-            Vidyut Home →
+            <VidyutWordmark variant="dark" className="h-3" />
+            <span>Home →</span>
           </button>
         </div>
       </aside>
@@ -290,8 +290,9 @@ export const LandingPage: React.FC = () => {
           </div>
         </div>
 
-        <div className={`text-[11px] text-center ${subtleText}`}>
-          © 2026 {schoolInfo.name} · Powered by Vidyut
+        <div className={`text-[11px] text-center inline-flex items-center justify-center gap-1.5 ${subtleText}`}>
+          <span>© 2026 {schoolInfo.name} · Powered by</span>
+          <VidyutWordmark className="h-3" />
         </div>
       </main>
 

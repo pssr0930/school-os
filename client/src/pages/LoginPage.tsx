@@ -3,6 +3,7 @@ import { Link, useNavigate, useSearchParams, useLocation } from 'react-router-do
 import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
 import { ThemeToggle } from '../components/ThemeToggle';
+import { VidyutWordmark } from '../components/VidyutWordmark';
 import {
   ShieldCheck,
   UserCheck,
@@ -150,10 +151,15 @@ export const LoginPage: React.FC<LoginPageProps> = ({ defaultRole }) => {
             />
           </div>
           <div>
-            <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-blue-400 block">
-              {selectedSchool?.name
-                ? `${selectedSchool.name} (${selectedSchool.schoolCode})`
-                : 'Vidyut Platform'}
+            <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-blue-400 flex items-center justify-center gap-1.5">
+              {selectedSchool?.name ? (
+                `${selectedSchool.name} (${selectedSchool.schoolCode})`
+              ) : (
+                <>
+                  <VidyutWordmark variant="dark" className="h-3.5" />
+                  <span>Platform</span>
+                </>
+              )}
             </span>
             <h2 className="font-['Plus_Jakarta_Sans',sans-serif] text-2xl font-bold text-white leading-tight mt-1">
               {activeTab === 'admin' ? 'Admin Portal' : 'Staff Portal'}
@@ -164,8 +170,9 @@ export const LoginPage: React.FC<LoginPageProps> = ({ defaultRole }) => {
         {/* Bottom Footer */}
         <div className="flex items-center justify-between text-[11px] text-slate-400 pt-4 border-t border-slate-800/80">
           <span>© 2026 PSSR Technologies</span>
-          <Link to="/" className="text-slate-300 hover:text-white transition-colors">
-            Vidyut Home →
+          <Link to="/" className="text-slate-300 hover:text-white transition-colors inline-flex items-center gap-1.5">
+            <VidyutWordmark variant="dark" className="h-3" />
+            <span>Home →</span>
           </Link>
         </div>
       </aside>

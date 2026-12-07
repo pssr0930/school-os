@@ -11,6 +11,7 @@ import {
 import api from '../services/api';
 import { useTheme } from '../context/ThemeContext';
 import { ThemeToggle } from '../components/ThemeToggle';
+import { VidyutWordmark } from '../components/VidyutWordmark';
 
 interface PublicSchoolItem {
   id: string;
@@ -148,9 +149,7 @@ export const SchoolCodeEntryPage: React.FC = () => {
       <aside className="dark-panel lg:w-[44%] xl:w-[42%] bg-[#0B1528] text-white p-6 sm:p-10 lg:p-12 flex flex-col justify-between border-b lg:border-b-0 lg:border-r border-slate-800">
         {/* Top Brand Wordmark */}
         <div className="flex items-center gap-3">
-          <span className="font-['Plus_Jakarta_Sans',sans-serif] font-bold text-sm text-white tracking-tight">
-            Vidyut
-          </span>
+          <VidyutWordmark variant="dark" className="h-4" />
           <span className="text-slate-600">·</span>
           <span className="text-[11px] text-slate-400">PSSR Technologies</span>
         </div>
@@ -164,12 +163,12 @@ export const SchoolCodeEntryPage: React.FC = () => {
               className="w-full h-full object-contain"
             />
           </div>
-          <div className="space-y-1.5">
+          <div className="space-y-2">
             <span className="text-[11px] font-semibold uppercase tracking-[0.18em] text-blue-400 block">
               Campus Access Gateway
             </span>
-            <h1 className="font-['Plus_Jakarta_Sans',sans-serif] text-2xl sm:text-3xl font-bold tracking-tight text-white">
-              Vidyut
+            <h1 className="flex justify-center">
+              <VidyutWordmark variant="dark" className="h-8 sm:h-9" />
             </h1>
             <p className="text-xs text-slate-400">
               by PSSR Technologies
@@ -187,8 +186,9 @@ export const SchoolCodeEntryPage: React.FC = () => {
       <main className={`flex-1 flex flex-col justify-between p-6 sm:p-10 lg:p-12 transition-colors ${rightPanelBg}`}>
         {/* Top Utility Bar with Home Button in Top-Right Corner */}
         <div className="flex items-center justify-between gap-4">
-          <div className={`text-xs font-medium ${subtleText}`}>
-            Vidyut · Campus Lookup
+          <div className={`text-xs font-medium inline-flex items-center gap-1.5 ${subtleText}`}>
+            <VidyutWordmark className="h-3.5" />
+            <span>· Campus Lookup</span>
           </div>
           <div className="flex items-center gap-2">
             <ThemeToggle compact className="!h-9 !w-9" />

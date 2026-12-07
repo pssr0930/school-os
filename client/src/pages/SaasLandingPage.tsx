@@ -24,6 +24,7 @@ import {
 import api from '../services/api';
 import { useTheme } from '../context/ThemeContext';
 import { ThemeToggle } from '../components/ThemeToggle';
+import { VidyutWordmark } from '../components/VidyutWordmark';
 
 interface CarouselSlide {
   number: string;
@@ -437,8 +438,9 @@ export const SaasLandingPage: React.FC = () => {
               >
                 PSSR Technologies
               </span>
-              <span className={`text-[11px] font-medium block leading-tight ${subtleText}`}>
-                Vidyut Platform
+              <span className={`text-[11px] font-medium inline-flex items-center gap-1 leading-tight ${subtleText}`}>
+                <VidyutWordmark className="h-3" />
+                <span>Platform</span>
               </span>
             </div>
           </button>
@@ -539,9 +541,10 @@ export const SaasLandingPage: React.FC = () => {
       <section id="home" className={`border-b transition-colors ${surfaceWarm}`}>
         <div className="max-w-[1180px] mx-auto px-5 sm:px-8 pt-16 pb-16 sm:pt-24 sm:pb-20">
           <div className="max-w-3xl mx-auto text-center space-y-6">
-            <p className={`text-xs font-semibold uppercase tracking-[0.18em] ${accentText}`}>
-              Vidyut · Integrated School Management
-            </p>
+            <div className={`text-xs font-semibold uppercase tracking-[0.18em] inline-flex items-center justify-center gap-2 ${accentText}`}>
+              <VidyutWordmark className="h-4" />
+              <span>· Integrated School Management</span>
+            </div>
 
             <h1
               className={`font-['Plus_Jakarta_Sans',sans-serif] text-4xl sm:text-5xl lg:text-[58px] font-bold tracking-[-0.03em] leading-[1.08] ${headingText}`}
@@ -593,8 +596,10 @@ export const SaasLandingPage: React.FC = () => {
         <div className="max-w-[1180px] mx-auto px-5 sm:px-8">
           <Reveal className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-start">
             <div className="lg:col-span-5 space-y-4">
-              <span className={`text-xs font-semibold uppercase tracking-[0.16em] block ${accentText}`}>
-                What Is Vidyut?
+              <span className={`text-xs font-semibold uppercase tracking-[0.16em] inline-flex items-center gap-1.5 ${accentText}`}>
+                <span>What Is</span>
+                <VidyutWordmark className="h-3.5" />
+                <span>?</span>
               </span>
               <h2
                 className={`font-['Plus_Jakarta_Sans',sans-serif] text-3xl sm:text-4xl font-bold tracking-[-0.025em] leading-tight ${headingText}`}
@@ -1258,8 +1263,9 @@ export const SaasLandingPage: React.FC = () => {
         <div className="max-w-[1180px] mx-auto px-5 sm:px-8 space-y-16">
           <Reveal className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
             <div className="lg:col-span-4 space-y-3">
-              <span className={`text-xs font-semibold uppercase tracking-[0.16em] block ${accentText}`}>
-                Why Choose Vidyut
+              <span className={`text-xs font-semibold uppercase tracking-[0.16em] inline-flex items-center gap-1.5 ${accentText}`}>
+                <span>Why Choose</span>
+                <VidyutWordmark className="h-3.5" />
               </span>
               <h2
                 className={`font-['Plus_Jakarta_Sans',sans-serif] text-2xl sm:text-3xl font-bold tracking-[-0.02em] ${headingText}`}
