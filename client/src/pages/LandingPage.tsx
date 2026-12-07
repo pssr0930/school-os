@@ -144,23 +144,18 @@ export const LandingPage: React.FC = () => {
 
         {/* Centered Vidyut Logo Presentation */}
         <div className="py-12 lg:py-0 flex flex-col items-center text-center space-y-5">
-          <div className="w-28 h-28 sm:w-32 sm:h-32 rounded-2xl bg-white p-4 flex items-center justify-center shadow-lg">
-            <img
-              src="/pssr-logo.png"
-              alt="Vidyut Logo"
-              className="w-full h-full object-contain"
-            />
-          </div>
-          <div className="space-y-2">
+          <img
+            src="/vidyut-logo-full-white.png"
+            alt="Vidyut — Schools, Made Simpler."
+            className="h-20 sm:h-24 w-auto object-contain select-none"
+          />
+          <div className="space-y-1.5">
             <span className="text-[11px] font-semibold uppercase tracking-[0.18em] text-blue-400 block">
               Campus Access Gateway
             </span>
-            <h1 className="flex justify-center">
-              <VidyutWordmark variant="dark" className="h-8 sm:h-9" />
+            <h1 className="font-['Plus_Jakarta_Sans',sans-serif] text-xl sm:text-2xl font-bold tracking-tight text-white">
+              PSSR Technologies
             </h1>
-            <p className="text-xs text-slate-400">
-              by PSSR Technologies
-            </p>
           </div>
         </div>
 
