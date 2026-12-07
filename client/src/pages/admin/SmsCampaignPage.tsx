@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { PageHeader } from '../../components/PageHeader';
+import { Modal } from '../../components/Modal';
 import { useAuth } from '../../context/AuthContext';
 import api from '../../services/api';
 import { 
@@ -16,8 +17,79 @@ import {
   Award,
   RotateCw,
   Phone,
-  XCircle
+  XCircle,
+  Pencil,
+  RotateCcw
 } from 'lucide-react';
+
+interface SmsPreset {
+  id: string;
+  title: string;
+  category: string;
+  body: string;
+}
+
+const PRESET_ICON_MAP: Record<string, React.ComponentType<{ className?: string }>> = {
+  p1: Bell,
+  p2: Clock,
+  p3: IndianRupee,
+  p4: CheckCircle2,
+  p5: Calendar,
+  p6: AlertCircle,
+  p7: Users,
+  p8: Award
+};
+
+const DEFAULT_SMS_PRESETS: SmsPreset[] = [
+  {
+    id: 'p1',
+    title: 'Absence Alert',
+    category: 'Attendance',
+    body: 'Dear Parent, {student_name} of Class {class_name} has been marked ABSENT today ({date}). Please contact {school_name} for any query.'
+  },
+  {
+    id: 'p2',
+    title: 'Late Arrival Notice',
+    category: 'Attendance',
+    body: 'Dear Parent, {student_name} of Class {class_name} arrived late to school today ({time}). Please ensure timely arrival.'
+  },
+  {
+    id: 'p3',
+    title: 'Fee Outstanding Reminder',
+    category: 'Fee & Dues',
+    body: 'Dear Parent, fee balance of INR {due_amount} for {student_name} (Class {class_name}) is due. Kindly clear before {due_date}. Thank you, {school_name}.'
+  },
+  {
+    id: 'p4',
+    title: 'Fee Receipt Confirmation',
+    category: 'Fee & Dues',
+    body: 'Dear Parent, fee payment of INR {amount} received for {student_name}. Receipt No: {receipt_no}. Thank you, {school_name}.'
+  },
+  {
+    id: 'p5',
+    title: 'General Holiday Announcement',
+    category: 'Circular',
+    body: 'Dear Parents, {school_name} will remain closed on {date} on account of {holiday_reason}. Regular classes resume on {resume_date}.'
+  },
+  {
+    id: 'p6',
+    title: 'Weather / Rain Holiday',
+    category: 'Emergency',
+    body: 'Dear Parents, {school_name} remains closed today ({date}) due to heavy rain alert. Online study material sent.'
+  },
+  {
+    id: 'p7',
+    title: 'Parent-Teacher Meeting (PTM)',
+    category: 'Academics',
+    body: 'Dear Parents, Parent-Teacher Meeting (PTM) & Progress Report Card distribution for {student_name} (Class {class_name}) is scheduled on {ptm_date} from {ptm_time}.'
+  },
+  {
+    id: 'p8',
+    title: 'Annual Sports & Cultural Day',
+    category: 'Events',
+    body: 'Dear Parents, Annual Sports & Cultural Day event is on {event_date} at {school_name} campus. All parents are cordially invited!'
+  }
+];
 
 export const SmsCampaignPage: React.FC = () => {
   const { school } = useAuth();
@@ -46,65 +118,83 @@ export const SmsCampaignPage: React.FC = () => {
   const [isSendingTest, setIsSendingTest] = useState(false);
   const [testStatus, setTestStatus] = useState<{ success: boolean; msg: string } | null>(null);
 
-  // Ready-to-Use Bulk SMS Presets (with Placeholders)
-  const smsPresets = [
-    {
-      id: 'p1',
-      title: 'Absence Alert',
-      category: 'Attendance',
-      icon: Bell,
-      body: 'Dear Parent, {student_name} of Class {class_name} has been marked ABSENT today ({date}). Please contact {school_name} for any query.'
-    },
-    {
-      id: 'p2',
-      title: 'Late Arrival Notice',
-      category: 'Attendance',
-      icon: Clock,
-      body: 'Dear Parent, {student_name} of Class {class_name} arrived late to school today ({time}). Please ensure timely arrival.'
-    },
-    {
-      id: 'p3',
-      title: 'Fee Outstanding Reminder',
-      category: 'Fee & Dues',
-      icon: IndianRupee,
-      body: 'Dear Parent, fee balance of INR {due_amount} for {student_name} (Class {class_name}) is due. Kindly clear before {due_date}. Thank you, {school_name}.'
-    },
-    {
-      id: 'p4',
-      title: 'Fee Receipt Confirmation',
-      category: 'Fee & Dues',
-      icon: CheckCircle2,
-      body: 'Dear Parent, fee payment of INR {amount} received for {student_name}. Receipt No: {receipt_no}. Thank you, {school_name}.'
-    },
-    {
-      id: 'p5',
-      title: 'General Holiday Announcement',
-      category: 'Circular',
-      icon: Calendar,
-      body: 'Dear Parents, {school_name} will remain closed on {date} on account of {holiday_reason}. Regular classes resume on {resume_date}.'
-    },
-    {
-      id: 'p6',
-      title: 'Weather / Rain Holiday',
-      category: 'Emergency',
-      icon: AlertCircle,
-      body: 'Dear Parents, {school_name} remains closed today ({date}) due to heavy rain alert. Online study material sent.'
-    },
-    {
-      id: 'p7',
-      title: 'Parent-Teacher Meeting (PTM)',
-      category: 'Academics',
-      icon: Users,
-      body: 'Dear Parents, Parent-Teacher Meeting (PTM) & Progress Report Card distribution for {student_name} (Class {class_name}) is scheduled on {ptm_date} from {ptm_time}.'
-    },
-    {
-      id: 'p8',
-      title: 'Annual Sports & Cultural Day',
-      category: 'Events',
-      icon: Award,
-      body: 'Dear Parents, Annual Sports & Cultural Day event is on {event_date} at {school_name} campus. All parents are cordially invited!'
+  // Editable Bulk SMS Presets (persisted per school in localStorage)
+  const presetsStorageKey = `school_os_sms_presets_${school?.schoolCode || 'default'}`;
+  const [smsPresets, setSmsPresets] = useState<SmsPreset[]>(() => {
+    try {
+      const saved = localStorage.getItem(presetsStorageKey);
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+      }
+    } catch {
+      // Ignore storage errors
     }
-  ];
+    return DEFAULT_SMS_PRESETS;
+  });
+
+  const [editingPreset, setEditingPreset] = useState<SmsPreset | null>(null);
+  const [editTitle, setEditTitle] = useState('');
+  const [editCategory, setEditCategory] = useState('');
+  const [editBody, setEditBody] = useState('');
+
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem(presetsStorageKey);
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (Array.isArray(parsed) && parsed.length > 0) {
+          setSmsPresets(parsed);
+          return;
+        }
+      }
+      setSmsPresets(DEFAULT_SMS_PRESETS);
+    } catch {
+      setSmsPresets(DEFAULT_SMS_PRESETS);
+    }
+  }, [presetsStorageKey]);
+
+  const openEditPreset = (e: React.MouseEvent, preset: SmsPreset) => {
+    e.stopPropagation();
+    setEditingPreset(preset);
+    setEditTitle(preset.title);
+    setEditCategory(preset.category);
+    setEditBody(preset.body);
+  };
+
+  const handleSavePreset = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!editingPreset || !editTitle.trim() || !editBody.trim()) return;
+
+    const updated = smsPresets.map((p) =>
+      p.id === editingPreset.id
+        ? {
+            ...p,
+            title: editTitle.trim(),
+            category: editCategory.trim() || p.category,
+            body: editBody.trim()
+          }
+        : p
+    );
+
+    setSmsPresets(updated);
+    try {
+      localStorage.setItem(presetsStorageKey, JSON.stringify(updated));
+    } catch {
+      // Ignore storage errors
+    }
+    setEditingPreset(null);
+    setStatusMsg(`Preset "${editTitle.trim()}" updated.`);
+  };
+
+  const handleResetPresetToDefault = () => {
+    if (!editingPreset) return;
+    const def = DEFAULT_SMS_PRESETS.find((d) => d.id === editingPreset.id);
+    if (!def) return;
+    setEditTitle(def.title);
+    setEditCategory(def.category);
+    setEditBody(def.body);
+  };
 
   useEffect(() => {
     fetchClasses();
@@ -345,16 +435,27 @@ export const SmsCampaignPage: React.FC = () => {
 
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3">
           {smsPresets.map((preset) => {
-            const Icon = preset.icon;
+            const Icon = PRESET_ICON_MAP[preset.id] || Bookmark;
             return (
               <div
                 key={preset.id}
                 onClick={() => applyPreset(preset)}
-                className="p-3.5 rounded-lg border border-[#303B4D] bg-[#243244] hover:bg-gray-700/60 cursor-pointer transition-colors flex flex-col justify-between space-y-2"
+                className="p-3.5 rounded-lg border border-[#303B4D] bg-[#243244] hover:bg-gray-700/60 cursor-pointer transition-colors flex flex-col justify-between space-y-2 group"
               >
-                <div className="flex items-center justify-between">
-                  <span className="text-[10px] font-medium uppercase tracking-wider text-[#9CA3AF]">{preset.category}</span>
-                  <Icon className="w-3.5 h-3.5 text-blue-400" />
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-1.5 min-w-0">
+                    <Icon className="w-3.5 h-3.5 text-blue-400 shrink-0" />
+                    <span className="text-[10px] font-medium uppercase tracking-wider text-[#9CA3AF] truncate">{preset.category}</span>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={(e) => openEditPreset(e, preset)}
+                    title={`Edit ${preset.title}`}
+                    className="inline-flex items-center gap-1 px-2 py-0.5 rounded border border-[#303B4D] bg-[#1F2937] hover:bg-blue-600 text-[#9CA3AF] hover:text-white text-[10px] font-medium transition-colors shrink-0"
+                  >
+                    <Pencil className="w-2.5 h-2.5" />
+                    <span>Edit</span>
+                  </button>
                 </div>
                 <p className="font-medium text-xs text-[#F3F4F6] leading-snug">{preset.title}</p>
                 <p className="text-[11px] text-[#9CA3AF] line-clamp-2 italic">"{preset.body}"</p>
@@ -683,6 +784,100 @@ export const SmsCampaignPage: React.FC = () => {
           </div>
         )}
       </div>
+
+      {/* EDIT PRESET MODAL */}
+      <Modal
+        isOpen={Boolean(editingPreset)}
+        onClose={() => setEditingPreset(null)}
+        title={`Edit Preset · ${editingPreset?.title || ''}`}
+      >
+        <form onSubmit={handleSavePreset} className="space-y-4 text-xs">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label className="block text-xs font-medium text-[#9CA3AF] mb-1.5">
+                Preset Title *
+              </label>
+              <input
+                type="text"
+                required
+                value={editTitle}
+                onChange={(e) => setEditTitle(e.target.value)}
+                className="w-full h-9 bg-[#243244] border border-[#303B4D] rounded-lg px-3 text-xs text-[#F3F4F6] placeholder-[#9CA3AF] focus:outline-none focus:border-blue-500"
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-medium text-[#9CA3AF] mb-1.5">
+                Category *
+              </label>
+              <input
+                type="text"
+                required
+                value={editCategory}
+                onChange={(e) => setEditCategory(e.target.value)}
+                className="w-full h-9 bg-[#243244] border border-[#303B4D] rounded-lg px-3 text-xs text-[#F3F4F6] placeholder-[#9CA3AF] focus:outline-none focus:border-blue-500"
+              />
+            </div>
+          </div>
+
+          <div>
+            <div className="flex items-center justify-between mb-1.5">
+              <label className="block text-xs font-medium text-[#9CA3AF]">
+                Template Message *
+              </label>
+              <span className="text-[11px] text-[#9CA3AF] tabular-nums">
+                {editBody.length} chars • {Math.ceil(editBody.length / 160) || 1} SMS unit(s)
+              </span>
+            </div>
+            <textarea
+              required
+              rows={4}
+              value={editBody}
+              onChange={(e) => setEditBody(e.target.value)}
+              className="w-full bg-[#243244] border border-[#303B4D] rounded-lg p-3 text-xs text-[#F3F4F6] placeholder-[#9CA3AF] focus:outline-none focus:border-blue-500"
+            />
+            <div className="flex items-center gap-1.5 flex-wrap mt-2">
+              {['{student_name}', '{class_name}', '{due_amount}', '{school_name}', '{date}'].map((tag) => (
+                <button
+                  key={tag}
+                  type="button"
+                  onClick={() => setEditBody((prev) => `${prev}${prev.endsWith(' ') || !prev ? '' : ' '}${tag}`)}
+                  className="px-2 py-0.5 bg-[#243244] hover:bg-gray-700 text-[#F3F4F6] border border-[#303B4D] rounded text-[11px] font-mono transition-colors"
+                >
+                  + {tag}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="flex items-center justify-between pt-2 border-t border-[#303B4D]">
+            <button
+              type="button"
+              onClick={handleResetPresetToDefault}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#243244] hover:bg-gray-700 text-[#9CA3AF] hover:text-[#F3F4F6] border border-[#303B4D] rounded-lg text-xs font-medium transition-colors"
+            >
+              <RotateCcw className="w-3.5 h-3.5" />
+              <span>Reset Default</span>
+            </button>
+
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => setEditingPreset(null)}
+                className="px-3.5 py-1.5 bg-[#243244] hover:bg-gray-700 text-[#F3F4F6] border border-[#303B4D] rounded-lg text-xs font-medium transition-colors"
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                className="px-4 py-1.5 bg-blue-600 hover:bg-blue-500 text-white rounded-lg text-xs font-medium transition-colors"
+              >
+                Save Preset
+              </button>
+            </div>
+          </div>
+        </form>
+      </Modal>
     </div>
   );
 };
