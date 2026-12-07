@@ -419,30 +419,13 @@ export const SaasLandingPage: React.FC = () => {
         }`}
       >
         <div className="max-w-[1180px] mx-auto px-5 sm:px-8 h-16 flex items-center justify-between gap-4">
-          {/* Left: PSSR Technologies Logo */}
+          {/* Left: Vidyut Brand Logo */}
           <button
             type="button"
             onClick={() => scrollToSection('home')}
-            className="flex items-center gap-3 text-left focus:outline-none shrink-0"
+            className="flex items-center text-left focus:outline-none shrink-0"
           >
-            <div className="w-9 h-9 rounded bg-white border border-[#E2E8F0] p-1 flex items-center justify-center shrink-0">
-              <img
-                src="/pssr-logo.png"
-                alt="PSSR Technologies"
-                className="w-full h-full object-contain"
-              />
-            </div>
-            <div>
-              <span
-                className={`font-['Plus_Jakarta_Sans',sans-serif] font-bold text-[15px] tracking-tight block leading-tight ${headingText}`}
-              >
-                PSSR Technologies
-              </span>
-              <span className={`text-[11px] font-medium inline-flex items-center gap-1 leading-tight ${subtleText}`}>
-                <VidyutWordmark className="h-3" />
-                <span>Platform</span>
-              </span>
-            </div>
+            <VidyutWordmark className="h-7 sm:h-8" />
           </button>
 
           {/* Right: Navigation Links & School Login */}
