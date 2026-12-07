@@ -28,7 +28,11 @@ export const AgentLoginPage: React.FC = () => {
         setError(res.data.message || 'Invalid Email or Password.');
       }
     } catch (err: any) {
-      setError(err.response?.data?.message || 'Invalid Email or Password.');
+      if (!err.response) {
+        setError('Unable to reach the server (network or CORS blocked). Please retry in a moment.');
+      } else {
+        setError(err.response?.data?.message || 'Invalid Email or Password.');
+      }
     } finally {
       setIsLoading(false);
     }

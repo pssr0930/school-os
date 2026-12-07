@@ -149,7 +149,13 @@ export const AgentDashboardPage: React.FC = () => {
         }));
         setEnquiries(normalized);
       }
-    } catch (err) {
+    } catch (err: any) {
+      if (err?.response?.status === 401) {
+        localStorage.removeItem('agent_token');
+        localStorage.removeItem('agent_data');
+        navigate('/agent/login', { replace: true });
+        return;
+      }
       console.error('Failed to fetch agent enquiries', err);
     }
   };
