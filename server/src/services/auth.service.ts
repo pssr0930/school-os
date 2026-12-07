@@ -3,7 +3,7 @@ import { env } from '../config/env';
 import crypto from 'crypto';
 import jwt from 'jsonwebtoken';
 
-const verifyPassword = (inputPassword: string, storedPassword?: string): boolean => {
+export const verifyPassword = (inputPassword: string, storedPassword?: string): boolean => {
   if (!storedPassword) return false;
   if (storedPassword.startsWith('scrypt:')) {
     const [, salt, expectedHex] = storedPassword.split(':');

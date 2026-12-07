@@ -1,12 +1,35 @@
 import { Router, Request, Response, NextFunction } from 'express';
 import crypto from 'crypto';
+import fs from 'fs';
+import path from 'path';
 import jwt from 'jsonwebtoken';
-import { AuthService } from '../services/auth.service';
+import { AuthService, hashPassword, verifyPassword } from '../services/auth.service';
 import { dbStore } from '../config/supabase';
 import { env } from '../config/env';
 import { updateEnquirySchema } from '../validators/enquiry.validator';
 
 const router = Router();
+const AGENT_AUTH_FILE = path.resolve(__dirname, '../../agent_auth.json');
+
+const loadAgentPasswordHash = (): string => {
+  try {
+    if (fs.existsSync(AGENT_AUTH_FILE)) {
+      const parsed = JSON.parse(fs.readFileSync(AGENT_AUTH_FILE, 'utf-8'));
+      if (parsed?.passwordHash) return parsed.passwordHash;
+    }
+  } catch {
+    // Ignore file read errors and fall back to env
+  }
+  return env.AGENT_PASSWORD;
+};
+
+const saveAgentPasswordHash = (passwordHash: string) => {
+  try {
+    fs.writeFileSync(AGENT_AUTH_FILE, JSON.stringify({ passwordHash, updatedAt: new Date().toISOString() }, null, 2), 'utf-8');
+  } catch (err) {
+    console.warn('Failed to persist agent password hash:', err);
+  }
+};
 
 const requireAgentAuth = (req: Request, res: Response, next: NextFunction) => {
   const authHeader = req.headers.authorization || '';
@@ -25,24 +48,16 @@ const requireAgentAuth = (req: Request, res: Response, next: NextFunction) => {
   }
 };
 
-// Store for dynamic Agent passwords
-const agentPasswords: Record<string, string> = {
-  'agent@pssr.com': 'agent123',
-  'agent@schoolos.com': 'agent123',
-  'agent': 'agent123'
-};
-
 // POST /api/agent/login (Agent Sign In)
 router.post('/login', (req, res) => {
   const { email, password } = req.body;
   const target = (email || '').trim().toLowerCase();
+  const storedSecret = loadAgentPasswordHash();
 
-  const currentActivePassword = agentPasswords[target] || agentPasswords['agent@pssr.com'] || 'agent123';
-
-  // Strictly check for authorized Agent credentials matching ONLY the updated active password
   if (
     (target === 'agent@pssr.com' || target === 'agent@schoolos.com' || target === 'agent') && 
-    password === currentActivePassword
+    typeof password === 'string' &&
+    verifyPassword(password, storedSecret)
   ) {
     const agentUser = {
       id: 'agent-001',
@@ -67,23 +82,19 @@ router.post('/login', (req, res) => {
 });
 
 // POST /api/agent/change-password (Edit Agent Password)
-router.post('/change-password', (req, res) => {
-  const { email, newPassword } = req.body;
-  const target = (email || 'agent@pssr.com').trim().toLowerCase();
+router.post('/change-password', requireAgentAuth, (req, res) => {
+  const { newPassword } = req.body;
 
-  if (!newPassword || newPassword.trim().length < 4) {
-    return res.status(400).json({ success: false, message: 'New password must be at least 4 characters long.' });
+  if (!newPassword || newPassword.trim().length < 6) {
+    return res.status(400).json({ success: false, message: 'New password must be at least 6 characters long.' });
   }
 
-  const updatedPass = newPassword.trim();
-  agentPasswords[target] = updatedPass;
-  agentPasswords['agent@pssr.com'] = updatedPass;
-  agentPasswords['agent@schoolos.com'] = updatedPass;
-  agentPasswords['agent'] = updatedPass;
+  const passwordHash = hashPassword(newPassword.trim());
+  saveAgentPasswordHash(passwordHash);
 
   return res.json({
     success: true,
-    message: '🎉 Agent password updated successfully! You can now sign in with your new password.'
+    message: '🎉 Agent password updated and saved securely!'
   });
 });
 
