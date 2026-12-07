@@ -539,11 +539,31 @@ export const SaasLandingPage: React.FC = () => {
 
       {/* 1. TYPOGRAPHY-LED HERO SECTION */}
       <section id="home" className={`border-b transition-colors ${surfaceWarm}`}>
-        <div className="max-w-[1180px] mx-auto px-5 sm:px-8 pt-16 pb-16 sm:pt-24 sm:pb-20">
+        <div className="max-w-[1180px] mx-auto px-5 sm:px-8 pt-14 pb-16 sm:pt-20 sm:pb-20">
           <div className="max-w-3xl mx-auto text-center space-y-6">
-            <div className={`text-xs font-semibold uppercase tracking-[0.18em] inline-flex items-center justify-center gap-2 ${accentText}`}>
-              <VidyutWordmark className="h-4" />
-              <span>· Integrated School Management</span>
+            {/* Highlighted Vidyut Brand Logo & Wordmark */}
+            <div className="flex justify-center">
+              <div
+                className={`inline-flex items-center gap-4 px-5 py-3 rounded-2xl border shadow-md transition-colors ${
+                  isLight
+                    ? 'bg-white border-blue-200/90 shadow-blue-900/5'
+                    : 'bg-[#0F172A] border-blue-500/30 shadow-blue-950/40'
+                }`}
+              >
+                <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-xl bg-white border border-slate-200 p-1.5 flex items-center justify-center shrink-0">
+                  <img
+                    src="/pssr-logo.png"
+                    alt="Vidyut Logo"
+                    className="w-full h-full object-contain"
+                  />
+                </div>
+                <div className="text-left">
+                  <VidyutWordmark className="h-7 sm:h-9 block" />
+                  <span className={`text-[10px] font-semibold uppercase tracking-[0.18em] block mt-0.5 ${accentText}`}>
+                    Integrated School Management
+                  </span>
+                </div>
+              </div>
             </div>
 
             <h1
