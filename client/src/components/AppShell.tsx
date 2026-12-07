@@ -57,7 +57,7 @@ export const AppShell: React.FC = () => {
               )}
               <div>
                 <h1 className="font-semibold text-xs tracking-tight text-[#F3F4F6] leading-none">
-                  {school?.name || 'School OS'}
+                  {school?.name || 'Vidyut'}
                 </h1>
                 <span className="text-[10px] text-[#9CA3AF]">
                   {isAdmin ? 'Admin Portal' : 'Staff Interface'}

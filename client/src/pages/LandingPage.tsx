@@ -133,7 +133,7 @@ export const LandingPage: React.FC = () => {
         <div className="flex items-center justify-between gap-3">
           <div className="flex items-center gap-3">
             <span className="font-['Plus_Jakarta_Sans',sans-serif] font-bold text-sm text-white tracking-tight">
-              School OS
+              Vidyut
             </span>
             <span className="text-slate-600">·</span>
             <span className="text-[11px] text-slate-400">PSSR Technologies</span>
@@ -143,12 +143,12 @@ export const LandingPage: React.FC = () => {
           </span>
         </div>
 
-        {/* Centered School OS Logo Presentation */}
+        {/* Centered Vidyut Logo Presentation */}
         <div className="py-12 lg:py-0 flex flex-col items-center text-center space-y-5">
           <div className="w-28 h-28 sm:w-32 sm:h-32 rounded-2xl bg-white p-4 flex items-center justify-center shadow-lg">
             <img
               src="/pssr-logo.png"
-              alt="School OS Logo"
+              alt="Vidyut Logo"
               className="w-full h-full object-contain"
             />
           </div>
@@ -157,7 +157,7 @@ export const LandingPage: React.FC = () => {
               Campus Access Gateway
             </span>
             <h1 className="font-['Plus_Jakarta_Sans',sans-serif] text-2xl sm:text-3xl font-bold tracking-tight text-white">
-              School OS
+              Vidyut
             </h1>
             <p className="text-xs text-slate-400">
               by PSSR Technologies
@@ -173,7 +173,7 @@ export const LandingPage: React.FC = () => {
             onClick={() => navigate('/')}
             className="text-slate-300 hover:text-white transition-colors"
           >
-            School OS Home →
+            Vidyut Home →
           </button>
         </div>
       </aside>
@@ -291,7 +291,7 @@ export const LandingPage: React.FC = () => {
         </div>
 
         <div className={`text-[11px] text-center ${subtleText}`}>
-          © 2026 {schoolInfo.name} · Powered by School OS
+          © 2026 {schoolInfo.name} · Powered by Vidyut
         </div>
       </main>
 

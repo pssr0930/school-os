@@ -36,12 +36,12 @@ export const ResetPasswordPage: React.FC = () => {
           <div className="inline-flex items-center justify-center p-2 rounded-lg bg-white shadow-md mb-3">
             <img 
               src="/pssr-logo.png" 
-              alt="School OS Logo" 
+              alt="Vidyut Logo" 
               className="w-10 h-10 rounded object-contain" 
             />
           </div>
           <h2 className="text-2xl font-semibold tracking-tight text-[#F3F4F6]">Create New Password</h2>
-          <p className="text-xs text-[#9CA3AF] mt-1">Set a secure password for your School OS profile.</p>
+          <p className="text-xs text-[#9CA3AF] mt-1">Set a secure password for your Vidyut profile.</p>
         </div>
 
         <div className="bg-[#1F2937] border border-[#303B4D] rounded-lg p-6 sm:p-8">

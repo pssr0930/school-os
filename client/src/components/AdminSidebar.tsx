@@ -49,12 +49,12 @@ export const AdminSidebar: React.FC = () => {
       <div className={`h-14 flex items-center border-b border-[#303B4D] gap-2.5 ${isCollapsed ? 'justify-center px-2' : 'px-4'}`}>
         <img 
           src="/pssr-logo.png" 
-          alt="School OS Logo" 
+          alt="Vidyut Logo" 
           className="w-7 h-7 rounded-md object-contain bg-white p-0.5 shrink-0" 
         />
         {!isCollapsed && (
           <div className="truncate">
-            <h1 className="font-semibold text-[#F3F4F6] tracking-tight text-sm leading-none">SCHOOL OS</h1>
+            <h1 className="font-semibold text-[#F3F4F6] tracking-tight text-sm leading-none">VIDYUT</h1>
             <span className="text-[10px] text-[#9CA3AF]">Administration</span>
           </div>
         )}
@@ -96,7 +96,7 @@ export const AdminSidebar: React.FC = () => {
       <div className="p-3 border-t border-[#303B4D] flex items-center justify-between text-[11px] text-[#9CA3AF]">
         {!isCollapsed ? (
           <div>
-            <p className="font-medium text-slate-300">School OS</p>
+            <p className="font-medium text-slate-300">Vidyut</p>
             <p className="text-[10px] text-[#9CA3AF]">v2.5</p>
           </div>
         ) : (

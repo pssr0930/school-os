@@ -144,23 +144,23 @@ export const SchoolCodeEntryPage: React.FC = () => {
 
   return (
     <div className="min-h-screen flex flex-col lg:flex-row font-sans antialiased">
-      {/* LEFT BRAND PANEL (DEEP NAVY — CLEAN SCHOOL OS LOGO) */}
+      {/* LEFT BRAND PANEL (DEEP NAVY — CLEAN VIDYUT LOGO) */}
       <aside className="dark-panel lg:w-[44%] xl:w-[42%] bg-[#0B1528] text-white p-6 sm:p-10 lg:p-12 flex flex-col justify-between border-b lg:border-b-0 lg:border-r border-slate-800">
         {/* Top Brand Wordmark */}
         <div className="flex items-center gap-3">
           <span className="font-['Plus_Jakarta_Sans',sans-serif] font-bold text-sm text-white tracking-tight">
-            School OS
+            Vidyut
           </span>
           <span className="text-slate-600">·</span>
           <span className="text-[11px] text-slate-400">PSSR Technologies</span>
         </div>
 
-        {/* Centered School OS Logo Presentation */}
+        {/* Centered Vidyut Logo Presentation */}
         <div className="py-12 lg:py-0 flex flex-col items-center text-center space-y-5">
           <div className="w-28 h-28 sm:w-32 sm:h-32 rounded-2xl bg-white p-4 flex items-center justify-center shadow-lg">
             <img
               src="/pssr-logo.png"
-              alt="School OS Logo"
+              alt="Vidyut Logo"
               className="w-full h-full object-contain"
             />
           </div>
@@ -169,7 +169,7 @@ export const SchoolCodeEntryPage: React.FC = () => {
               Campus Access Gateway
             </span>
             <h1 className="font-['Plus_Jakarta_Sans',sans-serif] text-2xl sm:text-3xl font-bold tracking-tight text-white">
-              School OS
+              Vidyut
             </h1>
             <p className="text-xs text-slate-400">
               by PSSR Technologies
@@ -188,7 +188,7 @@ export const SchoolCodeEntryPage: React.FC = () => {
         {/* Top Utility Bar with Home Button in Top-Right Corner */}
         <div className="flex items-center justify-between gap-4">
           <div className={`text-xs font-medium ${subtleText}`}>
-            School OS · Campus Lookup
+            Vidyut · Campus Lookup
           </div>
           <div className="flex items-center gap-2">
             <ThemeToggle compact className="!h-9 !w-9" />

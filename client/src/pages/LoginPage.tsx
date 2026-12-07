@@ -142,7 +142,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({ defaultRole }) => {
           <div className="w-24 h-24 rounded-2xl bg-white p-3 flex items-center justify-center shadow-lg">
             <img
               src={selectedSchool?.logoUrl || '/pssr-logo.png'}
-              alt="School OS Logo"
+              alt="Vidyut Logo"
               className="w-full h-full object-contain"
               onError={(e) => {
                 (e.currentTarget as HTMLImageElement).src = '/pssr-logo.png';
@@ -153,7 +153,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({ defaultRole }) => {
             <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-blue-400 block">
               {selectedSchool?.name
                 ? `${selectedSchool.name} (${selectedSchool.schoolCode})`
-                : 'School OS Platform'}
+                : 'Vidyut Platform'}
             </span>
             <h2 className="font-['Plus_Jakarta_Sans',sans-serif] text-2xl font-bold text-white leading-tight mt-1">
               {activeTab === 'admin' ? 'Admin Portal' : 'Staff Portal'}
@@ -165,7 +165,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({ defaultRole }) => {
         <div className="flex items-center justify-between text-[11px] text-slate-400 pt-4 border-t border-slate-800/80">
           <span>© 2026 PSSR Technologies</span>
           <Link to="/" className="text-slate-300 hover:text-white transition-colors">
-            School OS Home →
+            Vidyut Home →
           </Link>
         </div>
       </aside>

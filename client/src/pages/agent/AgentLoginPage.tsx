@@ -53,7 +53,7 @@ export const AgentLoginPage: React.FC = () => {
           <div className="inline-flex items-center justify-center p-2 rounded-lg bg-white shadow-md mb-1">
             <img 
               src="/pssr-logo.png" 
-              alt="School OS Logo" 
+              alt="Vidyut Logo" 
               className="w-10 h-10 rounded object-contain" 
             />
           </div>

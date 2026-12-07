@@ -96,8 +96,8 @@ export const RegisterSchoolPage: React.FC = () => {
     <div className="min-h-screen bg-[#111827] text-[#F3F4F6] flex flex-col justify-center py-12 sm:px-6 lg:px-8 relative">
       <div className="sm:mx-auto sm:w-full sm:max-w-3xl text-center space-y-3">
         <Link to="/" className="inline-flex items-center gap-2.5 px-3 py-1.5 bg-[#1F2937] rounded-lg border border-[#303B4D] hover:bg-gray-700 transition-colors">
-          <img src="/pssr-logo.png" alt="School OS Logo" className="w-6 h-6 rounded bg-white p-0.5" />
-          <span className="font-semibold text-[#F3F4F6] text-sm">SCHOOL OS</span>
+          <img src="/pssr-logo.png" alt="Vidyut Logo" className="w-6 h-6 rounded bg-white p-0.5" />
+          <span className="font-semibold text-[#F3F4F6] text-sm">VIDYUT</span>
         </Link>
         <h2 className="text-2xl sm:text-3xl font-semibold text-[#F3F4F6] tracking-tight">
           Register New School Tenant

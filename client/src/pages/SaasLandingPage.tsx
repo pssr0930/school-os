@@ -50,7 +50,7 @@ const CAROUSEL_SLIDES: CarouselSlide[] = [
     description:
       'A unified daily overview of enrolled students, teaching staff, attendance status, daily fee collection, and items requiring attention.',
     image: '/screenshots/dashboard.png',
-    alt: 'School OS Main Dashboard showing student headcount, teaching staff, daily fee collection, and attendance overview'
+    alt: 'Vidyut Main Dashboard showing student headcount, teaching staff, daily fee collection, and attendance overview'
   },
   {
     number: '02',
@@ -59,7 +59,7 @@ const CAROUSEL_SLIDES: CarouselSlide[] = [
     description:
       'Centralized student directory with class-wise filtering, registration numbers, parent contact details, attendance rate, and fee status.',
     image: '/screenshots/students.png',
-    alt: 'School OS Student Management directory with class filters, parent contact details, attendance, and fee status'
+    alt: 'Vidyut Student Management directory with class filters, parent contact details, attendance, and fee status'
   },
   {
     number: '03',
@@ -68,7 +68,7 @@ const CAROUSEL_SLIDES: CarouselSlide[] = [
     description:
       'Class and section attendance marking with Present, Absent, and Late toggles and bulk class controls.',
     image: '/screenshots/attendance.png',
-    alt: 'School OS Attendance Management view with class and section selectors and student status toggles'
+    alt: 'Vidyut Attendance Management view with class and section selectors and student status toggles'
   },
   {
     number: '04',
@@ -77,7 +77,7 @@ const CAROUSEL_SLIDES: CarouselSlide[] = [
     description:
       'Track total revenue collected, outstanding dues, payment method distribution, and class-wise fee collection progress.',
     image: '/screenshots/fees.png',
-    alt: 'School OS Fee Dashboard showing total revenue collected, outstanding dues, and class-wise fee breakdown'
+    alt: 'Vidyut Fee Dashboard showing total revenue collected, outstanding dues, and class-wise fee breakdown'
   },
   {
     number: '05',
@@ -86,7 +86,7 @@ const CAROUSEL_SLIDES: CarouselSlide[] = [
     description:
       'Select recipients, load ready-to-use school presets, compose parent announcements, and send SMS communications from one portal.',
     image: '/screenshots/sms.png',
-    alt: 'School OS Bulk SMS Broadcast and Presets Portal for parent announcements and fee reminders'
+    alt: 'Vidyut Bulk SMS Broadcast and Presets Portal for parent announcements and fee reminders'
   },
   {
     number: '06',
@@ -95,12 +95,12 @@ const CAROUSEL_SLIDES: CarouselSlide[] = [
     description:
       'Organize teaching and non-teaching staff records, employee IDs, designations, login credentials, and role-based permissions.',
     image: '/screenshots/staff.png',
-    alt: 'School OS Staff and Teacher Directory showing employee IDs, roles, and permissions'
+    alt: 'Vidyut Staff and Teacher Directory showing employee IDs, roles, and permissions'
   }
 ];
 
 const NAV_SECTIONS = [
-  { id: 'about', label: 'School OS' },
+  { id: 'about', label: 'Vidyut' },
   { id: 'features', label: 'Features' },
   { id: 'collaborations', label: 'Collaborations' },
   { id: 'pssr', label: 'PSSR Technologies' },
@@ -438,7 +438,7 @@ export const SaasLandingPage: React.FC = () => {
                 PSSR Technologies
               </span>
               <span className={`text-[11px] font-medium block leading-tight ${subtleText}`}>
-                School OS Platform
+                Vidyut Platform
               </span>
             </div>
           </button>
@@ -540,7 +540,7 @@ export const SaasLandingPage: React.FC = () => {
         <div className="max-w-[1180px] mx-auto px-5 sm:px-8 pt-16 pb-16 sm:pt-24 sm:pb-20">
           <div className="max-w-3xl mx-auto text-center space-y-6">
             <p className={`text-xs font-semibold uppercase tracking-[0.18em] ${accentText}`}>
-              School OS · Integrated School Management
+              Vidyut · Integrated School Management
             </p>
 
             <h1
@@ -556,7 +556,7 @@ export const SaasLandingPage: React.FC = () => {
             </p>
 
             <p className={`text-base sm:text-[17px] leading-[1.7] max-w-2xl mx-auto ${mutedText}`}>
-              School OS is an integrated school management platform designed to simplify everyday school operations, from student records and attendance to fee collection, professional receipts and parent communication.
+              Vidyut is an integrated school management platform designed to simplify everyday school operations, from student records and attendance to fee collection, professional receipts and parent communication.
             </p>
 
             <div className="flex flex-wrap items-center justify-center gap-3.5 pt-2">
@@ -565,7 +565,7 @@ export const SaasLandingPage: React.FC = () => {
                 onClick={() => scrollToSection('showcase')}
                 className="h-11 inline-flex items-center gap-2 px-6 bg-[#0F172A] hover:bg-[#0B1120] text-white text-sm font-semibold rounded transition-colors"
               >
-                <span>Explore School OS</span>
+                <span>Explore Vidyut</span>
                 <ArrowRight className="w-4 h-4" />
               </button>
 
@@ -585,7 +585,7 @@ export const SaasLandingPage: React.FC = () => {
         </div>
       </section>
 
-      {/* 2. WHAT IS SCHOOL OS? */}
+      {/* 2. WHAT IS VIDYUT? */}
       <section
         id="about"
         className={`py-16 sm:py-22 border-b scroll-mt-16 transition-colors ${surfaceWhite}`}
@@ -594,7 +594,7 @@ export const SaasLandingPage: React.FC = () => {
           <Reveal className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-start">
             <div className="lg:col-span-5 space-y-4">
               <span className={`text-xs font-semibold uppercase tracking-[0.16em] block ${accentText}`}>
-                What Is School OS?
+                What Is Vidyut?
               </span>
               <h2
                 className={`font-['Plus_Jakarta_Sans',sans-serif] text-3xl sm:text-4xl font-bold tracking-[-0.025em] leading-tight ${headingText}`}
@@ -605,7 +605,7 @@ export const SaasLandingPage: React.FC = () => {
                 Every school day depends on accurate student records, timely attendance, clear fee accounting, and prompt parent communication. When those tasks live in separate paper registers and spreadsheets, staff spend hours cross-checking basic information.
               </p>
               <p className={`text-sm leading-[1.7] ${mutedText}`}>
-                School OS replaces that fragmentation with one structured platform built around how schools actually work.
+                Vidyut replaces that fragmentation with one structured platform built around how schools actually work.
               </p>
             </div>
 
@@ -1081,7 +1081,7 @@ export const SaasLandingPage: React.FC = () => {
                 <h2
                   className={`font-['Plus_Jakarta_Sans',sans-serif] text-3xl sm:text-4xl font-bold tracking-[-0.025em] ${headingText}`}
                 >
-                  Take a Closer Look at School OS.
+                  Take a Closer Look at Vidyut.
                 </h2>
               </div>
 
@@ -1253,13 +1253,13 @@ export const SaasLandingPage: React.FC = () => {
         </div>
       </section>
 
-      {/* 7. WHY CHOOSE SCHOOL OS & HOW IT WORKS */}
+      {/* 7. WHY CHOOSE VIDYUT & HOW IT WORKS */}
       <section className={`py-16 sm:py-20 border-b transition-colors ${surfaceWarm}`}>
         <div className="max-w-[1180px] mx-auto px-5 sm:px-8 space-y-16">
           <Reveal className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
             <div className="lg:col-span-4 space-y-3">
               <span className={`text-xs font-semibold uppercase tracking-[0.16em] block ${accentText}`}>
-                Why Choose School OS
+                Why Choose Vidyut
               </span>
               <h2
                 className={`font-['Plus_Jakarta_Sans',sans-serif] text-2xl sm:text-3xl font-bold tracking-[-0.02em] ${headingText}`}
@@ -1359,7 +1359,7 @@ export const SaasLandingPage: React.FC = () => {
               >
                 <img
                   src="/images/school-collaboration.jpg"
-                  alt="School leadership and administration collaborating on School OS"
+                  alt="School leadership and administration collaborating on Vidyut"
                   loading="lazy"
                   className="w-full h-auto block object-cover"
                 />
@@ -1377,7 +1377,7 @@ export const SaasLandingPage: React.FC = () => {
                   Working Together with Educational Institutions.
                 </h2>
                 <p className={`text-base leading-[1.7] ${mutedText}`}>
-                  School OS is developed in direct collaboration with active school leadership and office teams—ensuring every workflow matches real campus operations.
+                  Vidyut is developed in direct collaboration with active school leadership and office teams—ensuring every workflow matches real campus operations.
                 </p>
               </div>
 
@@ -1387,7 +1387,7 @@ export const SaasLandingPage: React.FC = () => {
                 }`}
               >
                 <span className={`text-xs font-semibold uppercase tracking-wider block ${subtleText}`}>
-                  Verified Institution on School OS
+                  Verified Institution on Vidyut
                 </span>
                 {verifiedSchools.map((school) => (
                   <div
@@ -1470,7 +1470,7 @@ export const SaasLandingPage: React.FC = () => {
               </h2>
 
               <p className="text-base leading-[1.7] text-[#D0D6DC] max-w-2xl">
-                PSSR Technologies is a growing software startup focused on creating practical digital solutions. School OS is one of our products, but our vision goes beyond education. We are interested in working with businesses, institutions, startups, and organisations across different industries to turn their ideas and operational requirements into useful software.
+                PSSR Technologies is a growing software startup focused on creating practical digital solutions. Vidyut is one of our products, but our vision goes beyond education. We are interested in working with businesses, institutions, startups, and organisations across different industries to turn their ideas and operational requirements into useful software.
               </p>
             </div>
 
@@ -1532,7 +1532,7 @@ export const SaasLandingPage: React.FC = () => {
               </h2>
 
               <p className={`text-base leading-relaxed ${mutedText}`}>
-                Whether you are interested in School OS or looking for a custom software solution, tell us what you have in mind. Our team will get in touch.
+                Whether you are interested in Vidyut or looking for a custom software solution, tell us what you have in mind. Our team will get in touch.
               </p>
 
               <div
@@ -1737,7 +1737,7 @@ export const SaasLandingPage: React.FC = () => {
                             : 'bg-[#0B1120] border-[#334155] text-white'
                         }`}
                       >
-                        <option value="School OS">School OS Enquiry</option>
+                        <option value="School OS">Vidyut Enquiry</option>
                         <option value="Custom Software">Custom Software Development</option>
                         <option value="Web Development">Web Application Development</option>
                         <option value="Automation">Business Automation</option>
@@ -1810,7 +1810,7 @@ export const SaasLandingPage: React.FC = () => {
               </span>
             </div>
             <p className={`leading-relaxed max-w-sm ${mutedText}`}>
-              Building practical digital products and custom software solutions, including School OS for modern educational institutions.
+              Building practical digital products and custom software solutions, including Vidyut for modern educational institutions.
             </p>
           </div>
 

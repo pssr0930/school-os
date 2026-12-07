@@ -50,7 +50,7 @@ export const StaffSidebar: React.FC = () => {
       <div className={`h-14 flex items-center border-b border-[#303B4D] gap-2.5 ${isCollapsed ? 'justify-center px-2' : 'px-4'}`}>
         <img 
           src="/pssr-logo.png" 
-          alt="School OS Logo" 
+          alt="Vidyut Logo" 
           className="w-7 h-7 rounded-md object-contain bg-white p-0.5 shrink-0" 
         />
         {!isCollapsed && (
