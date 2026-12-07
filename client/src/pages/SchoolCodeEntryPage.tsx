@@ -6,7 +6,6 @@ import {
   Home,
   AlertCircle,
   X,
-  Sparkles,
   MapPin
 } from 'lucide-react';
 import api from '../services/api';
@@ -181,14 +180,6 @@ export const SchoolCodeEntryPage: React.FC = () => {
         {/* Bottom Footer */}
         <div className="flex items-center justify-between text-[11px] text-slate-400 pt-4 border-t border-slate-800/80">
           <span>© 2026 PSSR Technologies</span>
-          <button
-            type="button"
-            onClick={() => navigate('/agent/login')}
-            className="inline-flex items-center gap-1.5 text-slate-300 hover:text-white transition-colors"
-          >
-            <Sparkles className="w-3.5 h-3.5 text-blue-400" />
-            <span>Agent Portal</span>
-          </button>
         </div>
       </aside>
 

@@ -127,76 +127,47 @@ export const LandingPage: React.FC = () => {
 
   return (
     <div className="min-h-screen flex flex-col lg:flex-row font-sans antialiased">
-      {/* LEFT SCHOOL IDENTITY & CAMPUS INFO PANEL (DEEP NAVY) */}
+      {/* LEFT BRAND PANEL (DEEP NAVY — MATCHING SCHOOL ENTRY PAGE) */}
       <aside className="dark-panel lg:w-[44%] xl:w-[42%] bg-[#0B1528] text-white p-6 sm:p-10 lg:p-12 flex flex-col justify-between border-b lg:border-b-0 lg:border-r border-slate-800">
-        {/* Top Controls */}
-        <div className="flex items-center justify-between gap-4">
-          <button
-            type="button"
-            onClick={() => navigate('/portal')}
-            className="h-8 px-3 rounded border border-slate-700 hover:border-slate-500 text-xs font-medium text-slate-300 hover:text-white inline-flex items-center gap-1.5 transition-colors"
-          >
-            <ArrowLeft className="w-3.5 h-3.5" />
-            <span>Switch School</span>
-          </button>
-
+        {/* Top Brand Wordmark */}
+        <div className="flex items-center justify-between gap-3">
+          <div className="flex items-center gap-3">
+            <span className="font-['Plus_Jakarta_Sans',sans-serif] font-bold text-sm text-white tracking-tight">
+              School OS
+            </span>
+            <span className="text-slate-600">·</span>
+            <span className="text-[11px] text-slate-400">PSSR Technologies</span>
+          </div>
           <span className="text-[11px] font-mono uppercase tracking-wider text-blue-400">
             CODE: {schoolInfo.schoolCode}
           </span>
         </div>
 
-        {/* Center School Crest & Details */}
-        <div className="py-10 lg:py-0 space-y-6 max-w-md">
-          <div className="flex items-center gap-4">
-            <div className="w-16 h-16 rounded-lg bg-white p-2 flex items-center justify-center shrink-0">
-              <img
-                src={schoolInfo.logoUrl}
-                alt={schoolInfo.name}
-                className="w-full h-full object-contain"
-                onError={(e) => {
-                  const target = e.target as HTMLImageElement;
-                  if (!target.src.endsWith('/pssr-logo.png')) {
-                    target.src = '/pssr-logo.png';
-                  } else {
-                    target.style.display = 'none';
-                  }
-                }}
-              />
-            </div>
-            <div className="min-w-0">
-              <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-blue-400 block">
-                Official Digital Campus
-              </span>
-              <h1 className="font-['Plus_Jakarta_Sans',sans-serif] text-2xl sm:text-3xl font-bold tracking-tight text-white leading-tight">
-                {schoolInfo.name}
-              </h1>
-            </div>
+        {/* Centered School OS Logo Presentation */}
+        <div className="py-12 lg:py-0 flex flex-col items-center text-center space-y-5">
+          <div className="w-28 h-28 sm:w-32 sm:h-32 rounded-2xl bg-white p-4 flex items-center justify-center shadow-lg">
+            <img
+              src="/pssr-logo.png"
+              alt="School OS Logo"
+              className="w-full h-full object-contain"
+            />
           </div>
-
-          <p className="text-sm sm:text-base italic text-slate-300 leading-relaxed">
-            &ldquo;{schoolInfo.motto}&rdquo;
-          </p>
-
-          {/* Structured Campus Info */}
-          <div className="pt-4 border-t border-slate-800 space-y-3 text-xs text-slate-300">
-            <div className="flex items-start gap-2.5">
-              <MapPin className="w-4 h-4 text-blue-400 shrink-0 mt-0.5" />
-              <span>{schoolInfo.address}</span>
-            </div>
-            <div className="flex items-center gap-2.5">
-              <Phone className="w-4 h-4 text-blue-400 shrink-0" />
-              <span className="font-mono">{schoolInfo.phone}</span>
-            </div>
-            <div className="flex items-center gap-2.5">
-              <Mail className="w-4 h-4 text-blue-400 shrink-0" />
-              <span>{schoolInfo.email}</span>
-            </div>
+          <div className="space-y-1.5">
+            <span className="text-[11px] font-semibold uppercase tracking-[0.18em] text-blue-400 block">
+              Campus Access Gateway
+            </span>
+            <h1 className="font-['Plus_Jakarta_Sans',sans-serif] text-2xl sm:text-3xl font-bold tracking-tight text-white">
+              School OS
+            </h1>
+            <p className="text-xs text-slate-400">
+              by PSSR Technologies
+            </p>
           </div>
         </div>
 
         {/* Bottom Footer */}
         <div className="flex items-center justify-between text-[11px] text-slate-400 pt-4 border-t border-slate-800/80">
-          <span>Powered by School OS</span>
+          <span>© 2026 PSSR Technologies</span>
           <button
             type="button"
             onClick={() => navigate('/')}
@@ -211,9 +182,14 @@ export const LandingPage: React.FC = () => {
       <main className={`flex-1 flex flex-col justify-between p-6 sm:p-10 lg:p-12 transition-colors ${rightPanelBg}`}>
         {/* Top Utility Bar */}
         <div className="flex items-center justify-between gap-3">
-          <div className={`text-xs font-medium ${subtleText}`}>
-            Campus Entrance Portal
-          </div>
+          <button
+            type="button"
+            onClick={() => navigate('/portal')}
+            className={`h-9 px-3 rounded border text-xs font-medium inline-flex items-center gap-1.5 transition-colors ${surfaceCard} ${mutedText} hover:border-[#2563EB]`}
+          >
+            <ArrowLeft className="w-3.5 h-3.5" />
+            <span>Switch School</span>
+          </button>
 
           <div className="flex items-center gap-2">
             <button
