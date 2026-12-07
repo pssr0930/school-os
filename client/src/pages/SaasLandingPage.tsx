@@ -539,30 +539,22 @@ export const SaasLandingPage: React.FC = () => {
 
       {/* 1. TYPOGRAPHY-LED HERO SECTION */}
       <section id="home" className={`border-b transition-colors ${surfaceWarm}`}>
-        <div className="max-w-[1180px] mx-auto px-5 sm:px-8 pt-14 pb-16 sm:pt-20 sm:pb-20">
-          <div className="max-w-3xl mx-auto text-center space-y-6">
-            {/* Highlighted Vidyut Brand Logo & Wordmark */}
+        <div className="max-w-[1180px] mx-auto px-5 sm:px-8 pt-5 pb-14 sm:pt-7 sm:pb-16">
+          <div className="max-w-3xl mx-auto text-center space-y-5">
+            {/* Highlighted Full Vidyut Logo Lockup */}
             <div className="flex justify-center">
               <div
-                className={`inline-flex items-center gap-4 px-5 py-3 rounded-2xl border shadow-md transition-colors ${
+                className={`inline-flex items-center justify-center px-6 py-4 rounded-2xl border shadow-md transition-colors ${
                   isLight
                     ? 'bg-white border-blue-200/90 shadow-blue-900/5'
                     : 'bg-[#0F172A] border-blue-500/30 shadow-blue-950/40'
                 }`}
               >
-                <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-xl bg-white border border-slate-200 p-1.5 flex items-center justify-center shrink-0">
-                  <img
-                    src="/pssr-logo.png"
-                    alt="Vidyut Logo"
-                    className="w-full h-full object-contain"
-                  />
-                </div>
-                <div className="text-left">
-                  <VidyutWordmark className="h-7 sm:h-9 block" />
-                  <span className={`text-[10px] font-semibold uppercase tracking-[0.18em] block mt-0.5 ${accentText}`}>
-                    Integrated School Management
-                  </span>
-                </div>
+                <img
+                  src={isLight ? '/vidyut-logo-full.png' : '/vidyut-logo-full-white.png'}
+                  alt="Vidyut — Schools, Made Simpler."
+                  className="h-20 sm:h-24 w-auto object-contain select-none"
+                />
               </div>
             </div>
 
