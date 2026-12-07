@@ -524,21 +524,26 @@ export const SaasLandingPage: React.FC = () => {
       <section id="home" className={`border-b transition-colors ${surfaceWarm}`}>
         <div className="max-w-[1180px] mx-auto px-5 sm:px-8 pt-5 pb-14 sm:pt-7 sm:pb-16">
           <div className="max-w-3xl mx-auto text-center space-y-5">
-            {/* Highlighted Full Vidyut Logo Lockup */}
-            <div className="flex justify-center">
+            {/* Highlighted Transparent Vidyut Brand Lockup */}
+            <div className="relative flex flex-col items-center justify-center py-2">
               <div
-                className={`inline-flex items-center justify-center px-6 py-4 rounded-2xl border shadow-md transition-colors ${
-                  isLight
-                    ? 'bg-white border-blue-200/90 shadow-blue-900/5'
-                    : 'bg-[#0F172A] border-blue-500/30 shadow-blue-950/40'
+                aria-hidden="true"
+                className={`pointer-events-none absolute w-72 h-24 rounded-full blur-3xl ${
+                  isLight ? 'bg-blue-500/10' : 'bg-blue-500/20'
                 }`}
-              >
-                <img
-                  src={isLight ? '/vidyut-logo-full.png' : '/vidyut-logo-full-white.png'}
-                  alt="Vidyut — Schools, Made Simpler."
-                  className="h-20 sm:h-24 w-auto object-contain select-none"
-                />
-              </div>
+              />
+              <img
+                src={isLight ? '/vidyut-logo-full.png' : '/vidyut-logo-full-white.png'}
+                alt="Vidyut — Schools, Made Simpler."
+                className="relative h-24 sm:h-28 md:h-32 w-auto object-contain select-none drop-shadow-sm"
+              />
+              <div
+                className={`mt-4 h-0.5 w-20 rounded-full ${
+                  isLight
+                    ? 'bg-gradient-to-r from-transparent via-[#2563EB]/60 to-transparent'
+                    : 'bg-gradient-to-r from-transparent via-blue-400/70 to-transparent'
+                }`}
+              />
             </div>
 
             <h1
