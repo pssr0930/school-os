@@ -458,6 +458,37 @@ html[data-theme="light"] ::-webkit-scrollbar-thumb:hover {
   }
 }
 
+@keyframes vFloatSlow {
+  0%, 100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -8px, 0);
+  }
+}
+
+@keyframes vMarquee {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.v-float-slow {
+  animation: vFloatSlow 5s ease-in-out infinite;
+}
+
+.v-marquee-track {
+  display: flex;
+  width: max-content;
+  animation: vMarquee 32s linear infinite;
+}
+.v-marquee-track:hover {
+  animation-play-state: paused;
+}
+
 @keyframes vPanelSwap {
   from {
     opacity: 0;

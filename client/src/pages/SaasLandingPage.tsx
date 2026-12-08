@@ -679,11 +679,21 @@ export const SaasLandingPage: React.FC = () => {
                 }}
                 className="relative transition-transform duration-200 ease-out"
               >
+                {/* Ambient glow behind showcase frame */}
                 <div
-                  className={`rounded-2xl border overflow-hidden shadow-[0_28px_70px_-15px_rgba(37,99,235,0.22)] ${
-                    isLight ? 'bg-white border-[#CBD5E1]' : 'bg-[#0D1117] border-[#1E293B]'
+                  aria-hidden="true"
+                  className={`pointer-events-none absolute -inset-3 rounded-3xl blur-2xl ${
+                    isLight ? 'bg-blue-500/15' : 'bg-blue-500/25'
                   }`}
-                >
+                />
+
+                {/* Gradient Border Beam */}
+                <div className="relative p-[1.5px] rounded-2xl bg-gradient-to-br from-blue-500/50 via-cyan-400/25 to-indigo-500/40 shadow-[0_28px_70px_-15px_rgba(37,99,235,0.28)]">
+                  <div
+                    className={`rounded-[15px] overflow-hidden ${
+                      isLight ? 'bg-white' : 'bg-[#0D1117]'
+                    }`}
+                  >
                   {/* Browser Chrome */}
                   <div className="h-10 px-4 flex items-center justify-between border-b bg-[#0F172A] border-[#1E293B]">
                     <div className="flex items-center gap-1.5">
@@ -740,6 +750,31 @@ export const SaasLandingPage: React.FC = () => {
                       />
                     </AnimatePresence>
                   </div>
+                  </div>
+                </div>
+
+                {/* Floating Glass KPI Badges */}
+                <div
+                  className={`hidden sm:flex v-float-slow absolute -top-4 -left-4 items-center gap-2 px-3 py-2 rounded-xl border backdrop-blur-md shadow-lg text-xs font-semibold ${
+                    isLight
+                      ? 'bg-white/95 border-[#E2E8F0] text-[#0F172A]'
+                      : 'bg-[#0F172A]/95 border-[#334155] text-white'
+                  }`}
+                >
+                  <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+                  <span>Attendance Synced · 98.4%</span>
+                </div>
+
+                <div
+                  className={`hidden sm:flex v-float-slow absolute -bottom-4 -right-3 items-center gap-2 px-3 py-2 rounded-xl border backdrop-blur-md shadow-lg text-xs font-semibold ${
+                    isLight
+                      ? 'bg-white/95 border-[#E2E8F0] text-[#0F172A]'
+                      : 'bg-[#0F172A]/95 border-[#334155] text-white'
+                  }`}
+                  style={{ animationDelay: '-2.5s' }}
+                >
+                  <Printer className="w-3.5 h-3.5 text-[#2563EB]" />
+                  <span>Dual A4 Receipt · Ready</span>
                 </div>
               </div>
             </div>
@@ -764,6 +799,37 @@ export const SaasLandingPage: React.FC = () => {
                 <p className={`text-xs mt-1 ${subtleText}`}>{item.label}</p>
               </div>
             ))}
+          </div>
+
+          {/* Infinite Capabilities Marquee Ticker */}
+          <div
+            className="mt-8 overflow-hidden select-none"
+            style={{
+              maskImage: 'linear-gradient(to right, transparent, black 10%, black 90%, transparent)',
+              WebkitMaskImage: 'linear-gradient(to right, transparent, black 10%, black 90%, transparent)'
+            }}
+          >
+            <div className={`v-marquee-track gap-6 text-xs font-medium py-1 ${subtleText}`}>
+              {[...Array(2)].map((_, copyIdx) => (
+                <div key={copyIdx} className="flex items-center gap-6 shrink-0">
+                  {[
+                    'Student Admissions & Directory',
+                    'Daily Attendance Registers',
+                    'Dual-Copy A4 Fee Receipts',
+                    'Bulk Parent SMS Broadcasts',
+                    'Class-Wise Fee Structures',
+                    'Role-Based Staff Permissions',
+                    'Multi-Campus Data Isolation',
+                    'Custom Software by PSSR Technologies'
+                  ].map((label) => (
+                    <span key={`${copyIdx}-${label}`} className="inline-flex items-center gap-2 whitespace-nowrap">
+                      <span className="w-1.5 h-1.5 rounded-full bg-[#2563EB]" />
+                      <span>{label}</span>
+                    </span>
+                  ))}
+                </div>
+              ))}
+            </div>
           </div>
         </motion.div>
       </section>
@@ -821,9 +887,18 @@ export const SaasLandingPage: React.FC = () => {
                     </span>
                     <span className={subtleText}>Editable Presets Included</span>
                   </div>
-                  <p className={`text-sm leading-relaxed ${headingText}`}>
-                    &ldquo;{SMS_DEMO_PRESETS[selectedSmsPreset].preview}&rdquo;
-                  </p>
+                  <AnimatePresence mode="wait">
+                    <motion.p
+                      key={selectedSmsPreset}
+                      initial={{ opacity: 0, y: 6 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, y: -4 }}
+                      transition={{ duration: 0.2 }}
+                      className={`text-sm leading-relaxed ${headingText}`}
+                    >
+                      &ldquo;{SMS_DEMO_PRESETS[selectedSmsPreset].preview}&rdquo;
+                    </motion.p>
+                  </AnimatePresence>
                 </div>
               </SpotlightCard>
 
