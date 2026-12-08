@@ -25,8 +25,8 @@ export const CinematicCursorGlow: React.FC = () => {
       style={{ x: springX, y: springY }}
       className={`pointer-events-none fixed top-0 left-0 w-[440px] h-[440px] rounded-full blur-3xl z-10 hidden md:block ${
         isLight
-          ? 'bg-[radial-gradient(circle,rgba(37,99,235,0.08)_0%,rgba(56,189,248,0.03)_45%,transparent_70%)]'
-          : 'bg-[radial-gradient(circle,rgba(59,130,246,0.14)_0%,rgba(56,189,248,0.05)_45%,transparent_70%)]'
+          ? 'bg-[radial-gradient(circle,rgba(37,99,235,0.05)_0%,rgba(56,189,248,0.02)_45%,transparent_70%)]'
+          : 'bg-[radial-gradient(circle,rgba(59,130,246,0.09)_0%,rgba(56,189,248,0.03)_45%,transparent_70%)]'
       }`}
     />
   );

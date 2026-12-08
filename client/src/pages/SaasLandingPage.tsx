@@ -505,7 +505,7 @@ export const SaasLandingPage: React.FC = () => {
                 }));
                 scrollToSection('contact');
               }}
-              className="v-shimmer-btn h-8 px-3.5 rounded-lg bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-xs font-semibold inline-flex items-center gap-1.5 v-press"
+              className="h-8 px-3.5 rounded-lg bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-xs font-semibold inline-flex items-center gap-1.5 v-press shadow-xs"
             >
               <span>Book Demo</span>
               <ArrowRight className="w-3 h-3" />
@@ -607,10 +607,10 @@ export const SaasLandingPage: React.FC = () => {
 
               <h1 className={`font-['Plus_Jakarta_Sans',sans-serif] text-4xl sm:text-5xl lg:text-[52px] font-bold tracking-[-0.03em] leading-[1.06] ${headingText}`}>
                 <span className="block overflow-hidden">
-                  <span className="block v-text-rise v-delay-1">Run your entire school</span>
+                  <span className="block v-text-rise v-delay-1">Unified School Operations.</span>
                 </span>
                 <span className="block overflow-hidden">
-                  <span className={`block v-text-rise v-delay-2 ${accentText}`}>from one calm workspace.</span>
+                  <span className={`block v-text-rise v-delay-2 ${accentText}`}>Built for Clarity.</span>
                 </span>
               </h1>
 
@@ -629,10 +629,10 @@ export const SaasLandingPage: React.FC = () => {
                     }));
                     scrollToSection('contact');
                   }}
-                  className="v-shimmer-btn group h-11 inline-flex items-center gap-2 px-6 bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-sm font-semibold rounded-xl v-press shadow-lg shadow-blue-600/20"
+                  className="group h-11 inline-flex items-center gap-2 px-6 bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-sm font-semibold rounded-xl v-press shadow-sm"
                 >
-                  <span>Book a Free School Demo</span>
-                  <ArrowRight className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-1" />
+                  <span>Schedule a Live Demo</span>
+                  <ArrowRight className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-0.5" />
                 </button>
 
                 <button
@@ -752,30 +752,6 @@ export const SaasLandingPage: React.FC = () => {
                   </div>
                   </div>
                 </div>
-
-                {/* Floating Glass KPI Badges */}
-                <div
-                  className={`hidden sm:flex v-float-slow absolute -top-4 -left-4 items-center gap-2 px-3 py-2 rounded-xl border backdrop-blur-md shadow-lg text-xs font-semibold ${
-                    isLight
-                      ? 'bg-white/95 border-[#E2E8F0] text-[#0F172A]'
-                      : 'bg-[#0F172A]/95 border-[#334155] text-white'
-                  }`}
-                >
-                  <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-                  <span>Attendance Synced · 98.4%</span>
-                </div>
-
-                <div
-                  className={`hidden sm:flex v-float-slow absolute -bottom-4 -right-3 items-center gap-2 px-3 py-2 rounded-xl border backdrop-blur-md shadow-lg text-xs font-semibold ${
-                    isLight
-                      ? 'bg-white/95 border-[#E2E8F0] text-[#0F172A]'
-                      : 'bg-[#0F172A]/95 border-[#334155] text-white'
-                  }`}
-                  style={{ animationDelay: '-2.5s' }}
-                >
-                  <Printer className="w-3.5 h-3.5 text-[#2563EB]" />
-                  <span>Dual A4 Receipt · Ready</span>
-                </div>
               </div>
             </div>
           </div>
@@ -783,8 +759,8 @@ export const SaasLandingPage: React.FC = () => {
           {/* 4-Column Proof Strip */}
           <div className={`mt-14 rounded-2xl border grid grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 lg:divide-x ${
             isLight
-              ? 'bg-white/90 border-[#E2E8F0] divide-[#E2E8F0]'
-              : 'bg-[#0F172A]/80 border-[#1E293B] divide-[#1E293B]'
+              ? 'bg-white/95 border-[#E2E8F0] divide-[#E2E8F0] shadow-xs'
+              : 'bg-[#0F172A]/90 border-[#1E293B] divide-[#1E293B]'
           }`}>
             {[
               { stat: 'LKG – 10', label: 'Complete Grade Coverage' },
@@ -799,37 +775,6 @@ export const SaasLandingPage: React.FC = () => {
                 <p className={`text-xs mt-1 ${subtleText}`}>{item.label}</p>
               </div>
             ))}
-          </div>
-
-          {/* Infinite Capabilities Marquee Ticker */}
-          <div
-            className="mt-8 overflow-hidden select-none"
-            style={{
-              maskImage: 'linear-gradient(to right, transparent, black 10%, black 90%, transparent)',
-              WebkitMaskImage: 'linear-gradient(to right, transparent, black 10%, black 90%, transparent)'
-            }}
-          >
-            <div className={`v-marquee-track gap-6 text-xs font-medium py-1 ${subtleText}`}>
-              {[...Array(2)].map((_, copyIdx) => (
-                <div key={copyIdx} className="flex items-center gap-6 shrink-0">
-                  {[
-                    'Student Admissions & Directory',
-                    'Daily Attendance Registers',
-                    'Dual-Copy A4 Fee Receipts',
-                    'Bulk Parent SMS Broadcasts',
-                    'Class-Wise Fee Structures',
-                    'Role-Based Staff Permissions',
-                    'Multi-Campus Data Isolation',
-                    'Custom Software by PSSR Technologies'
-                  ].map((label) => (
-                    <span key={`${copyIdx}-${label}`} className="inline-flex items-center gap-2 whitespace-nowrap">
-                      <span className="w-1.5 h-1.5 rounded-full bg-[#2563EB]" />
-                      <span>{label}</span>
-                    </span>
-                  ))}
-                </div>
-              ))}
-            </div>
           </div>
         </motion.div>
       </section>
@@ -1179,7 +1124,7 @@ export const SaasLandingPage: React.FC = () => {
                     setEnquiryForm((prev) => ({ ...prev, enquiryType: 'Custom Software' }));
                     scrollToSection('contact');
                   }}
-                  className="v-shimmer-btn h-10 w-full bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-sm font-semibold rounded-xl inline-flex items-center justify-center gap-2 v-press"
+                  className="h-10 w-full bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-sm font-semibold rounded-xl inline-flex items-center justify-center gap-2 v-press"
                 >
                   <span>Request Custom Quote</span>
                   <ArrowRight className="w-4 h-4" />
@@ -1447,7 +1392,7 @@ export const SaasLandingPage: React.FC = () => {
                       <button
                         type="submit"
                         disabled={isSubmittingEnquiry}
-                        className="v-shimmer-btn h-10 px-6 bg-[#2563EB] hover:bg-[#1D4ED8] disabled:opacity-50 text-white text-sm font-semibold rounded-xl inline-flex items-center justify-center gap-2 v-press"
+                        className="h-10 px-6 bg-[#2563EB] hover:bg-[#1D4ED8] disabled:opacity-50 text-white text-sm font-semibold rounded-xl inline-flex items-center justify-center gap-2 v-press"
                       >
                         <span>{isSubmittingEnquiry ? 'Submitting...' : 'Submit Enquiry'}</span>
                         <ArrowRight className="w-4 h-4" />
