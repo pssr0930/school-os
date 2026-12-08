@@ -2,8 +2,8 @@ import React, { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
 
 /**
- * Original abstract Three.js architectural sculpture for the VIDYUT Hero.
- * Represents modular school systems converging into precision order.
+ * Custom geometric architectural composition for the VIDYUT Hero.
+ * Precision dimensional planes, calibrated hairlines, and controlled electric amber accents.
  * Respects prefers-reduced-motion and falls back cleanly if WebGL is unavailable.
  */
 export const HeroCanvas3D: React.FC = () => {
@@ -30,7 +30,7 @@ export const HeroCanvas3D: React.FC = () => {
       return;
     }
 
-    const width = container.clientWidth || 600;
+    const width = container.clientWidth || 560;
     const height = container.clientHeight || 520;
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     renderer.setSize(width, height);
@@ -39,132 +39,124 @@ export const HeroCanvas3D: React.FC = () => {
     container.appendChild(renderer.domElement);
 
     const scene = new THREE.Scene();
-    const camera = new THREE.PerspectiveCamera(42, width / height, 0.1, 100);
-    camera.position.set(0, 0.3, 8.2);
+    const camera = new THREE.PerspectiveCamera(36, width / height, 0.1, 100);
+    camera.position.set(1.2, 0.7, 9.2);
+    camera.lookAt(0, 0, 0);
 
-    const group = new THREE.Group();
-    scene.add(group);
+    const root = new THREE.Group();
+    root.rotation.y = -0.34;
+    root.rotation.x = 0.14;
+    scene.add(root);
 
-    // Subtle directional & ambient lighting
-    const ambientLight = new THREE.AmbientLight(0xf4f0e7, 0.55);
-    scene.add(ambientLight);
+    // Calibrated architectural lighting
+    const ambient = new THREE.AmbientLight(0xf4f0e7, 0.45);
+    scene.add(ambient);
 
-    const keyLight = new THREE.DirectionalLight(0xf0a928, 1.35);
-    keyLight.position.set(4, 5, 6);
+    const keyLight = new THREE.DirectionalLight(0xf4f0e7, 1.15);
+    keyLight.position.set(5, 7, 6);
     scene.add(keyLight);
 
-    const rimLight = new THREE.DirectionalLight(0xf4f0e7, 0.6);
-    rimLight.position.set(-5, -3, 4);
-    scene.add(rimLight);
+    const amberRim = new THREE.DirectionalLight(0xf0a928, 1.45);
+    amberRim.position.set(-5, 2, 4);
+    scene.add(amberRim);
 
     const disposables: Array<{ dispose: () => void }> = [];
 
-    // 1. Precision steel-grey wireframe outer lattice
-    const outerGeo = new THREE.IcosahedronGeometry(2.35, 1);
-    const outerEdges = new THREE.EdgesGeometry(outerGeo);
-    const outerMat = new THREE.LineBasicMaterial({
-      color: 0x303438,
-      transparent: true,
-      opacity: 0.75
-    });
-    const outerMesh = new THREE.LineSegments(outerEdges, outerMat);
-    group.add(outerMesh);
-    disposables.push(outerGeo, outerEdges, outerMat);
-
-    // 2. Central architectural core (graphite + subtle amber accent ring)
-    const coreGeo = new THREE.OctahedronGeometry(1.15, 0);
-    const coreMat = new THREE.MeshStandardMaterial({
+    const slabMatDark = new THREE.MeshStandardMaterial({
       color: 0x191c1f,
-      metalness: 0.65,
-      roughness: 0.35
+      metalness: 0.45,
+      roughness: 0.55
     });
-    const coreMesh = new THREE.Mesh(coreGeo, coreMat);
-    group.add(coreMesh);
-    disposables.push(coreGeo, coreMat);
-
-    const coreWireGeo = new THREE.EdgesGeometry(coreGeo);
-    const coreWireMat = new THREE.LineBasicMaterial({
+    const slabMatDeep = new THREE.MeshStandardMaterial({
+      color: 0x111315,
+      metalness: 0.5,
+      roughness: 0.45
+    });
+    const borderMat = new THREE.LineBasicMaterial({
+      color: 0x34383a,
+      transparent: true,
+      opacity: 0.9
+    });
+    const amberBorderMat = new THREE.LineBasicMaterial({
       color: 0xf0a928,
       transparent: true,
       opacity: 0.85
     });
-    const coreWire = new THREE.LineSegments(coreWireGeo, coreWireMat);
-    coreWire.scale.setScalar(1.015);
-    group.add(coreWire);
-    disposables.push(coreWireGeo, coreWireMat);
-
-    // 3. Three calibrated orbital rings representing connected operations
-    const ringGeo = new THREE.TorusGeometry(2.85, 0.014, 12, 96);
-    const ringMat = new THREE.MeshBasicMaterial({
-      color: 0xf0a928,
-      transparent: true,
-      opacity: 0.42
+    const amberBarMat = new THREE.MeshBasicMaterial({
+      color: 0xf0a928
     });
-    const ring1 = new THREE.Mesh(ringGeo, ringMat);
-    ring1.rotation.x = Math.PI * 0.36;
-    ring1.rotation.y = Math.PI * 0.14;
-    group.add(ring1);
-
-    const ring2Geo = new THREE.TorusGeometry(3.35, 0.01, 12, 96);
-    const ring2Mat = new THREE.MeshBasicMaterial({
+    const ivoryBarMat = new THREE.MeshBasicMaterial({
       color: 0xf4f0e7,
       transparent: true,
-      opacity: 0.2
+      opacity: 0.65
     });
-    const ring2 = new THREE.Mesh(ring2Geo, ring2Mat);
-    ring2.rotation.x = -Math.PI * 0.28;
-    ring2.rotation.y = -Math.PI * 0.22;
-    group.add(ring2);
-    disposables.push(ringGeo, ringMat, ring2Geo, ring2Mat);
 
-    // 4. Precision satellite nodes around the core
-    const nodeGeo = new THREE.BoxGeometry(0.14, 0.14, 0.14);
-    const nodeMatAmber = new THREE.MeshStandardMaterial({
-      color: 0xf0a928,
-      metalness: 0.4,
-      roughness: 0.3
-    });
-    const nodeMatIvory = new THREE.MeshStandardMaterial({
-      color: 0xf4f0e7,
-      metalness: 0.3,
-      roughness: 0.4
-    });
-    disposables.push(nodeGeo, nodeMatAmber, nodeMatIvory);
+    disposables.push(slabMatDark, slabMatDeep, borderMat, amberBorderMat, amberBarMat, ivoryBarMat);
 
-    const nodePositions: Array<[number, number, number]> = [
-      [2.45, 0.85, 0.4],
-      [-2.35, -0.95, 0.6],
-      [1.1, -2.15, -0.7],
-      [-1.35, 2.05, -0.5],
-      [0.3, 2.55, 0.9],
-      [-0.45, -2.45, 0.8]
+    // Three stepped architectural planes representing unified institutional structure
+    const planesSpec = [
+      { w: 3.1, h: 3.9, d: 0.14, x: -0.55, y: 0.25, z: -0.85, amberEdge: false },
+      { w: 3.1, h: 3.9, d: 0.14, x: 0.05, y: -0.05, z: 0.0, amberEdge: true },
+      { w: 3.1, h: 3.9, d: 0.14, x: 0.65, y: -0.35, z: 0.85, amberEdge: false }
     ];
 
-    const nodes = nodePositions.map(([x, y, z], idx) => {
-      const m = new THREE.Mesh(nodeGeo, idx % 2 === 0 ? nodeMatAmber : nodeMatIvory);
-      m.position.set(x, y, z);
-      group.add(m);
-      return m;
+    const planes: THREE.Group[] = planesSpec.map((spec, idx) => {
+      const planeGroup = new THREE.Group();
+      planeGroup.position.set(spec.x, spec.y, spec.z);
+
+      const boxGeo = new THREE.BoxGeometry(spec.w, spec.h, spec.d);
+      const mesh = new THREE.Mesh(boxGeo, idx === 1 ? slabMatDeep : slabMatDark);
+      planeGroup.add(mesh);
+
+      const edgesGeo = new THREE.EdgesGeometry(boxGeo);
+      const edges = new THREE.LineSegments(edgesGeo, spec.amberEdge ? amberBorderMat : borderMat);
+      planeGroup.add(edges);
+
+      disposables.push(boxGeo, edgesGeo);
+      root.add(planeGroup);
+      return planeGroup;
     });
 
-    let targetMouseX = 0;
-    let targetMouseY = 0;
-    let currentMouseX = 0;
-    let currentMouseY = 0;
+    // Precision horizontal datum bars across the central plane
+    const datumBars = [
+      { w: 1.9, h: 0.045, d: 0.04, x: -0.3, y: 1.15, z: 0.1, mat: amberBarMat },
+      { w: 1.25, h: 0.03, d: 0.04, x: -0.62, y: 0.85, z: 0.1, mat: ivoryBarMat },
+      { w: 2.2, h: 0.03, d: 0.04, x: 0.5, y: -0.95, z: 0.95, mat: amberBarMat }
+    ];
+    datumBars.forEach((b) => {
+      const geo = new THREE.BoxGeometry(b.w, b.h, b.d);
+      const mesh = new THREE.Mesh(geo, b.mat);
+      mesh.position.set(b.x, b.y, b.z);
+      root.add(mesh);
+      disposables.push(geo);
+    });
+
+    // Architectural coordinate frame around composition
+    const frameGeo = new THREE.EdgesGeometry(new THREE.BoxGeometry(5.2, 5.2, 2.8));
+    const frameLines = new THREE.LineSegments(
+      frameGeo,
+      new THREE.LineBasicMaterial({ color: 0x34383a, transparent: true, opacity: 0.35 })
+    );
+    root.add(frameLines);
+    disposables.push(frameGeo);
+
+    let targetX = 0;
+    let targetY = 0;
+    let currX = 0;
+    let currY = 0;
 
     const handlePointerMove = (e: PointerEvent) => {
       if (reducedMotion || e.pointerType !== 'mouse') return;
       const nx = (e.clientX / window.innerWidth) * 2 - 1;
       const ny = (e.clientY / window.innerHeight) * 2 - 1;
-      targetMouseX = nx * 0.28;
-      targetMouseY = ny * 0.2;
+      targetX = nx * 0.14;
+      targetY = ny * 0.1;
     };
-
     window.addEventListener('pointermove', handlePointerMove, { passive: true });
 
     const handleResize = () => {
       if (!container) return;
-      const w = container.clientWidth || 600;
+      const w = container.clientWidth || 560;
       const h = container.clientHeight || 520;
       camera.aspect = w / h;
       camera.updateProjectionMatrix();
@@ -172,7 +164,6 @@ export const HeroCanvas3D: React.FC = () => {
     };
     window.addEventListener('resize', handleResize);
 
-    // Render initial frame immediately
     renderer.render(scene, camera);
 
     let rafId = 0;
@@ -183,21 +174,14 @@ export const HeroCanvas3D: React.FC = () => {
       rafId = requestAnimationFrame(animate);
       const t = clock.getElapsedTime();
 
-      currentMouseX += (targetMouseX - currentMouseX) * 0.045;
-      currentMouseY += (targetMouseY - currentMouseY) * 0.045;
+      currX += (targetX - currX) * 0.04;
+      currY += (targetY - currY) * 0.04;
 
-      group.rotation.y = t * 0.12 + currentMouseX;
-      group.rotation.x = Math.sin(t * 0.25) * 0.08 - currentMouseY;
+      root.rotation.y = -0.34 + currX + Math.sin(t * 0.35) * 0.03;
+      root.rotation.x = 0.14 - currY + Math.cos(t * 0.28) * 0.02;
 
-      coreMesh.rotation.y = -t * 0.22;
-      coreWire.rotation.y = -t * 0.22;
-      ring1.rotation.z = t * 0.09;
-      ring2.rotation.z = -t * 0.07;
-
-      nodes.forEach((node, i) => {
-        node.rotation.x = t * 0.4 + i;
-        node.rotation.y = t * 0.3 + i;
-      });
+      planes[0].position.z = -0.85 + Math.sin(t * 0.6) * 0.04;
+      planes[2].position.z = 0.85 - Math.sin(t * 0.6) * 0.04;
 
       renderer.render(scene, camera);
     };
@@ -218,11 +202,13 @@ export const HeroCanvas3D: React.FC = () => {
   if (webglFailed) {
     return (
       <div
-        className="flex h-full w-full items-center justify-center rounded-lg border border-[#303438] bg-[#191C1F]/60"
+        className="relative flex h-[360px] sm:h-[440px] lg:h-[520px] w-full items-center justify-center border border-[#34383A] bg-[#191C1F]"
         aria-hidden="true"
       >
-        <div className="h-44 w-44 rounded-full border border-[#F0A928]/40 flex items-center justify-center">
-          <div className="h-24 w-24 rotate-45 border border-[#F4F0E7]/30" />
+        <div className="relative h-64 w-52 border border-[#F0A928]/70 bg-[#111315]">
+          <div className="absolute -left-5 -top-5 h-64 w-52 border border-[#34383A]" />
+          <div className="absolute left-6 top-8 h-1 w-24 bg-[#F0A928]" />
+          <div className="absolute left-6 top-12 h-0.5 w-16 bg-[#F4F0E7]/40" />
         </div>
       </div>
     );
@@ -231,7 +217,7 @@ export const HeroCanvas3D: React.FC = () => {
   return (
     <div
       ref={containerRef}
-      className="h-[340px] sm:h-[420px] lg:h-[520px] w-full select-none"
+      className="h-[340px] sm:h-[440px] lg:h-[520px] w-full select-none"
       aria-hidden="true"
     />
   );

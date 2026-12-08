@@ -4,13 +4,20 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 
 gsap.registerPlugin(ScrollTrigger);
 
-const FRAGMENTS = [
-  { label: 'Admissions', code: '01', x: -58, y: -36, rot: -11 },
-  { label: 'Attendance', code: '02', x: 64, y: -44, rot: 9 },
-  { label: 'Fee Ledgers', code: '03', x: -72, y: 24, rot: 8 },
-  { label: 'Payments', code: '04', x: 56, y: 38, rot: -12 },
-  { label: 'Staff Access', code: '05', x: -34, y: 58, rot: 6 },
-  { label: 'Analytics', code: '06', x: 42, y: -12, rot: -7 }
+const PILLARS = [
+  { code: '01', title: 'Single Source of Truth', detail: 'Student, class, attendance, and fee records live in one institutional database.' },
+  { code: '02', title: 'Role-Defined Portals', detail: 'Dedicated workspaces for School Administrators and Teachers without overlap.' },
+  { code: '03', title: 'Calm Daily Execution', detail: 'Every workflow is stripped down to essential actions—zero administrative clutter.' },
+  { code: '04', title: 'Built for Continuity', detail: 'Academic years, fee ledgers, and attendance history remain structured year after year.' }
+];
+
+const NODES = [
+  { code: '01', label: 'Admissions', x: -46, y: -28, rot: -8 },
+  { code: '02', label: 'Attendance', x: 52, y: -32, rot: 7 },
+  { code: '03', label: 'Fee Structure', x: -54, y: 22, rot: 6 },
+  { code: '04', label: 'Payments', x: 48, y: 30, rot: -9 },
+  { code: '05', label: 'Staff Roles', x: -24, y: 40, rot: 5 },
+  { code: '06', label: 'Analytics', x: 30, y: -14, rot: -5 }
 ];
 
 export const BrandStorySection: React.FC = () => {
@@ -25,17 +32,17 @@ export const BrandStorySection: React.FC = () => {
     mm.add('(prefers-reduced-motion: no-preference)', () => {
       const ctx = gsap.context(() => {
         gsap.fromTo(
-          '.story-reveal',
-          { opacity: 0, y: 28 },
+          '.philosophy-reveal',
+          { opacity: 0, y: 18 },
           {
             opacity: 1,
             y: 0,
-            duration: 0.75,
-            stagger: 0.12,
-            ease: 'power3.out',
+            duration: 0.45,
+            stagger: 0.05,
+            ease: 'power2.out',
             scrollTrigger: {
               trigger: el,
-              start: 'top 78%',
+              start: 'top 92%',
               once: true
             }
           }
@@ -43,20 +50,20 @@ export const BrandStorySection: React.FC = () => {
 
         const tl = gsap.timeline({
           scrollTrigger: {
-            trigger: '.story-canvas',
-            start: 'top 82%',
-            end: 'center 42%',
-            scrub: 0.9
+            trigger: '.philosophy-matrix',
+            start: 'top 84%',
+            end: 'center 45%',
+            scrub: 0.8
           }
         });
 
         tl.fromTo(
-          '.story-node',
+          '.philosophy-node',
           {
-            x: (index: number) => FRAGMENTS[index]?.x || 0,
-            y: (index: number) => FRAGMENTS[index]?.y || 0,
-            rotation: (index: number) => FRAGMENTS[index]?.rot || 0,
-            opacity: 0.45
+            x: (i: number) => NODES[i]?.x || 0,
+            y: (i: number) => NODES[i]?.y || 0,
+            rotation: (i: number) => NODES[i]?.rot || 0,
+            opacity: 0.4
           },
           {
             x: 0,
@@ -66,11 +73,6 @@ export const BrandStorySection: React.FC = () => {
             stagger: 0.05,
             ease: 'power2.out'
           }
-        ).fromTo(
-          '.story-connector',
-          { scaleX: 0, opacity: 0 },
-          { scaleX: 1, opacity: 1, stagger: 0.06, ease: 'power2.out' },
-          '<0.15'
         );
       }, el);
 
@@ -82,62 +84,70 @@ export const BrandStorySection: React.FC = () => {
 
   return (
     <section
-      id="platform"
+      id="philosophy"
       ref={sectionRef}
-      className="relative border-b border-[#303438] bg-[#191C1F] py-24 lg:py-36 text-[#F4F0E7]"
+      className="border-b border-[#34383A] bg-[#111315] py-24 lg:py-36 text-[#F4F0E7]"
     >
-      <div className="mx-auto max-w-[1280px] px-6 lg:px-10">
-        <div className="grid grid-cols-1 gap-14 lg:grid-cols-12 lg:items-center">
-          {/* Narrative Copy */}
-          <div className="lg:col-span-5 space-y-6">
-            <p className="story-reveal text-xs font-semibold uppercase tracking-[0.22em] text-[#F0A928]">
-              From Fragmented to Connected
+      <div className="mx-auto max-w-[1320px] px-6 lg:px-12">
+        {/* Editorial Top Header */}
+        <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 border-b border-[#34383A] pb-14">
+          <div className="lg:col-span-7">
+            <p className="philosophy-reveal font-mono text-[11px] uppercase tracking-[0.24em] text-[#F0A928]">
+              02 / VIDYUT Philosophy
             </p>
-            <h2 className="story-reveal text-3xl font-semibold tracking-[-0.025em] text-[#F4F0E7] sm:text-5xl lg:leading-[1.08]">
-              Every school operation, aligned in one architecture.
+            <h2 className="philosophy-reveal mt-5 font-display text-4xl font-semibold tracking-[-0.03em] text-[#F4F0E7] sm:text-5xl lg:text-6xl lg:leading-[1.04]">
+              Simplicity is an
+              <br />
+              architectural decision.
             </h2>
-            <p className="story-reveal text-base leading-relaxed text-[#F4F0E7]/72">
-              Most institutions operate across disconnected registers, spreadsheets, and ad-hoc
-              messages. As your school grows, administrative friction multiplies.
-            </p>
-            <p className="story-reveal text-base leading-relaxed text-[#F4F0E7]/72">
-              VIDYUT brings student records, daily attendance, fee structures, payment tracking, and
-              staff permissions into a single coherent system — giving leadership clarity without
-              complexity.
-            </p>
           </div>
 
-          {/* Scroll-Driven Geometric Convergence */}
+          <div className="lg:col-span-5 lg:self-end">
+            <p className="philosophy-reveal text-base leading-relaxed text-[#A6A7A3]">
+              Technology inside a school should never demand a dedicated IT department to operate.
+              VIDYUT is engineered so principals, accountants, and teachers see only what matters
+              to their daily work.
+            </p>
+          </div>
+        </div>
+
+        {/* Lower Split: 4 Editorial Principles + Scroll-Aligned Matrix */}
+        <div className="mt-14 grid grid-cols-1 gap-14 lg:grid-cols-12 lg:items-center">
+          <div className="lg:col-span-5 divide-y divide-[#34383A] border-t border-b border-[#34383A]">
+            {PILLARS.map((pillar) => (
+              <div key={pillar.code} className="philosophy-reveal py-5 flex gap-5">
+                <span className="font-mono text-xs text-[#F0A928] pt-0.5">{pillar.code}</span>
+                <div>
+                  <h3 className="font-display text-base font-medium text-[#F4F0E7]">
+                    {pillar.title}
+                  </h3>
+                  <p className="mt-1.5 text-sm leading-relaxed text-[#A6A7A3]">{pillar.detail}</p>
+                </div>
+              </div>
+            ))}
+          </div>
+
           <div className="lg:col-span-7">
-            <div className="story-canvas relative rounded-lg border border-[#303438] bg-[#111315] p-6 sm:p-10">
-              <div className="mb-6 flex items-center justify-between border-b border-[#303438] pb-4">
-                <span className="font-mono text-[11px] uppercase tracking-[0.18em] text-[#F4F0E7]/60">
-                  Operational Architecture
+            <div className="philosophy-matrix border border-[#34383A] bg-[#191C1F] p-6 sm:p-10">
+              <div className="mb-6 flex items-center justify-between border-b border-[#34383A] pb-4">
+                <span className="font-mono text-[11px] uppercase tracking-[0.2em] text-[#A6A7A3]">
+                  System Convergence
                 </span>
-                <span className="font-mono text-[11px] text-[#F0A928]">Unified Workspace</span>
+                <span className="font-mono text-[11px] text-[#F0A928]">6 Core Modules</span>
               </div>
 
-              <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
-                {FRAGMENTS.map((item) => (
+              <div className="grid grid-cols-2 sm:grid-cols-3 border-t border-l border-[#34383A]">
+                {NODES.map((node) => (
                   <div
-                    key={item.code}
-                    className="story-node relative rounded-md border border-[#303438] bg-[#191C1F] p-5"
+                    key={node.code}
+                    className="philosophy-node border-r border-b border-[#34383A] bg-[#111315] p-5 sm:p-6"
                   >
-                    <div className="flex items-center justify-between">
-                      <span className="font-mono text-[11px] font-semibold text-[#F0A928]">
-                        {item.code}
-                      </span>
-                      <span className="h-1.5 w-1.5 rounded-full bg-[#F0A928]" />
-                    </div>
-                    <p className="mt-5 text-sm font-medium text-[#F4F0E7]">{item.label}</p>
-                    <div className="story-connector mt-3 h-px w-full origin-left bg-[#F0A928]/45" />
+                    <span className="font-mono text-[11px] text-[#F0A928]">{node.code}</span>
+                    <p className="mt-6 font-display text-sm font-medium text-[#F4F0E7]">
+                      {node.label}
+                    </p>
                   </div>
                 ))}
-              </div>
-
-              <div className="mt-6 flex items-center justify-between border-t border-[#303438] pt-4 text-xs text-[#F4F0E7]/60">
-                <span>Single institutional database</span>
-                <span className="font-mono text-[#F4F0E7]/85">Admin + Staff Portals</span>
               </div>
             </div>
           </div>

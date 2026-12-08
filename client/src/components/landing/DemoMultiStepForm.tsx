@@ -177,16 +177,16 @@ export const DemoMultiStepForm: React.FC = () => {
   }
 
   return (
-    <div className="rounded-lg border border-[#303438] bg-[#191C1F] p-6 sm:p-10">
+    <div className="border border-[#34383A] bg-[#111315] p-6 sm:p-10">
       {/* Progress Indicator */}
       <div className="mb-8" aria-label="Form progress">
-        <div className="grid grid-cols-4 gap-2">
+        <div className="grid grid-cols-4 gap-3">
           {STEPS.map((item) => {
             const isActive = step === item.number;
             const isComplete = step > item.number;
             return (
               <div key={item.number} className="space-y-2">
-                <div className="h-1 w-full rounded-full bg-[#303438] overflow-hidden">
+                <div className="h-[2px] w-full bg-[#34383A] overflow-hidden">
                   <motion.div
                     initial={false}
                     animate={{ width: isComplete || isActive ? '100%' : '0%' }}
@@ -200,7 +200,7 @@ export const DemoMultiStepForm: React.FC = () => {
                       ? 'text-[#F0A928]'
                       : isComplete
                         ? 'text-[#F4F0E7]/85'
-                        : 'text-[#F4F0E7]/45'
+                        : 'text-[#A6A7A3]/60'
                   }`}
                 >
                   <span className="font-mono mr-1">0{item.number}</span>
@@ -457,9 +457,9 @@ export const DemoMultiStepForm: React.FC = () => {
               key="next-step-btn"
               type="button"
               onClick={handleNext}
-              className="inline-flex h-10 items-center gap-2 rounded-md bg-[#F0A928] px-5 text-xs font-semibold text-[#111315] transition-colors hover:bg-[#f4b747] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F0A928]"
+              className="inline-flex h-11 items-center gap-2.5 bg-[#F0A928] px-6 font-mono text-xs font-semibold uppercase tracking-[0.14em] text-[#111315] transition-colors hover:bg-[#f4b747] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F0A928]"
             >
-              <span>Next</span>
+              <span>Next Step</span>
               <ArrowRight className="h-3.5 w-3.5" />
             </MagneticButton>
           ) : (
@@ -467,7 +467,7 @@ export const DemoMultiStepForm: React.FC = () => {
               key="submit-demo-btn"
               type="submit"
               disabled={isSubmitting}
-              className="inline-flex h-10 items-center gap-2 rounded-md bg-[#F0A928] px-6 text-xs font-semibold text-[#111315] transition-colors hover:bg-[#f4b747] disabled:opacity-60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F0A928]"
+              className="inline-flex h-11 items-center gap-2.5 bg-[#F0A928] px-7 font-mono text-xs font-semibold uppercase tracking-[0.14em] text-[#111315] transition-colors hover:bg-[#f4b747] disabled:opacity-60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F0A928]"
             >
               <span>{isSubmitting ? 'Submitting...' : 'Request a Personalised Demo'}</span>
               {!isSubmitting && <ArrowRight className="h-3.5 w-3.5" />}

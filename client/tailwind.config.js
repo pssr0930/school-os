@@ -7,7 +7,8 @@ export default {
   theme: {
     extend: {
       fontFamily: {
-        sans: ["'Plus Jakarta Sans'", "'Inter'", '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+        display: ["'Space Grotesk'", "'Inter'", 'sans-serif'],
+        sans: ["'Inter'", "'Plus Jakarta Sans'", '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
         mono: ["'JetBrains Mono'", 'monospace'],
       },
       colors: {
