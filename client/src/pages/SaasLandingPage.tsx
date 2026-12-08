@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { motion, useScroll, useTransform } from 'framer-motion';
 import {
   ArrowRight,
   Maximize2,
@@ -27,6 +28,7 @@ import { ThemeToggle } from '../components/ThemeToggle';
 import { VidyutWordmark } from '../components/VidyutWordmark';
 import { ScrollProgressBar } from '../components/ScrollProgressBar';
 import { SpotlightCard } from '../components/SpotlightCard';
+import { CinematicCursorGlow } from '../components/CinematicCursorGlow';
 
 interface CarouselSlide {
   number: string;
@@ -183,6 +185,14 @@ const Reveal: React.FC<{ children: React.ReactNode; className?: string }> = ({
 export const SaasLandingPage: React.FC = () => {
   const navigate = useNavigate();
   const { isLight } = useTheme();
+  const heroRef = useRef<HTMLElement | null>(null);
+  const { scrollYProgress: heroScroll } = useScroll({
+    target: heroRef,
+    offset: ['start start', 'end start']
+  });
+  const heroY = useTransform(heroScroll, [0, 1], [0, -56]);
+  const heroScale = useTransform(heroScroll, [0, 1], [1, 0.93]);
+  const heroOpacity = useTransform(heroScroll, [0, 0.9], [1, 0.18]);
 
   // Scroll state for subtle sticky navbar transition
   const [hasScrolled, setHasScrolled] = useState(false);
@@ -404,11 +414,12 @@ export const SaasLandingPage: React.FC = () => {
 
   return (
     <div
-      className={`min-h-screen font-sans antialiased overflow-x-clip transition-colors ${
+      className={`min-h-screen font-sans antialiased overflow-x-clip transition-colors relative ${
         isLight ? 'bg-[#F8FAFC] text-[#0F172A]' : 'bg-[#0B1120] text-[#F8FAFC]'
       }`}
     >
       <ScrollProgressBar />
+      <CinematicCursorGlow />
       {/* STICKY NAVIGATION BAR */}
       <header
         className={`sticky top-0 z-40 transition-all duration-200 ${
@@ -453,7 +464,11 @@ export const SaasLandingPage: React.FC = () => {
                   >
                     {item.label}
                     {isActive && (
-                      <span className="absolute bottom-0 left-3 right-3 h-[2px] bg-[#2563EB]" />
+                      <motion.span
+                        layoutId="nav-active-pill"
+                        transition={{ type: 'spring', stiffness: 360, damping: 30 }}
+                        className="absolute bottom-0 left-3 right-3 h-[2px] bg-[#2563EB]"
+                      />
                     )}
                   </button>
                 );
@@ -465,7 +480,7 @@ export const SaasLandingPage: React.FC = () => {
             <button
               type="button"
               onClick={() => navigate('/portal')}
-              className="h-9 inline-flex items-center gap-2 px-4 text-[13px] font-semibold text-white bg-[#2563EB] hover:bg-[#1D4ED8] rounded transition-colors"
+              className="v-shimmer-btn h-9 inline-flex items-center gap-2 px-4 text-[13px] font-semibold text-white bg-[#2563EB] hover:bg-[#1D4ED8] rounded v-press"
             >
               <LogIn className="w-3.5 h-3.5" />
               <span>School Login</span>
@@ -524,23 +539,37 @@ export const SaasLandingPage: React.FC = () => {
       </header>
 
       {/* 1. TYPOGRAPHY-LED HERO SECTION */}
-      <section id="home" className={`relative overflow-hidden border-b transition-colors ${surfaceWarm}`}>
-        {/* Atmospheric Drifting Aurora Backdrop */}
+      <section ref={heroRef} id="home" className={`relative overflow-hidden border-b transition-colors ${surfaceWarm}`}>
+        {/* Subtle Architectural Grid + Atmospheric Drifting Aurora Backdrop */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 opacity-[0.35]"
+          style={{
+            backgroundImage: isLight
+              ? 'radial-gradient(rgba(15, 23, 42, 0.08) 1px, transparent 1px)'
+              : 'radial-gradient(rgba(148, 163, 184, 0.12) 1px, transparent 1px)',
+            backgroundSize: '28px 28px',
+            maskImage: 'radial-gradient(ellipse 75% 75% at 50% 35%, black 35%, transparent 100%)'
+          }}
+        />
         <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
           <div
-            className={`v-aura-drift absolute -top-24 left-1/2 -translate-x-1/2 w-[560px] h-[260px] rounded-full blur-3xl ${
-              isLight ? 'bg-blue-500/10' : 'bg-blue-500/20'
+            className={`v-aura-drift absolute -top-24 left-1/2 -translate-x-1/2 w-[620px] h-[280px] rounded-full blur-3xl ${
+              isLight ? 'bg-blue-500/12' : 'bg-blue-500/22'
             }`}
           />
           <div
-            className={`v-aura-drift absolute top-24 left-1/3 w-[320px] h-[200px] rounded-full blur-3xl ${
-              isLight ? 'bg-cyan-400/10' : 'bg-cyan-500/10'
+            className={`v-aura-drift absolute top-24 left-1/3 w-[340px] h-[220px] rounded-full blur-3xl ${
+              isLight ? 'bg-cyan-400/10' : 'bg-cyan-500/12'
             }`}
             style={{ animationDelay: '-4s' }}
           />
         </div>
 
-        <div className="relative max-w-[1180px] mx-auto px-5 sm:px-8 pt-5 pb-14 sm:pt-7 sm:pb-16">
+        <motion.div
+          style={{ y: heroY, scale: heroScale, opacity: heroOpacity }}
+          className="relative max-w-[1180px] mx-auto px-5 sm:px-8 pt-5 pb-14 sm:pt-7 sm:pb-16 will-change-transform"
+        >
           <div className="max-w-3xl mx-auto text-center space-y-5">
             {/* Highlighted Transparent Vidyut Brand Lockup */}
             <div className="relative flex flex-col items-center justify-center py-2 v-text-rise">
@@ -608,7 +637,7 @@ export const SaasLandingPage: React.FC = () => {
               </button>
             </div>
           </div>
-        </div>
+        </motion.div>
       </section>
 
       {/* 2. WHAT IS VIDYUT? */}
@@ -1192,7 +1221,14 @@ export const SaasLandingPage: React.FC = () => {
             </div>
 
             {/* Carousel Main Frame (55-60% width for balanced viewing) */}
-            <div className="max-w-2xl mx-auto" style={{ perspective: '1200px' }}>
+            <motion.div
+              initial={{ opacity: 0, y: 44, scale: 0.94 }}
+              whileInView={{ opacity: 1, y: 0, scale: 1 }}
+              viewport={{ once: true, amount: 0.2 }}
+              transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
+              className="max-w-2xl mx-auto"
+              style={{ perspective: '1200px' }}
+            >
               <div
                 onMouseEnter={() => setIsCarouselHovered(true)}
                 onMouseLeave={(e) => {
@@ -1275,7 +1311,7 @@ export const SaasLandingPage: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setLightboxIndex(currentSlide)}
-                  className={`h-9 px-4 rounded border text-xs font-semibold inline-flex items-center gap-2 shrink-0 transition-colors ${
+                  className={`h-9 px-4 rounded border text-xs font-semibold inline-flex items-center gap-2 shrink-0 v-press ${
                     isLight
                       ? 'border-[#CBD5E1] bg-white hover:border-[#2563EB] text-[#0F172A]'
                       : 'border-[#334155] bg-[#0F172A] hover:border-[#60A5FA] text-[#F8FAFC]'
@@ -1285,7 +1321,7 @@ export const SaasLandingPage: React.FC = () => {
                   <span>View Full Screen</span>
                 </button>
               </div>
-            </div>
+            </motion.div>
           </Reveal>
         </div>
       </section>
