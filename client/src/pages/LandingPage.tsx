@@ -143,7 +143,7 @@ export const LandingPage: React.FC = () => {
         </div>
 
         {/* Centered Vidyut Logo Presentation */}
-        <div className="py-12 lg:py-0 flex flex-col items-center text-center space-y-5">
+        <div className="py-12 lg:py-0 flex flex-col items-center text-center space-y-5 v-text-rise">
           <img
             src="/vidyut-logo-full-white.png"
             alt="Vidyut — Schools, Made Simpler."
@@ -223,12 +223,12 @@ export const LandingPage: React.FC = () => {
         </div>
 
         {/* Centered Role Selection */}
-        <div className="w-full max-w-lg mx-auto py-10 space-y-7">
+        <div className="w-full max-w-lg mx-auto py-10 space-y-7 v-page-enter">
           <div className="space-y-1.5">
-            <span className="text-xs font-semibold uppercase tracking-[0.16em] text-[#2563EB] block">
+            <span className="text-xs font-semibold uppercase tracking-[0.16em] text-[#2563EB] block v-text-rise">
               Select Your Portal
             </span>
-            <h2 className={`font-['Plus_Jakarta_Sans',sans-serif] text-2xl sm:text-3xl font-bold tracking-tight ${headingText}`}>
+            <h2 className={`font-['Plus_Jakarta_Sans',sans-serif] text-2xl sm:text-3xl font-bold tracking-tight v-text-rise v-delay-1 ${headingText}`}>
               Sign in to {schoolInfo.name}
             </h2>
           </div>
@@ -238,7 +238,7 @@ export const LandingPage: React.FC = () => {
             <button
               type="button"
               onClick={() => navigate('/admin/login')}
-              className="w-full p-4 sm:p-5 bg-[#2563EB] hover:bg-[#1D4ED8] text-white rounded-lg flex items-center justify-between transition-colors shadow-xs"
+              className="group w-full p-4 sm:p-5 bg-[#2563EB] hover:bg-[#1D4ED8] text-white rounded-lg flex items-center justify-between shadow-xs v-card-rise v-delay-2 v-card-hover v-press"
             >
               <div className="flex items-center gap-4">
                 <div className="w-11 h-11 rounded bg-white/15 flex items-center justify-center shrink-0">
@@ -250,14 +250,14 @@ export const LandingPage: React.FC = () => {
                   </span>
                 </div>
               </div>
-              <ArrowRight className="w-5 h-5 text-white/90 shrink-0" />
+              <ArrowRight className="w-5 h-5 text-white/90 shrink-0 transition-transform duration-200 group-hover:translate-x-1" />
             </button>
 
             {/* Staff / Teacher Login */}
             <button
               type="button"
               onClick={() => navigate('/staff/login')}
-              className={`w-full p-4 sm:p-5 rounded-lg border flex items-center justify-between transition-colors ${surfaceCard} hover:border-[#2563EB]`}
+              className={`group w-full p-4 sm:p-5 rounded-lg border flex items-center justify-between v-card-rise v-delay-3 v-card-hover v-press ${surfaceCard} hover:border-[#2563EB]`}
             >
               <div className="flex items-center gap-4">
                 <div className={`w-11 h-11 rounded border flex items-center justify-center shrink-0 ${isLight ? 'bg-white border-[#E2E8F0]' : 'bg-[#1E293B] border-[#334155]'}`}>
@@ -269,7 +269,7 @@ export const LandingPage: React.FC = () => {
                   </span>
                 </div>
               </div>
-              <ArrowRight className={`w-5 h-5 shrink-0 ${subtleText}`} />
+              <ArrowRight className={`w-5 h-5 shrink-0 transition-transform duration-200 group-hover:translate-x-1 ${subtleText}`} />
             </button>
           </div>
 

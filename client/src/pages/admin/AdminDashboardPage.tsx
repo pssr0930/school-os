@@ -28,6 +28,7 @@ import {
 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useTheme } from '../../context/ThemeContext';
+import { AnimatedNumber } from '../../components/AnimatedNumber';
 
 // CLEAN SVG DONUT CHART COMPONENT
 const AttendanceDonutChart: React.FC<{ 
@@ -178,13 +179,13 @@ export const AdminDashboardPage: React.FC = () => {
         {/* 1. HEADER BAR */}
         <div className="flex items-center justify-between pb-1">
           <div>
-            <h1 className="text-xl font-semibold text-[#F3F4F6] tracking-tight">Dashboard</h1>
-            <p className="text-xs text-[#9CA3AF] mt-0.5">
+            <h1 className="text-xl font-semibold text-[#F3F4F6] tracking-tight v-text-rise">Dashboard</h1>
+            <p className="text-xs text-[#9CA3AF] mt-0.5 v-text-rise v-delay-1">
               {new Date().toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}
             </p>
           </div>
 
-          <div className="flex items-center gap-2.5">
+          <div className="flex items-center gap-2.5 v-text-rise v-delay-2">
             <div className="h-9 flex items-center gap-2 bg-[#1F2937] border border-[#303B4D] px-3 rounded-lg text-xs">
               <Calendar className="w-3.5 h-3.5 text-[#9CA3AF]" />
               <input
@@ -198,7 +199,7 @@ export const AdminDashboardPage: React.FC = () => {
             <button
               onClick={handleGenerateAiInsights}
               disabled={isAiLoading}
-              className="h-9 flex items-center gap-2 px-3.5 bg-[#1F2937] hover:bg-gray-700 border border-[#303B4D] text-[#F3F4F6] text-xs font-medium rounded-lg transition-colors"
+              className="h-9 flex items-center gap-2 px-3.5 bg-[#1F2937] hover:bg-gray-700 border border-[#303B4D] text-[#F3F4F6] text-xs font-medium rounded-lg v-press"
             >
               <Sparkles className="w-3.5 h-3.5 text-blue-400" />
               <span>{isAiLoading ? 'Analyzing...' : 'AI Insights'}</span>
@@ -209,42 +210,50 @@ export const AdminDashboardPage: React.FC = () => {
         {/* 2. FOUR UNIFORM SUMMARY CARDS */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 items-stretch">
           {/* Card 1: Total Students */}
-          <div className="bg-[#1F2937] border border-[#303B4D] rounded-lg p-5 flex flex-col justify-between">
+          <div className="bg-[#1F2937] border border-[#303B4D] rounded-lg p-5 flex flex-col justify-between v-card-rise v-delay-1 v-card-hover">
             <div className="flex items-center justify-between">
               <p className="text-xs font-medium text-[#9CA3AF]">Total Students</p>
               <GraduationCap className="w-4 h-4 text-[#9CA3AF]" />
             </div>
-            <p className="text-2xl font-semibold text-[#F3F4F6] tabular-nums mt-2">{totalStudents}</p>
+            <p className="text-2xl font-semibold text-[#F3F4F6] tabular-nums mt-2">
+              <AnimatedNumber value={totalStudents} />
+            </p>
             <p className="text-xs text-[#9CA3AF] mt-1">Enrolled headcount</p>
           </div>
 
           {/* Card 2: Teaching Staff */}
-          <div className="bg-[#1F2937] border border-[#303B4D] rounded-lg p-5 flex flex-col justify-between">
+          <div className="bg-[#1F2937] border border-[#303B4D] rounded-lg p-5 flex flex-col justify-between v-card-rise v-delay-2 v-card-hover">
             <div className="flex items-center justify-between">
               <p className="text-xs font-medium text-[#9CA3AF]">Teaching Staff</p>
               <Users className="w-4 h-4 text-[#9CA3AF]" />
             </div>
-            <p className="text-2xl font-semibold text-[#F3F4F6] tabular-nums mt-2">{totalTeachers}</p>
+            <p className="text-2xl font-semibold text-[#F3F4F6] tabular-nums mt-2">
+              <AnimatedNumber value={totalTeachers} />
+            </p>
             <p className="text-xs text-[#9CA3AF] mt-1">Active faculty</p>
           </div>
 
           {/* Card 3: Today's Fee Collection */}
-          <div className="bg-[#1F2937] border border-[#303B4D] rounded-lg p-5 flex flex-col justify-between">
+          <div className="bg-[#1F2937] border border-[#303B4D] rounded-lg p-5 flex flex-col justify-between v-card-rise v-delay-3 v-card-hover">
             <div className="flex items-center justify-between">
               <p className="text-xs font-medium text-[#9CA3AF]">Today's Collection</p>
               <IndianRupee className="w-4 h-4 text-[#9CA3AF]" />
             </div>
-            <p className="text-2xl font-semibold text-[#F3F4F6] tabular-nums mt-2">₹ {todayTotalCollection.toLocaleString('en-IN')}</p>
+            <p className="text-2xl font-semibold text-[#F3F4F6] tabular-nums mt-2">
+              <AnimatedNumber value={todayTotalCollection} prefix="₹ " />
+            </p>
             <p className="text-xs text-[#9CA3AF] mt-1">Daily receipts</p>
           </div>
 
           {/* Card 4: Attendance Rate */}
-          <div className="bg-[#1F2937] border border-[#303B4D] rounded-lg p-5 flex flex-col justify-between">
+          <div className="bg-[#1F2937] border border-[#303B4D] rounded-lg p-5 flex flex-col justify-between v-card-rise v-delay-4 v-card-hover">
             <div className="flex items-center justify-between">
               <p className="text-xs font-medium text-[#9CA3AF]">Attendance Rate</p>
               <TrendingUp className="w-4 h-4 text-[#9CA3AF]" />
             </div>
-            <p className="text-2xl font-semibold text-[#F3F4F6] tabular-nums mt-2">{todayAttendancePct}%</p>
+            <p className="text-2xl font-semibold text-[#F3F4F6] tabular-nums mt-2">
+              <AnimatedNumber value={todayAttendancePct} suffix="%" />
+            </p>
             <p className="text-xs text-[#9CA3AF] mt-1">Overall daily</p>
           </div>
         </div>

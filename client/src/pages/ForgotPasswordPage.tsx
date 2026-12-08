@@ -13,8 +13,8 @@ export const ForgotPasswordPage: React.FC = () => {
 
   return (
     <div className="min-h-screen bg-[#111827] text-[#F3F4F6] flex flex-col justify-center items-center p-6">
-      <div className="w-full max-w-md">
-        <div className="text-center mb-8">
+      <div className="w-full max-w-md v-page-enter">
+        <div className="text-center mb-8 v-text-rise">
           <div className="inline-flex items-center justify-center p-2 rounded-lg bg-white shadow-md mb-3">
             <img 
               src="/pssr-logo.png" 

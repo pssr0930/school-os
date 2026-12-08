@@ -370,6 +370,162 @@ html[data-theme="light"] ::-webkit-scrollbar-thumb:hover {
   }
 }
 
+/* ==========================================================================
+   Vidyut Motion System (Awwwards-grade, Compositor-only, Reduced-Motion Safe)
+   ========================================================================== */
+:root {
+  --v-ease-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --v-ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes vPageEnter {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 10px, 0);
+    filter: blur(3px);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+    filter: blur(0);
+  }
+}
+
+@keyframes vTextRise {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0);
+    filter: blur(5px);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+    filter: blur(0);
+  }
+}
+
+@keyframes vCardRise {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 12px, 0) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes vPanelSwap {
+  from {
+    opacity: 0;
+    transform: translate3d(8px, 0, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes vAlertIn {
+  from {
+    opacity: 0;
+    transform: translate3d(0, -6px, 0) scale(0.99);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes vModalBackdrop {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes vModalPanel {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 12px, 0) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.v-page-enter {
+  animation: vPageEnter 320ms var(--v-ease-expo) both;
+}
+
+.v-text-rise {
+  animation: vTextRise 480ms var(--v-ease-expo) both;
+}
+
+.v-card-rise {
+  animation: vCardRise 380ms var(--v-ease-expo) both;
+}
+
+.v-panel-swap {
+  animation: vPanelSwap 240ms var(--v-ease-expo) both;
+}
+
+.v-alert-in {
+  animation: vAlertIn 220ms var(--v-ease-expo) both;
+}
+
+.v-modal-backdrop {
+  animation: vModalBackdrop 180ms ease-out both;
+}
+
+.v-modal-panel {
+  animation: vModalPanel 260ms var(--v-ease-expo) both;
+}
+
+.v-delay-1 { animation-delay: 50ms; }
+.v-delay-2 { animation-delay: 100ms; }
+.v-delay-3 { animation-delay: 150ms; }
+.v-delay-4 { animation-delay: 200ms; }
+.v-delay-5 { animation-delay: 250ms; }
+.v-delay-6 { animation-delay: 300ms; }
+
+.v-press {
+  transition: transform 120ms var(--v-ease-spring), background-color 160ms ease, border-color 160ms ease, color 160ms ease, box-shadow 200ms ease;
+}
+.v-press:active:not(:disabled) {
+  transform: scale(0.975);
+}
+
+.v-card-hover {
+  transition: transform 220ms var(--v-ease-expo), border-color 200ms ease, box-shadow 220ms ease, background-color 200ms ease;
+}
+.v-card-hover:hover {
+  transform: translate3d(0, -2px, 0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .v-page-enter,
+  .v-text-rise,
+  .v-card-rise,
+  .v-panel-swap,
+  .v-alert-in,
+  .v-modal-backdrop,
+  .v-modal-panel {
+    animation: none !important;
+  }
+  .v-press,
+  .v-card-hover {
+    transition: none !important;
+  }
+  .v-press:active:not(:disabled),
+  .v-card-hover:hover {
+    transform: none !important;
+  }
+}
+
 /* Custom Scrollbar styling */
 ::-webkit-scrollbar {
   width: 6px;

@@ -47,11 +47,11 @@ export const Modal: React.FC<ModalProps> = ({
   };
 
   const modalContent = (
-    <div className="fixed inset-0 z-[99999] flex items-center justify-center p-2 sm:p-4 bg-black/75 backdrop-blur-xs transition-all overflow-y-auto">
+    <div className="fixed inset-0 z-[99999] flex items-center justify-center p-2 sm:p-4 bg-black/75 backdrop-blur-sm overflow-y-auto v-modal-backdrop">
       {/* Full screen backdrop click handler */}
       <div className="fixed inset-0" onClick={onClose} />
 
-      <div className={`relative bg-[#1F2937] text-[#F3F4F6] rounded-xl shadow-2xl border border-[#303B4D] w-full ${widthClasses[maxWidth]} overflow-hidden animate-in fade-in zoom-in-95 duration-150 my-2 sm:my-8 z-10`}>
+      <div className={`relative bg-[#1F2937] text-[#F3F4F6] rounded-xl shadow-2xl border border-[#303B4D] w-full ${widthClasses[maxWidth]} overflow-hidden v-modal-panel my-2 sm:my-8 z-10`}>
         <div className="flex items-center justify-between px-4 sm:px-6 py-3.5 border-b border-[#303B4D] bg-[#243244]">
           <h3 className="text-sm sm:text-base font-semibold text-[#F3F4F6] leading-tight">{title}</h3>
           <button

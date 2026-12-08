@@ -17,6 +17,7 @@ import {
   Sparkles
 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
+import { AnimatedNumber } from '../../components/AnimatedNumber';
 
 export const StaffDashboardPage: React.FC = () => {
   const { user, school, hasPermission } = useAuth();
@@ -98,7 +99,7 @@ export const StaffDashboardPage: React.FC = () => {
         {/* 2. METRIC CARDS */}
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
           {/* Assigned Role */}
-          <div className="bg-[#1F2937] p-4 rounded-lg border border-[#303B4D] flex items-center justify-between">
+          <div className="bg-[#1F2937] p-4 rounded-lg border border-[#303B4D] flex items-center justify-between v-card-rise v-delay-1 v-card-hover">
             <div>
               <p className="text-[10px] font-medium text-[#9CA3AF] uppercase tracking-wider">Role</p>
               <p className="text-xl font-semibold text-[#F3F4F6] font-mono mt-0.5 uppercase">{user?.role || 'TEACHER'}</p>
@@ -109,10 +110,12 @@ export const StaffDashboardPage: React.FC = () => {
           </div>
 
           {/* Enrolled Students */}
-          <div className="bg-[#1F2937] p-4 rounded-lg border border-[#303B4D] flex items-center justify-between">
+          <div className="bg-[#1F2937] p-4 rounded-lg border border-[#303B4D] flex items-center justify-between v-card-rise v-delay-2 v-card-hover">
             <div>
               <p className="text-[10px] font-medium text-[#9CA3AF] uppercase tracking-wider">Students</p>
-              <p className="text-2xl font-semibold text-[#F3F4F6] font-mono mt-0.5 tabular-nums">{totalStudentsCount}</p>
+              <p className="text-2xl font-semibold text-[#F3F4F6] mt-0.5 tabular-nums">
+                <AnimatedNumber value={totalStudentsCount} />
+              </p>
             </div>
             <div className="w-9 h-9 rounded-md bg-[#243244] border border-[#303B4D] text-blue-400 flex items-center justify-center shrink-0">
               <GraduationCap className="w-4 h-4" />
@@ -120,10 +123,12 @@ export const StaffDashboardPage: React.FC = () => {
           </div>
 
           {/* Active Teaching Staff */}
-          <div className="bg-[#1F2937] p-4 rounded-lg border border-[#303B4D] flex items-center justify-between">
+          <div className="bg-[#1F2937] p-4 rounded-lg border border-[#303B4D] flex items-center justify-between v-card-rise v-delay-3 v-card-hover">
             <div>
               <p className="text-[10px] font-medium text-[#9CA3AF] uppercase tracking-wider">Teachers</p>
-              <p className="text-2xl font-semibold text-[#F3F4F6] font-mono mt-0.5 tabular-nums">{totalTeachersCount}</p>
+              <p className="text-2xl font-semibold text-[#F3F4F6] mt-0.5 tabular-nums">
+                <AnimatedNumber value={totalTeachersCount} />
+              </p>
             </div>
             <div className="w-9 h-9 rounded-md bg-[#243244] border border-[#303B4D] text-purple-400 flex items-center justify-center shrink-0">
               <Users className="w-4 h-4" />
@@ -131,7 +136,7 @@ export const StaffDashboardPage: React.FC = () => {
           </div>
 
           {/* Attendance Cutoff */}
-          <div className="bg-[#1F2937] p-4 rounded-lg border border-[#303B4D] flex items-center justify-between">
+          <div className="bg-[#1F2937] p-4 rounded-lg border border-[#303B4D] flex items-center justify-between v-card-rise v-delay-4 v-card-hover">
             <div>
               <p className="text-[10px] font-medium text-[#9CA3AF] uppercase tracking-wider">Cutoff Time</p>
               <p className="text-xl font-semibold text-[#F3F4F6] font-mono mt-0.5">{school?.attendanceCutoffTime || '10:30 AM'}</p>

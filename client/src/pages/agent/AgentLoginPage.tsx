@@ -51,9 +51,9 @@ export const AgentLoginPage: React.FC = () => {
         </Link>
       </div>
 
-      <div className="w-full max-w-md space-y-6">
+      <div className="w-full max-w-md space-y-6 v-page-enter">
         {/* Header Logo & Title */}
-        <div className="text-center space-y-3">
+        <div className="text-center space-y-3 v-text-rise">
           <div className="inline-flex items-center justify-center p-2 rounded-lg bg-white shadow-md mb-1">
             <img 
               src="/pssr-logo.png" 

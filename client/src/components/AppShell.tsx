@@ -98,7 +98,9 @@ export const AppShell: React.FC = () => {
             </div>
           )}
 
-          <Outlet />
+          <div key={location.pathname} className="v-page-enter">
+            <Outlet />
+          </div>
         </main>
       </div>
     </div>

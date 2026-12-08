@@ -155,7 +155,7 @@ export const SchoolCodeEntryPage: React.FC = () => {
         </div>
 
         {/* Centered Vidyut Logo Presentation */}
-        <div className="py-12 lg:py-0 flex flex-col items-center text-center space-y-5">
+        <div className="py-12 lg:py-0 flex flex-col items-center text-center space-y-5 v-text-rise">
           <img
             src="/vidyut-logo-full-white.png"
             alt="Vidyut — Schools, Made Simpler."
@@ -199,9 +199,9 @@ export const SchoolCodeEntryPage: React.FC = () => {
         </div>
 
         {/* Centered Form Workspace */}
-        <div className="w-full max-w-md mx-auto py-10 space-y-7">
+        <div className="w-full max-w-md mx-auto py-10 space-y-7 v-page-enter">
           <div>
-            <h2 className={`font-['Plus_Jakarta_Sans',sans-serif] text-2xl font-bold tracking-tight ${headingText}`}>
+            <h2 className={`font-['Plus_Jakarta_Sans',sans-serif] text-2xl font-bold tracking-tight v-text-rise ${headingText}`}>
               Enter Your School Code
             </h2>
           </div>

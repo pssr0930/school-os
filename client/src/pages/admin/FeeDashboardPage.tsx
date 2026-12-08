@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
+import { AnimatedNumber } from '../../components/AnimatedNumber';
 import api from '../../services/api';
 import { 
   TrendingUp, 
@@ -153,14 +154,14 @@ export const FeeDashboardPage: React.FC = () => {
       {/* 1. Page Header & Actions */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h1 className="text-xl font-semibold text-[#F3F4F6] tracking-tight">Fee Dashboard</h1>
-          <p className="text-xs text-[#9CA3AF] mt-0.5">Fee collection, outstanding balances and revenue analytics.</p>
+          <h1 className="text-xl font-semibold text-[#F3F4F6] tracking-tight v-text-rise">Fee Dashboard</h1>
+          <p className="text-xs text-[#9CA3AF] mt-0.5 v-text-rise v-delay-1">Fee collection, outstanding balances and revenue analytics.</p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2.5">
+        <div className="flex flex-wrap items-center gap-2.5 v-text-rise v-delay-2">
           <button
             onClick={() => navigate(`${basePath}/fees/structure`)}
-            className="flex items-center gap-2 px-3.5 py-2 bg-[#1F2937] hover:bg-gray-700 text-[#F3F4F6] text-xs font-medium rounded-lg border border-[#303B4D] transition-colors"
+            className="flex items-center gap-2 px-3.5 py-2 bg-[#1F2937] hover:bg-gray-700 text-[#F3F4F6] text-xs font-medium rounded-lg border border-[#303B4D] v-press"
           >
             <CreditCard className="w-3.5 h-3.5 text-[#9CA3AF]" />
             <span>Fee Structures</span>
@@ -168,7 +169,7 @@ export const FeeDashboardPage: React.FC = () => {
 
           <button
             onClick={() => navigate(`${basePath}/payments`)}
-            className="flex items-center gap-2 px-3.5 py-2 bg-blue-600 hover:bg-blue-500 text-white text-xs font-medium rounded-lg transition-colors"
+            className="flex items-center gap-2 px-3.5 py-2 bg-blue-600 hover:bg-blue-500 text-white text-xs font-medium rounded-lg v-press"
           >
             <Receipt className="w-3.5 h-3.5" />
             <span>Record Fee Payment</span>
@@ -177,7 +178,7 @@ export const FeeDashboardPage: React.FC = () => {
       </div>
 
       {statusMsg && (
-        <div className="p-3 rounded-lg bg-[#1F2937] border border-[#303B4D] text-xs text-[#F3F4F6] flex items-center gap-2.5">
+        <div className="p-3 rounded-lg bg-[#1F2937] border border-[#303B4D] text-xs text-[#F3F4F6] flex items-center gap-2.5 v-alert-in">
           <CheckCircle2 className="w-4 h-4 text-[#22C55E] shrink-0" />
           <span>{statusMsg}</span>
         </div>
@@ -186,14 +187,14 @@ export const FeeDashboardPage: React.FC = () => {
       {/* 2. Four Financial Summary Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {/* Card 1: Total Revenue Collected */}
-        <div className="bg-[#1F2937] border border-[#303B4D] rounded-lg p-5 flex flex-col justify-between">
+        <div className="bg-[#1F2937] border border-[#303B4D] rounded-lg p-5 flex flex-col justify-between v-card-rise v-delay-1 v-card-hover">
           <div>
             <div className="flex items-center justify-between">
               <span className="text-xs font-medium text-[#9CA3AF]">Total Revenue Collected</span>
               <Receipt className="w-4 h-4 text-[#9CA3AF]" />
             </div>
             <div className="text-2xl font-semibold text-[#F3F4F6] tabular-nums mt-2">
-              ₹ {isLoading ? '...' : (metrics?.totalCollected || 0).toLocaleString()}
+              {isLoading ? '...' : <AnimatedNumber value={metrics?.totalCollected || 0} prefix="₹ " />}
             </div>
           </div>
           <div className="mt-3 text-xs text-[#9CA3AF] flex items-center justify-between">
@@ -206,14 +207,14 @@ export const FeeDashboardPage: React.FC = () => {
         </div>
 
         {/* Card 2: Outstanding Dues */}
-        <div className="bg-[#1F2937] border border-[#303B4D] rounded-lg p-5 flex flex-col justify-between">
+        <div className="bg-[#1F2937] border border-[#303B4D] rounded-lg p-5 flex flex-col justify-between v-card-rise v-delay-2 v-card-hover">
           <div>
             <div className="flex items-center justify-between">
               <span className="text-xs font-medium text-[#9CA3AF]">Outstanding Dues</span>
               <AlertCircle className="w-4 h-4 text-[#EF4444]" />
             </div>
             <div className="text-2xl font-semibold text-[#EF4444] tabular-nums mt-2">
-              ₹ {isLoading ? '...' : (metrics?.totalOutstanding || 0).toLocaleString()}
+              {isLoading ? '...' : <AnimatedNumber value={metrics?.totalOutstanding || 0} prefix="₹ " />}
             </div>
           </div>
           <div className="mt-3 text-xs text-[#9CA3AF]">
@@ -222,14 +223,14 @@ export const FeeDashboardPage: React.FC = () => {
         </div>
 
         {/* Card 3: Total School Fee Target */}
-        <div className="bg-[#1F2937] border border-[#303B4D] rounded-lg p-5 flex flex-col justify-between">
+        <div className="bg-[#1F2937] border border-[#303B4D] rounded-lg p-5 flex flex-col justify-between v-card-rise v-delay-3 v-card-hover">
           <div>
             <div className="flex items-center justify-between">
               <span className="text-xs font-medium text-[#9CA3AF]">Total School Fee Target</span>
               <PieChart className="w-4 h-4 text-[#9CA3AF]" />
             </div>
             <div className="text-2xl font-semibold text-[#F3F4F6] tabular-nums mt-2">
-              ₹ {isLoading ? '...' : (metrics?.totalPackageDue || 0).toLocaleString()}
+              {isLoading ? '...' : <AnimatedNumber value={metrics?.totalPackageDue || 0} prefix="₹ " />}
             </div>
           </div>
           <div className="mt-3 text-xs text-[#9CA3AF] flex items-center justify-between">
@@ -239,14 +240,14 @@ export const FeeDashboardPage: React.FC = () => {
         </div>
 
         {/* Card 4: Fee Concessions Granted */}
-        <div className="bg-[#1F2937] border border-[#303B4D] rounded-lg p-5 flex flex-col justify-between">
+        <div className="bg-[#1F2937] border border-[#303B4D] rounded-lg p-5 flex flex-col justify-between v-card-rise v-delay-4 v-card-hover">
           <div>
             <div className="flex items-center justify-between">
               <span className="text-xs font-medium text-[#9CA3AF]">Total Concessions</span>
               <Users className="w-4 h-4 text-[#9CA3AF]" />
             </div>
             <div className="text-2xl font-semibold text-[#F3F4F6] tabular-nums mt-2">
-              ₹ {isLoading ? '...' : (metrics?.totalConcessions || 0).toLocaleString()}
+              {isLoading ? '...' : <AnimatedNumber value={metrics?.totalConcessions || 0} prefix="₹ " />}
             </div>
           </div>
           <div className="mt-3 text-xs text-[#9CA3AF]">

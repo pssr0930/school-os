@@ -525,7 +525,7 @@ export const SaasLandingPage: React.FC = () => {
         <div className="max-w-[1180px] mx-auto px-5 sm:px-8 pt-5 pb-14 sm:pt-7 sm:pb-16">
           <div className="max-w-3xl mx-auto text-center space-y-5">
             {/* Highlighted Transparent Vidyut Brand Lockup */}
-            <div className="relative flex flex-col items-center justify-center py-2">
+            <div className="relative flex flex-col items-center justify-center py-2 v-text-rise">
               <div
                 aria-hidden="true"
                 className={`pointer-events-none absolute w-72 h-24 rounded-full blur-3xl ${
@@ -547,35 +547,35 @@ export const SaasLandingPage: React.FC = () => {
             </div>
 
             <h1
-              className={`font-['Plus_Jakarta_Sans',sans-serif] text-4xl sm:text-5xl lg:text-[58px] font-bold tracking-[-0.03em] leading-[1.08] ${headingText}`}
+              className={`font-['Plus_Jakarta_Sans',sans-serif] text-4xl sm:text-5xl lg:text-[58px] font-bold tracking-[-0.03em] leading-[1.08] v-text-rise v-delay-1 ${headingText}`}
             >
               A better way to manage your school.
             </h1>
 
             <p
-              className={`font-['Plus_Jakarta_Sans',sans-serif] text-lg sm:text-xl font-medium ${accentText}`}
+              className={`font-['Plus_Jakarta_Sans',sans-serif] text-lg sm:text-xl font-medium v-text-rise v-delay-2 ${accentText}`}
             >
               Less paperwork. More clarity. Everything connected.
             </p>
 
-            <p className={`text-base sm:text-[17px] leading-[1.7] max-w-2xl mx-auto ${mutedText}`}>
+            <p className={`text-base sm:text-[17px] leading-[1.7] max-w-2xl mx-auto v-text-rise v-delay-3 ${mutedText}`}>
               Vidyut is an integrated school management platform designed to simplify everyday school operations, from student records and attendance to fee collection, professional receipts and parent communication.
             </p>
 
-            <div className="flex flex-wrap items-center justify-center gap-3.5 pt-2">
+            <div className="flex flex-wrap items-center justify-center gap-3.5 pt-2 v-text-rise v-delay-4">
               <button
                 type="button"
                 onClick={() => scrollToSection('showcase')}
-                className="h-11 inline-flex items-center gap-2 px-6 bg-[#0F172A] hover:bg-[#0B1120] text-white text-sm font-semibold rounded transition-colors"
+                className="group h-11 inline-flex items-center gap-2 px-6 bg-[#0F172A] hover:bg-[#0B1120] text-white text-sm font-semibold rounded v-press"
               >
                 <span>Explore Vidyut</span>
-                <ArrowRight className="w-4 h-4" />
+                <ArrowRight className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-0.5" />
               </button>
 
               <button
                 type="button"
                 onClick={() => scrollToSection('contact')}
-                className={`h-11 inline-flex items-center gap-2 px-6 border text-sm font-medium rounded transition-colors ${
+                className={`h-11 inline-flex items-center gap-2 px-6 border text-sm font-medium rounded v-press ${
                   isLight
                     ? 'bg-white hover:bg-[#EFECE6] text-[#0F172A] border-[#CBD5E1]'
                     : 'bg-[#0F172A] hover:bg-[#1E293B] text-[#F8FAFC] border-[#3C4752]'

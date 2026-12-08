@@ -434,13 +434,14 @@ export const SmsCampaignPage: React.FC = () => {
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3">
-          {smsPresets.map((preset) => {
+          {smsPresets.map((preset, idx) => {
             const Icon = PRESET_ICON_MAP[preset.id] || Bookmark;
+            const delayClass = idx < 6 ? `v-delay-${idx + 1}` : '';
             return (
               <div
                 key={preset.id}
                 onClick={() => applyPreset(preset)}
-                className="p-3.5 rounded-lg border border-[#303B4D] bg-[#243244] hover:bg-gray-700/60 cursor-pointer transition-colors flex flex-col justify-between space-y-2 group"
+                className={`p-3.5 rounded-lg border border-[#303B4D] bg-[#243244] hover:bg-gray-700/60 cursor-pointer flex flex-col justify-between space-y-2 group v-card-rise ${delayClass} v-card-hover v-press`}
               >
                 <div className="flex items-center justify-between gap-2">
                   <div className="flex items-center gap-1.5 min-w-0">

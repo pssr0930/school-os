@@ -137,7 +137,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({ defaultRole }) => {
         </div>
 
         {/* Center Vidyut & School Identity Presentation */}
-        <div className="py-12 lg:py-0 flex flex-col items-center text-center space-y-5">
+        <div className="py-12 lg:py-0 flex flex-col items-center text-center space-y-5 v-text-rise">
           <img
             src="/vidyut-logo-full-white.png"
             alt="Vidyut — Schools, Made Simpler."
@@ -184,9 +184,9 @@ export const LoginPage: React.FC<LoginPageProps> = ({ defaultRole }) => {
         </div>
 
         {/* Centered Sign-In Form */}
-        <div className="w-full max-w-md mx-auto py-10 space-y-6">
+        <div key={activeTab} className="w-full max-w-md mx-auto py-10 space-y-6 v-panel-swap">
           <div>
-            <h1 className={`font-['Plus_Jakarta_Sans',sans-serif] text-2xl sm:text-3xl font-bold tracking-tight ${headingText}`}>
+            <h1 className={`font-['Plus_Jakarta_Sans',sans-serif] text-2xl sm:text-3xl font-bold tracking-tight v-text-rise ${headingText}`}>
               {activeTab === 'admin' ? 'School Administrator Sign In' : 'Teacher / Staff Sign In'}
             </h1>
           </div>
