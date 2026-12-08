@@ -4,30 +4,54 @@ import fs from 'fs';
 import path from 'path';
 import jwt from 'jsonwebtoken';
 import { AuthService, hashPassword, verifyPassword } from '../services/auth.service';
-import { dbStore } from '../config/supabase';
+import { dbStore, supabaseAdmin } from '../config/supabase';
 import { env } from '../config/env';
 import { updateEnquirySchema } from '../validators/enquiry.validator';
 
 const router = Router();
 const AGENT_AUTH_FILE = path.resolve(__dirname, '../../agent_auth.json');
+const AGENT_SUPABASE_ID = '00000000-0000-0000-0000-0000000000a1';
 
-const loadAgentPasswordHash = (): string => {
+const loadAgentPasswordHash = async (): Promise<string> => {
   try {
     if (fs.existsSync(AGENT_AUTH_FILE)) {
       const parsed = JSON.parse(fs.readFileSync(AGENT_AUTH_FILE, 'utf-8'));
       if (parsed?.passwordHash) return parsed.passwordHash;
     }
   } catch {
-    // Ignore file read errors and fall back to env
+    // Ignore file read errors
+  }
+  try {
+    const { data } = await supabaseAdmin
+      .from('profiles')
+      .select('phone')
+      .eq('id', AGENT_SUPABASE_ID)
+      .maybeSingle();
+    if (data?.phone && String(data.phone).startsWith('scrypt:')) {
+      return String(data.phone);
+    }
+  } catch {
+    // Ignore Supabase lookup errors and fall back to env
   }
   return env.AGENT_PASSWORD;
 };
 
-const saveAgentPasswordHash = (passwordHash: string) => {
+const saveAgentPasswordHash = async (passwordHash: string) => {
   try {
     fs.writeFileSync(AGENT_AUTH_FILE, JSON.stringify({ passwordHash, updatedAt: new Date().toISOString() }, null, 2), 'utf-8');
   } catch (err) {
-    console.warn('Failed to persist agent password hash:', err);
+    console.warn('Failed to persist agent password hash to disk:', err);
+  }
+  try {
+    await supabaseAdmin.from('profiles').upsert([{
+      id: AGENT_SUPABASE_ID,
+      auth_user_id: AGENT_SUPABASE_ID,
+      full_name: 'PSSR Authorized Agent',
+      email: 'agent@pssr.com',
+      phone: passwordHash
+    }], { onConflict: 'id' });
+  } catch (err) {
+    console.warn('[Supabase Agent Password Sync Warning]', err);
   }
 };
 
@@ -49,10 +73,10 @@ const requireAgentAuth = (req: Request, res: Response, next: NextFunction) => {
 };
 
 // POST /api/agent/login (Agent Sign In)
-router.post('/login', (req, res) => {
+router.post('/login', async (req, res) => {
   const { email, password } = req.body;
   const target = (email || '').trim().toLowerCase();
-  const storedSecret = loadAgentPasswordHash();
+  const storedSecret = await loadAgentPasswordHash();
 
   if (
     (target === 'agent@pssr.com' || target === 'agent@schoolos.com' || target === 'agent') && 
@@ -82,7 +106,7 @@ router.post('/login', (req, res) => {
 });
 
 // POST /api/agent/change-password (Edit Agent Password)
-router.post('/change-password', requireAgentAuth, (req, res) => {
+router.post('/change-password', requireAgentAuth, async (req, res) => {
   const { newPassword } = req.body;
 
   if (!newPassword || newPassword.trim().length < 6) {
@@ -90,7 +114,7 @@ router.post('/change-password', requireAgentAuth, (req, res) => {
   }
 
   const passwordHash = hashPassword(newPassword.trim());
-  saveAgentPasswordHash(passwordHash);
+  await saveAgentPasswordHash(passwordHash);
 
   return res.json({
     success: true,
@@ -194,7 +218,7 @@ router.post('/schools/:schoolId/access', requireAgentAuth, (req, res) => {
 });
 
 // POST /api/agent/schools/:schoolId/users (Create Admin or Staff user for any school)
-router.post('/schools/:schoolId/users', requireAgentAuth, (req, res) => {
+router.post('/schools/:schoolId/users', requireAgentAuth, async (req, res) => {
   const { schoolId } = req.params;
   const targetSchool = dbStore.schools.find(
     (s) =>
@@ -305,6 +329,26 @@ router.post('/schools/:schoolId/users', requireAgentAuth, (req, res) => {
   }
 
   dbStore.saveToDisk();
+
+  // Persist user & school membership to Supabase PostgreSQL so it survives container restarts
+  try {
+    await supabaseAdmin.from('profiles').insert([{
+      id: userId,
+      auth_user_id: userId,
+      full_name: fullName,
+      email,
+      phone
+    }]);
+    await supabaseAdmin.from('school_members').insert([{
+      id: crypto.randomUUID(),
+      school_id: targetSchool.id,
+      user_id: userId,
+      role,
+      status: 'active'
+    }]);
+  } catch (err) {
+    console.warn('[Supabase Agent User Sync Warning]', err);
+  }
 
   return res.status(201).json({
     success: true,
