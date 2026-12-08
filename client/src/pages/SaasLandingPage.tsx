@@ -617,27 +617,72 @@ export const SaasLandingPage: React.FC = () => {
             <div className="flex flex-wrap items-center justify-center gap-3.5 pt-2 v-text-rise v-delay-5">
               <button
                 type="button"
-                onClick={() => scrollToSection('showcase')}
-                className="v-shimmer-btn group h-11 inline-flex items-center gap-2 px-6 bg-[#0F172A] hover:bg-[#0B1120] text-white text-sm font-semibold rounded v-press shadow-md"
+                onClick={() => {
+                  setEnquiryForm((prev) => ({
+                    ...prev,
+                    enquiryType: 'School OS',
+                    description: prev.description || 'We would like to book a free live demo of Vidyut for our school.'
+                  }));
+                  scrollToSection('contact');
+                }}
+                className="v-shimmer-btn group h-11 inline-flex items-center gap-2 px-6 bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-sm font-semibold rounded v-press shadow-md"
               >
-                <span>Explore Vidyut</span>
+                <span>Book a Free Demo</span>
                 <ArrowRight className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-1" />
               </button>
 
               <button
                 type="button"
-                onClick={() => scrollToSection('contact')}
-                className={`h-11 inline-flex items-center gap-2 px-6 border text-sm font-medium rounded v-press ${
+                onClick={() => scrollToSection('showcase')}
+                className={`h-11 inline-flex items-center gap-2 px-6 border text-sm font-semibold rounded v-press ${
                   isLight
                     ? 'bg-white hover:bg-[#EFECE6] text-[#0F172A] border-[#CBD5E1]'
                     : 'bg-[#0F172A] hover:bg-[#1E293B] text-[#F8FAFC] border-[#3C4752]'
                 }`}
               >
-                <span>Contact Us</span>
+                <span>Explore Vidyut</span>
               </button>
+            </div>
+
+            {/* Lead Conversion Trust Strip */}
+            <div className={`pt-4 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-xs font-medium v-text-rise v-delay-6 ${subtleText}`}>
+              <span className="inline-flex items-center gap-1.5">
+                <CheckCircle2 className="w-3.5 h-3.5 text-[#2563EB]" />
+                <span>Live in 24 Hours</span>
+              </span>
+              <span className="inline-flex items-center gap-1.5">
+                <CheckCircle2 className="w-3.5 h-3.5 text-[#2563EB]" />
+                <span>Dedicated Campus Portal</span>
+              </span>
+              <span className="inline-flex items-center gap-1.5">
+                <CheckCircle2 className="w-3.5 h-3.5 text-[#2563EB]" />
+                <span>Dual-Copy A4 Receipts &amp; Bulk SMS</span>
+              </span>
             </div>
           </div>
         </motion.div>
+
+        {/* SaaS Portfolio Proof Metrics Bar */}
+        <div className={`border-t ${isLight ? 'border-[#E2E8F0] bg-white/75' : 'border-[#1E293B] bg-[#0F172A]/60'}`}>
+          <div className="max-w-[1180px] mx-auto px-5 sm:px-8 py-6 grid grid-cols-2 lg:grid-cols-4 gap-6 text-center">
+            <div>
+              <p className={`font-['Plus_Jakarta_Sans',sans-serif] text-2xl sm:text-3xl font-bold tracking-tight ${headingText}`}>LKG – 10</p>
+              <p className={`text-xs mt-1 ${subtleText}`}>Complete Grade Coverage</p>
+            </div>
+            <div>
+              <p className={`font-['Plus_Jakarta_Sans',sans-serif] text-2xl sm:text-3xl font-bold tracking-tight ${accentText}`}>&lt; 30s</p>
+              <p className={`text-xs mt-1 ${subtleText}`}>Dual-Copy A4 Fee Receipts</p>
+            </div>
+            <div>
+              <p className={`font-['Plus_Jakarta_Sans',sans-serif] text-2xl sm:text-3xl font-bold tracking-tight ${headingText}`}>100%</p>
+              <p className={`text-xs mt-1 ${subtleText}`}>Isolated School Workspaces</p>
+            </div>
+            <div>
+              <p className={`font-['Plus_Jakarta_Sans',sans-serif] text-2xl sm:text-3xl font-bold tracking-tight ${accentText}`}>24/7</p>
+              <p className={`text-xs mt-1 ${subtleText}`}>Cloud-Synced Campus Access</p>
+            </div>
+          </div>
+        </div>
       </section>
 
       {/* 2. WHAT IS VIDYUT? */}
@@ -1575,12 +1620,12 @@ export const SaasLandingPage: React.FC = () => {
           </Reveal>
 
           <Reveal>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 rounded-lg border border-[#334155] bg-[#334155] gap-px overflow-hidden">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 rounded-lg border border-[#334155] bg-[#334155] gap-px overflow-hidden reveal-stagger">
               {PSSR_SERVICES.map((service) => (
-                <div key={service.title} className="p-6 space-y-2 bg-[#1D2329]">
+                <SpotlightCard key={service.title} className="p-6 space-y-2 bg-[#1D2329]">
                   <h4 className="text-sm font-semibold text-white">{service.title}</h4>
                   <p className="text-xs leading-relaxed text-[#CBD5E1]">{service.detail}</p>
-                </div>
+                </SpotlightCard>
               ))}
             </div>
           </Reveal>
@@ -1634,7 +1679,50 @@ export const SaasLandingPage: React.FC = () => {
             </div>
 
             <div className="lg:col-span-7">
-              <div className={`rounded-lg border p-6 sm:p-8 ${cardSurface}`}>
+              <div className={`rounded-lg border p-6 sm:p-8 space-y-5 ${cardSurface}`}>
+                {!enquirySuccess && (
+                  <div className="flex flex-wrap items-center gap-2 pb-4 border-b border-dashed border-slate-300/60 dark:border-slate-700">
+                    <span className={`text-[11px] font-semibold uppercase tracking-wider mr-1 ${subtleText}`}>
+                      Quick Select:
+                    </span>
+                    {[
+                      {
+                        label: 'Book School Demo',
+                        type: 'School OS' as const,
+                        msg: 'Hi PSSR team, we would like to schedule a live demo of Vidyut for our school.'
+                      },
+                      {
+                        label: 'Request School Pricing',
+                        type: 'School OS' as const,
+                        msg: 'Please share Vidyut pricing & onboarding timeline for our school.'
+                      },
+                      {
+                        label: 'Custom Software Project',
+                        type: 'Custom Software' as const,
+                        msg: 'We are looking to build a custom web/software solution for our organisation.'
+                      }
+                    ].map((preset) => (
+                      <button
+                        key={preset.label}
+                        type="button"
+                        onClick={() =>
+                          setEnquiryForm((prev) => ({
+                            ...prev,
+                            enquiryType: preset.type,
+                            description: preset.msg
+                          }))
+                        }
+                        className={`px-2.5 py-1 rounded-full border text-[11px] font-medium v-press ${
+                          isLight
+                            ? 'bg-[#F8FAFC] border-[#CBD5E1] hover:border-[#2563EB] text-[#0F172A]'
+                            : 'bg-[#0B1120] border-[#334155] hover:border-[#60A5FA] text-[#E2E8F0]'
+                        }`}
+                      >
+                        + {preset.label}
+                      </button>
+                    ))}
+                  </div>
+                )}
                 {enquirySuccess ? (
                   <div className="py-8 text-center space-y-4">
                     <div
