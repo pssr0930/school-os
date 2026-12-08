@@ -4,6 +4,7 @@ import api from '../../services/api';
 import { useAuth } from '../../context/AuthContext';
 import { Modal } from '../../components/Modal';
 import { ThemeToggle } from '../../components/ThemeToggle';
+import { PasswordInput } from '../../components/PasswordInput';
 import {
   Building,
   Plus,
@@ -1220,24 +1221,22 @@ export const AgentDashboardPage: React.FC = () => {
             <label className="block text-xs font-medium text-[#9CA3AF] mb-1">
               New Password *
             </label>
-            <input
-              type="password"
+            <PasswordInput
               required
               value={newAgentPassword}
               onChange={(e) => setNewAgentPassword(e.target.value)}
-              className="w-full h-9 bg-[#243244] border border-[#303B4D] rounded-md px-3 text-xs text-[#F3F4F6]"
+              className="w-full h-9 bg-[#243244] border border-[#303B4D] rounded-md pl-3 text-xs text-[#F3F4F6]"
             />
           </div>
           <div>
             <label className="block text-xs font-medium text-[#9CA3AF] mb-1">
               Confirm Password *
             </label>
-            <input
-              type="password"
+            <PasswordInput
               required
               value={confirmAgentPassword}
               onChange={(e) => setConfirmAgentPassword(e.target.value)}
-              className="w-full h-9 bg-[#243244] border border-[#303B4D] rounded-md px-3 text-xs text-[#F3F4F6]"
+              className="w-full h-9 bg-[#243244] border border-[#303B4D] rounded-md pl-3 text-xs text-[#F3F4F6]"
             />
           </div>
           <button
@@ -1366,28 +1365,26 @@ export const AgentDashboardPage: React.FC = () => {
               <label className="block text-xs font-medium text-[#9CA3AF] mb-1">
                 Admin Password *
               </label>
-              <input
-                type="password"
+              <PasswordInput
                 name="adminPassword"
                 required
                 value={formData.adminPassword}
                 onChange={(e) => setFormData({ ...formData, adminPassword: e.target.value })}
-                className="w-full h-9 bg-[#243244] border border-[#303B4D] rounded-md px-3 text-xs text-[#F3F4F6]"
+                className="w-full h-9 bg-[#243244] border border-[#303B4D] rounded-md pl-3 text-xs text-[#F3F4F6]"
               />
             </div>
             <div>
               <label className="block text-xs font-medium text-[#9CA3AF] mb-1">
                 Confirm Password *
               </label>
-              <input
-                type="password"
+              <PasswordInput
                 name="adminConfirmPassword"
                 required
                 value={formData.adminConfirmPassword}
                 onChange={(e) =>
                   setFormData({ ...formData, adminConfirmPassword: e.target.value })
                 }
-                className="w-full h-9 bg-[#243244] border border-[#303B4D] rounded-md px-3 text-xs text-[#F3F4F6]"
+                className="w-full h-9 bg-[#243244] border border-[#303B4D] rounded-md pl-3 text-xs text-[#F3F4F6]"
               />
             </div>
           </div>
@@ -1516,14 +1513,13 @@ export const AgentDashboardPage: React.FC = () => {
               <label className="block text-xs font-medium text-[#9CA3AF] mb-1">
                 Password (min 6 chars) *
               </label>
-              <input
-                type="password"
+              <PasswordInput
                 required
                 minLength={6}
                 value={addUserForm.password}
                 onChange={(e) => setAddUserForm({ ...addUserForm, password: e.target.value })}
                 placeholder="••••••••"
-                className="w-full h-9 bg-[#243244] border border-[#303B4D] rounded-md px-3 text-xs text-[#F3F4F6]"
+                className="w-full h-9 bg-[#243244] border border-[#303B4D] rounded-md pl-3 text-xs text-[#F3F4F6]"
               />
             </div>
           </div>

@@ -3,6 +3,7 @@ import { useNavigate, Link } from 'react-router-dom';
 import { Building, User, Calendar, CheckCircle2, ArrowRight } from 'lucide-react';
 import api from '../services/api';
 import { VidyutWordmark } from '../components/VidyutWordmark';
+import { PasswordInput } from '../components/PasswordInput';
 
 export const RegisterSchoolPage: React.FC = () => {
   const navigate = useNavigate();
@@ -299,27 +300,25 @@ export const RegisterSchoolPage: React.FC = () => {
 
                 <div>
                   <label className="block font-medium text-[#9CA3AF] mb-1.5">Password *</label>
-                  <input
-                    type="password"
+                  <PasswordInput
                     name="adminPassword"
                     required
                     value={formData.adminPassword}
                     onChange={handleChange}
                     placeholder="Minimum 6 characters"
-                    className="w-full h-9 bg-[#243244] border border-[#303B4D] rounded-lg px-3 text-xs text-[#F3F4F6] focus:outline-none focus:border-blue-500"
+                    className="w-full h-9 bg-[#243244] border border-[#303B4D] rounded-lg pl-3 text-xs text-[#F3F4F6] focus:outline-none focus:border-blue-500"
                   />
                 </div>
 
                 <div className="sm:col-span-2">
                   <label className="block font-medium text-[#9CA3AF] mb-1.5">Confirm Password *</label>
-                  <input
-                    type="password"
+                  <PasswordInput
                     name="confirmPassword"
                     required
                     value={formData.confirmPassword}
                     onChange={handleChange}
                     placeholder="Re-enter password"
-                    className="w-full h-9 bg-[#243244] border border-[#303B4D] rounded-lg px-3 text-xs text-[#F3F4F6] focus:outline-none focus:border-blue-500"
+                    className="w-full h-9 bg-[#243244] border border-[#303B4D] rounded-lg pl-3 text-xs text-[#F3F4F6] focus:outline-none focus:border-blue-500"
                   />
                 </div>
               </div>

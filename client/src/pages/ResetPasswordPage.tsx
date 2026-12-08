@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Lock, CheckCircle2, ArrowLeft } from 'lucide-react';
+import { PasswordInput } from '../components/PasswordInput';
 
 export const ResetPasswordPage: React.FC = () => {
   const navigate = useNavigate();
@@ -65,34 +66,28 @@ export const ResetPasswordPage: React.FC = () => {
                 <label className="block text-xs font-medium text-[#9CA3AF] mb-1.5">
                   New Password
                 </label>
-                <div className="relative">
-                  <Lock className="w-4 h-4 text-[#9CA3AF] absolute left-3 top-2.5" />
-                  <input
-                    type="password"
-                    required
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    placeholder="••••••••"
-                    className="w-full h-9 bg-[#243244] border border-[#303B4D] rounded-lg pl-9 pr-3 text-xs text-[#F3F4F6] placeholder-[#9CA3AF] focus:outline-none focus:border-blue-500"
-                  />
-                </div>
+                <PasswordInput
+                  required
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder="••••••••"
+                  leftIcon={<Lock className="w-4 h-4 text-[#9CA3AF] absolute left-3 top-2.5" />}
+                  className="w-full h-9 bg-[#243244] border border-[#303B4D] rounded-lg pl-9 text-xs text-[#F3F4F6] placeholder-[#9CA3AF] focus:outline-none focus:border-blue-500"
+                />
               </div>
 
               <div>
                 <label className="block text-xs font-medium text-[#9CA3AF] mb-1.5">
                   Confirm New Password
                 </label>
-                <div className="relative">
-                  <Lock className="w-4 h-4 text-[#9CA3AF] absolute left-3 top-2.5" />
-                  <input
-                    type="password"
-                    required
-                    value={confirmPassword}
-                    onChange={(e) => setConfirmPassword(e.target.value)}
-                    placeholder="••••••••"
-                    className="w-full h-9 bg-[#243244] border border-[#303B4D] rounded-lg pl-9 pr-3 text-xs text-[#F3F4F6] placeholder-[#9CA3AF] focus:outline-none focus:border-blue-500"
-                  />
-                </div>
+                <PasswordInput
+                  required
+                  value={confirmPassword}
+                  onChange={(e) => setConfirmPassword(e.target.value)}
+                  placeholder="••••••••"
+                  leftIcon={<Lock className="w-4 h-4 text-[#9CA3AF] absolute left-3 top-2.5" />}
+                  className="w-full h-9 bg-[#243244] border border-[#303B4D] rounded-lg pl-9 text-xs text-[#F3F4F6] placeholder-[#9CA3AF] focus:outline-none focus:border-blue-500"
+                />
               </div>
 
               <button
