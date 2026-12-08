@@ -25,6 +25,8 @@ import api from '../services/api';
 import { useTheme } from '../context/ThemeContext';
 import { ThemeToggle } from '../components/ThemeToggle';
 import { VidyutWordmark } from '../components/VidyutWordmark';
+import { ScrollProgressBar } from '../components/ScrollProgressBar';
+import { SpotlightCard } from '../components/SpotlightCard';
 
 interface CarouselSlide {
   number: string;
@@ -406,6 +408,7 @@ export const SaasLandingPage: React.FC = () => {
         isLight ? 'bg-[#F8FAFC] text-[#0F172A]' : 'bg-[#0B1120] text-[#F8FAFC]'
       }`}
     >
+      <ScrollProgressBar />
       {/* STICKY NAVIGATION BAR */}
       <header
         className={`sticky top-0 z-40 transition-all duration-200 ${
@@ -521,8 +524,23 @@ export const SaasLandingPage: React.FC = () => {
       </header>
 
       {/* 1. TYPOGRAPHY-LED HERO SECTION */}
-      <section id="home" className={`border-b transition-colors ${surfaceWarm}`}>
-        <div className="max-w-[1180px] mx-auto px-5 sm:px-8 pt-5 pb-14 sm:pt-7 sm:pb-16">
+      <section id="home" className={`relative overflow-hidden border-b transition-colors ${surfaceWarm}`}>
+        {/* Atmospheric Drifting Aurora Backdrop */}
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
+          <div
+            className={`v-aura-drift absolute -top-24 left-1/2 -translate-x-1/2 w-[560px] h-[260px] rounded-full blur-3xl ${
+              isLight ? 'bg-blue-500/10' : 'bg-blue-500/20'
+            }`}
+          />
+          <div
+            className={`v-aura-drift absolute top-24 left-1/3 w-[320px] h-[200px] rounded-full blur-3xl ${
+              isLight ? 'bg-cyan-400/10' : 'bg-cyan-500/10'
+            }`}
+            style={{ animationDelay: '-4s' }}
+          />
+        </div>
+
+        <div className="relative max-w-[1180px] mx-auto px-5 sm:px-8 pt-5 pb-14 sm:pt-7 sm:pb-16">
           <div className="max-w-3xl mx-auto text-center space-y-5">
             {/* Highlighted Transparent Vidyut Brand Lockup */}
             <div className="relative flex flex-col items-center justify-center py-2 v-text-rise">
@@ -547,29 +565,34 @@ export const SaasLandingPage: React.FC = () => {
             </div>
 
             <h1
-              className={`font-['Plus_Jakarta_Sans',sans-serif] text-4xl sm:text-5xl lg:text-[58px] font-bold tracking-[-0.03em] leading-[1.08] v-text-rise v-delay-1 ${headingText}`}
+              className={`font-['Plus_Jakarta_Sans',sans-serif] text-4xl sm:text-5xl lg:text-[58px] font-bold tracking-[-0.03em] leading-[1.08] ${headingText}`}
             >
-              A better way to manage your school.
+              <span className="block overflow-hidden">
+                <span className="block v-text-rise v-delay-1">A better way to</span>
+              </span>
+              <span className="block overflow-hidden">
+                <span className="block v-text-rise v-delay-2">manage your school.</span>
+              </span>
             </h1>
 
             <p
-              className={`font-['Plus_Jakarta_Sans',sans-serif] text-lg sm:text-xl font-medium v-text-rise v-delay-2 ${accentText}`}
+              className={`font-['Plus_Jakarta_Sans',sans-serif] text-lg sm:text-xl font-medium v-text-rise v-delay-3 ${accentText}`}
             >
               Less paperwork. More clarity. Everything connected.
             </p>
 
-            <p className={`text-base sm:text-[17px] leading-[1.7] max-w-2xl mx-auto v-text-rise v-delay-3 ${mutedText}`}>
+            <p className={`text-base sm:text-[17px] leading-[1.7] max-w-2xl mx-auto v-text-rise v-delay-4 ${mutedText}`}>
               Vidyut is an integrated school management platform designed to simplify everyday school operations, from student records and attendance to fee collection, professional receipts and parent communication.
             </p>
 
-            <div className="flex flex-wrap items-center justify-center gap-3.5 pt-2 v-text-rise v-delay-4">
+            <div className="flex flex-wrap items-center justify-center gap-3.5 pt-2 v-text-rise v-delay-5">
               <button
                 type="button"
                 onClick={() => scrollToSection('showcase')}
-                className="group h-11 inline-flex items-center gap-2 px-6 bg-[#0F172A] hover:bg-[#0B1120] text-white text-sm font-semibold rounded v-press"
+                className="v-shimmer-btn group h-11 inline-flex items-center gap-2 px-6 bg-[#0F172A] hover:bg-[#0B1120] text-white text-sm font-semibold rounded v-press shadow-md"
               >
                 <span>Explore Vidyut</span>
-                <ArrowRight className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-0.5" />
+                <ArrowRight className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-1" />
               </button>
 
               <button
@@ -614,7 +637,7 @@ export const SaasLandingPage: React.FC = () => {
               </p>
             </div>
 
-            <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-4 reveal-stagger">
               {[
                 {
                   num: '01',
@@ -637,11 +660,11 @@ export const SaasLandingPage: React.FC = () => {
                   desc: 'Send announcements, fee reminders, and holiday updates through Bulk SMS instead of calling families one by one.'
                 }
               ].map((item) => (
-                <div key={item.num} className={`rounded-lg border p-5 space-y-2 ${cardSurface}`}>
+                <SpotlightCard key={item.num} className={`rounded-lg border p-5 space-y-2 ${cardSurface}`}>
                   <span className={`font-mono text-xs font-bold ${accentText}`}>{item.num}</span>
                   <h3 className={`text-sm font-bold ${headingText}`}>{item.title}</h3>
                   <p className={`text-xs leading-relaxed ${mutedText}`}>{item.desc}</p>
-                </div>
+                </SpotlightCard>
               ))}
             </div>
           </Reveal>
@@ -1169,11 +1192,20 @@ export const SaasLandingPage: React.FC = () => {
             </div>
 
             {/* Carousel Main Frame (55-60% width for balanced viewing) */}
-            <div className="max-w-2xl mx-auto">
+            <div className="max-w-2xl mx-auto" style={{ perspective: '1200px' }}>
               <div
                 onMouseEnter={() => setIsCarouselHovered(true)}
-                onMouseLeave={() => setIsCarouselHovered(false)}
-                className={`rounded-lg border bg-[#0D1117] overflow-hidden shadow-[0_20px_50px_-15px_rgba(36,43,50,0.18)] ${
+                onMouseLeave={(e) => {
+                  setIsCarouselHovered(false);
+                  e.currentTarget.style.transform = 'rotateX(0deg) rotateY(0deg)';
+                }}
+                onMouseMove={(e) => {
+                  const rect = e.currentTarget.getBoundingClientRect();
+                  const x = (e.clientX - rect.left) / rect.width - 0.5;
+                  const y = (e.clientY - rect.top) / rect.height - 0.5;
+                  e.currentTarget.style.transform = `rotateX(${(-y * 3).toFixed(2)}deg) rotateY(${(x * 3).toFixed(2)}deg)`;
+                }}
+                className={`rounded-lg border bg-[#0D1117] overflow-hidden shadow-[0_24px_60px_-15px_rgba(37,99,235,0.22)] transition-transform duration-200 ease-out ${
                   isLight ? 'border-[#CBD5E1]' : 'border-[#334155]'
                 }`}
               >
@@ -1308,7 +1340,7 @@ export const SaasLandingPage: React.FC = () => {
             </div>
 
             <div
-              className={`grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 rounded-lg border overflow-hidden gap-px ${
+              className={`grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 rounded-lg border overflow-hidden gap-px reveal-stagger ${
                 isLight ? 'border-[#E2E8F0] bg-[#E2E8F0]' : 'border-[#334155] bg-[#334155]'
               }`}
             >
