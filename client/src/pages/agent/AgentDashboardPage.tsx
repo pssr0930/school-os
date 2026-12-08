@@ -25,8 +25,24 @@ import {
   FileText,
   ArrowUpDown,
   Menu,
-  X
+  X,
+  Users,
+  Pencil,
+  Trash2,
+  Power
 } from 'lucide-react';
+
+interface SchoolUserRecord {
+  userId: string;
+  fullName: string;
+  email: string;
+  phone: string;
+  role: 'admin' | 'staff' | 'teacher';
+  status: 'active' | 'inactive';
+  designation?: string;
+  employeeId?: string | null;
+  createdAt?: string | null;
+}
 
 interface FollowUpEvent {
   id: string;
@@ -77,6 +93,28 @@ export const AgentDashboardPage: React.FC = () => {
     designation: 'Teacher',
     password: ''
   });
+
+  // Manage School Users Modal State
+  const [manageUsersSchool, setManageUsersSchool] = useState<any | null>(null);
+  const [schoolUsers, setSchoolUsers] = useState<SchoolUserRecord[]>([]);
+  const [isLoadingUsers, setIsLoadingUsers] = useState(false);
+  const [userSearch, setUserSearch] = useState('');
+  const [userRoleFilter, setUserRoleFilter] = useState<'all' | 'admin' | 'staff'>('all');
+  const [usersActionMsg, setUsersActionMsg] = useState('');
+  const [usersActionError, setUsersActionError] = useState('');
+  const [editingUser, setEditingUser] = useState<SchoolUserRecord | null>(null);
+  const [editUserForm, setEditUserForm] = useState({
+    fullName: '',
+    email: '',
+    phone: '',
+    role: 'staff' as 'admin' | 'staff',
+    designation: 'Teacher',
+    status: 'active' as 'active' | 'inactive',
+    newPassword: ''
+  });
+  const [isSavingUserEdit, setIsSavingUserEdit] = useState(false);
+  const [togglingUserId, setTogglingUserId] = useState<string | null>(null);
+  const [deletingUserId, setDeletingUserId] = useState<string | null>(null);
 
   const [schools, setSchools] = useState<any[]>([]);
   const [enquiries, setEnquiries] = useState<EnquiryRecord[]>([]);
@@ -152,6 +190,145 @@ export const AgentDashboardPage: React.FC = () => {
       setIsLoading(false);
     }
   };
+
+  const fetchSchoolUsers = async (schoolId: string) => {
+    setIsLoadingUsers(true);
+    setUsersActionError('');
+    try {
+      const res = await api.get(`/agent/schools/${schoolId}/users`);
+      if (res.data.success) {
+        setSchoolUsers(res.data.data || []);
+      }
+    } catch (err: any) {
+      setUsersActionError(err?.response?.data?.message || 'Failed to load school users.');
+    } finally {
+      setIsLoadingUsers(false);
+    }
+  };
+
+  const openManageUsers = (sch: any) => {
+    setManageUsersSchool(sch);
+    setUserSearch('');
+    setUserRoleFilter('all');
+    setUsersActionMsg('');
+    setUsersActionError('');
+    setEditingUser(null);
+    fetchSchoolUsers(sch.id);
+  };
+
+  const startEditUser = (u: SchoolUserRecord) => {
+    setEditingUser(u);
+    setUsersActionError('');
+    setUsersActionMsg('');
+    setEditUserForm({
+      fullName: u.fullName,
+      email: u.email,
+      phone: u.phone || '',
+      role: u.role === 'admin' ? 'admin' : 'staff',
+      designation: u.designation || (u.role === 'admin' ? 'School Administrator' : 'Teacher'),
+      status: u.status,
+      newPassword: ''
+    });
+  };
+
+  const handleSaveUserEdit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!manageUsersSchool || !editingUser) return;
+    setUsersActionError('');
+    setUsersActionMsg('');
+    setIsSavingUserEdit(true);
+    try {
+      const payload: Record<string, any> = {
+        fullName: editUserForm.fullName,
+        email: editUserForm.email,
+        phone: editUserForm.phone,
+        role: editUserForm.role,
+        designation: editUserForm.designation,
+        status: editUserForm.status
+      };
+      if (editUserForm.newPassword.trim()) {
+        payload.newPassword = editUserForm.newPassword.trim();
+      }
+      const res = await api.patch(
+        `/agent/schools/${manageUsersSchool.id}/users/${editingUser.userId}`,
+        payload
+      );
+      if (res.data.success) {
+        setUsersActionMsg(res.data.message || 'User updated.');
+        setEditingUser(null);
+        await fetchSchoolUsers(manageUsersSchool.id);
+        fetchAgentSchools();
+      }
+    } catch (err: any) {
+      setUsersActionError(err?.response?.data?.message || 'Failed to update user.');
+    } finally {
+      setIsSavingUserEdit(false);
+    }
+  };
+
+  const handleToggleUserStatus = async (u: SchoolUserRecord) => {
+    if (!manageUsersSchool) return;
+    const nextStatus = u.status === 'active' ? 'inactive' : 'active';
+    setUsersActionError('');
+    setUsersActionMsg('');
+    setTogglingUserId(u.userId);
+    try {
+      const res = await api.patch(
+        `/agent/schools/${manageUsersSchool.id}/users/${u.userId}`,
+        { status: nextStatus }
+      );
+      if (res.data.success) {
+        setUsersActionMsg(`${u.fullName} is now ${nextStatus}.`);
+        await fetchSchoolUsers(manageUsersSchool.id);
+      }
+    } catch (err: any) {
+      setUsersActionError(err?.response?.data?.message || 'Failed to update user status.');
+    } finally {
+      setTogglingUserId(null);
+    }
+  };
+
+  const handleDeleteUser = async (u: SchoolUserRecord) => {
+    if (!manageUsersSchool) return;
+    const confirmed = window.confirm(
+      `Remove "${u.fullName}" (${u.email}) from ${manageUsersSchool.name}? This will revoke their portal login.`
+    );
+    if (!confirmed) return;
+
+    setUsersActionError('');
+    setUsersActionMsg('');
+    setDeletingUserId(u.userId);
+    try {
+      const res = await api.delete(
+        `/agent/schools/${manageUsersSchool.id}/users/${u.userId}`
+      );
+      if (res.data.success) {
+        setUsersActionMsg(res.data.message || 'User removed.');
+        if (editingUser?.userId === u.userId) setEditingUser(null);
+        await fetchSchoolUsers(manageUsersSchool.id);
+        fetchAgentSchools();
+      }
+    } catch (err: any) {
+      setUsersActionError(err?.response?.data?.message || 'Failed to remove user.');
+    } finally {
+      setDeletingUserId(null);
+    }
+  };
+
+  const filteredSchoolUsers = useMemo(() => {
+    const q = userSearch.trim().toLowerCase();
+    return schoolUsers.filter((u) => {
+      if (userRoleFilter === 'admin' && u.role !== 'admin') return false;
+      if (userRoleFilter === 'staff' && u.role === 'admin') return false;
+      if (!q) return true;
+      return (
+        u.fullName.toLowerCase().includes(q) ||
+        u.email.toLowerCase().includes(q) ||
+        (u.phone || '').toLowerCase().includes(q) ||
+        (u.designation || '').toLowerCase().includes(q)
+      );
+    });
+  }, [schoolUsers, userSearch, userRoleFilter]);
 
   const fetchAgentEnquiries = async () => {
     try {
@@ -970,22 +1147,16 @@ export const AgentDashboardPage: React.FC = () => {
                             <div className="inline-flex items-center gap-1.5">
                               <button
                                 type="button"
-                                onClick={() => {
-                                  setAddUserSchool(sch);
-                                  setAddUserError('');
-                                  setAddUserForm({
-                                    role: 'staff',
-                                    fullName: '',
-                                    email: '',
-                                    phone: '',
-                                    designation: 'Teacher',
-                                    password: ''
-                                  });
-                                }}
+                                onClick={() => openManageUsers(sch)}
                                 className="inline-flex items-center gap-1 px-2.5 py-1 bg-[#243244] hover:bg-emerald-600 text-[#F3F4F6] hover:text-white border border-[#303B4D] rounded text-[11px] font-medium transition-colors"
                               >
-                                <UserPlus className="w-3 h-3" />
-                                <span>Add User</span>
+                                <Users className="w-3 h-3" />
+                                <span>Manage Users</span>
+                                {typeof sch.userCount === 'number' && (
+                                  <span className="ml-0.5 px-1 py-0.2 bg-[#111827]/70 rounded text-[10px] font-mono">
+                                    {sch.userCount}
+                                  </span>
+                                )}
                               </button>
                               <button
                                 type="button"
@@ -1415,8 +1586,13 @@ export const AgentDashboardPage: React.FC = () => {
               const res = await api.post(`/agent/schools/${addUserSchool.id}/users`, addUserForm);
               if (res.data.success) {
                 setAddUserSuccess(res.data.message);
+                const createdForId = addUserSchool.id;
                 setAddUserSchool(null);
                 fetchAgentSchools();
+                if (manageUsersSchool?.id === createdForId) {
+                  setUsersActionMsg(res.data.message);
+                  fetchSchoolUsers(createdForId);
+                }
                 setTimeout(() => setAddUserSuccess(''), 5000);
               }
             } catch (err: any) {
@@ -1532,6 +1708,291 @@ export const AgentDashboardPage: React.FC = () => {
             {isAddingUser ? 'Creating User...' : 'Create School User'}
           </button>
         </form>
+      </Modal>
+
+      {/* MANAGE SCHOOL USERS MODAL */}
+      <Modal
+        isOpen={Boolean(manageUsersSchool)}
+        onClose={() => {
+          setManageUsersSchool(null);
+          setEditingUser(null);
+        }}
+        title={`Manage Portal Users · ${manageUsersSchool?.name || ''} (${manageUsersSchool?.schoolCode || ''})`}
+        maxWidth="4xl"
+      >
+        <div className="space-y-4 text-xs">
+          {/* Toolbar */}
+          <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5">
+            <div className="flex flex-1 items-center gap-2">
+              <div className="relative flex-1 max-w-xs">
+                <Search className="w-3.5 h-3.5 text-[#9CA3AF] absolute left-3 top-2.5" />
+                <input
+                  type="text"
+                  value={userSearch}
+                  onChange={(e) => setUserSearch(e.target.value)}
+                  placeholder="Search name, email, phone..."
+                  className="w-full h-8 bg-[#243244] border border-[#303B4D] rounded-md pl-8 pr-3 text-xs text-[#F3F4F6] placeholder-[#9CA3AF] focus:border-blue-500 focus:outline-none"
+                />
+              </div>
+              <select
+                value={userRoleFilter}
+                onChange={(e) => setUserRoleFilter(e.target.value as 'all' | 'admin' | 'staff')}
+                className="h-8 bg-[#243244] border border-[#303B4D] rounded-md px-2.5 text-xs text-[#F3F4F6]"
+              >
+                <option value="all">All Roles ({schoolUsers.length})</option>
+                <option value="admin">
+                  Admins ({schoolUsers.filter((u) => u.role === 'admin').length})
+                </option>
+                <option value="staff">
+                  Staff ({schoolUsers.filter((u) => u.role !== 'admin').length})
+                </option>
+              </select>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => {
+                if (!manageUsersSchool) return;
+                setAddUserSchool(manageUsersSchool);
+                setAddUserError('');
+                setAddUserForm({
+                  role: 'staff',
+                  fullName: '',
+                  email: '',
+                  phone: '',
+                  designation: 'Teacher',
+                  password: ''
+                });
+              }}
+              className="h-8 px-3 bg-emerald-600 hover:bg-emerald-500 text-white font-medium text-xs rounded-md transition-colors inline-flex items-center justify-center gap-1.5"
+            >
+              <UserPlus className="w-3.5 h-3.5" />
+              <span>Add User</span>
+            </button>
+          </div>
+
+          {usersActionMsg && (
+            <div className="p-2.5 rounded-md bg-emerald-950/40 border border-emerald-800/50 text-emerald-400 flex items-center gap-2">
+              <CheckCircle2 className="w-4 h-4 shrink-0" />
+              <span>{usersActionMsg}</span>
+            </div>
+          )}
+
+          {usersActionError && (
+            <div className="p-2.5 rounded-md bg-red-950/40 border border-red-800/50 text-red-400">
+              {usersActionError}
+            </div>
+          )}
+
+          {/* Inline Edit User Panel */}
+          {editingUser && (
+            <form
+              onSubmit={handleSaveUserEdit}
+              className="p-3.5 rounded-lg bg-[#111827] border border-blue-500/40 space-y-3"
+            >
+              <div className="flex items-center justify-between">
+                <p className="font-semibold text-[#F3F4F6]">
+                  Edit User · {editingUser.fullName}
+                </p>
+                <button
+                  type="button"
+                  onClick={() => setEditingUser(null)}
+                  className="text-[#9CA3AF] hover:text-[#F3F4F6]"
+                >
+                  Cancel
+                </button>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                <div>
+                  <label className="block text-[11px] text-[#9CA3AF] mb-1">Full Name *</label>
+                  <input
+                    type="text"
+                    required
+                    value={editUserForm.fullName}
+                    onChange={(e) => setEditUserForm({ ...editUserForm, fullName: e.target.value })}
+                    className="w-full h-8 bg-[#243244] border border-[#303B4D] rounded px-2.5 text-xs text-[#F3F4F6]"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[11px] text-[#9CA3AF] mb-1">Login Email / ID *</label>
+                  <input
+                    type="text"
+                    required
+                    value={editUserForm.email}
+                    onChange={(e) => setEditUserForm({ ...editUserForm, email: e.target.value })}
+                    className="w-full h-8 bg-[#243244] border border-[#303B4D] rounded px-2.5 text-xs text-[#F3F4F6]"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[11px] text-[#9CA3AF] mb-1">Phone</label>
+                  <input
+                    type="text"
+                    value={editUserForm.phone}
+                    onChange={(e) => setEditUserForm({ ...editUserForm, phone: e.target.value })}
+                    className="w-full h-8 bg-[#243244] border border-[#303B4D] rounded px-2.5 text-xs text-[#F3F4F6]"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[11px] text-[#9CA3AF] mb-1">Role</label>
+                  <select
+                    value={editUserForm.role}
+                    onChange={(e) =>
+                      setEditUserForm({
+                        ...editUserForm,
+                        role: e.target.value as 'admin' | 'staff'
+                      })
+                    }
+                    className="w-full h-8 bg-[#243244] border border-[#303B4D] rounded px-2.5 text-xs text-[#F3F4F6]"
+                  >
+                    <option value="staff">Staff / Teacher</option>
+                    <option value="admin">School Administrator</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="block text-[11px] text-[#9CA3AF] mb-1">Designation</label>
+                  <input
+                    type="text"
+                    value={editUserForm.designation}
+                    onChange={(e) =>
+                      setEditUserForm({ ...editUserForm, designation: e.target.value })
+                    }
+                    className="w-full h-8 bg-[#243244] border border-[#303B4D] rounded px-2.5 text-xs text-[#F3F4F6]"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[11px] text-[#9CA3AF] mb-1">
+                    Reset Password (optional)
+                  </label>
+                  <PasswordInput
+                    value={editUserForm.newPassword}
+                    onChange={(e) =>
+                      setEditUserForm({ ...editUserForm, newPassword: e.target.value })
+                    }
+                    placeholder="Leave blank to keep"
+                    className="w-full h-8 bg-[#243244] border border-[#303B4D] rounded pl-2.5 text-xs text-[#F3F4F6]"
+                  />
+                </div>
+              </div>
+
+              <div className="flex justify-end gap-2">
+                <button
+                  type="button"
+                  onClick={() => setEditingUser(null)}
+                  className="h-8 px-3 rounded border border-[#303B4D] text-[#9CA3AF] hover:text-[#F3F4F6]"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={isSavingUserEdit}
+                  className="h-8 px-3.5 rounded bg-blue-600 hover:bg-blue-500 text-white font-medium disabled:opacity-50"
+                >
+                  {isSavingUserEdit ? 'Saving...' : 'Save Changes'}
+                </button>
+              </div>
+            </form>
+          )}
+
+          {/* Users Table */}
+          <div className="border border-[#303B4D] rounded-lg overflow-hidden">
+            <div className="overflow-x-auto max-h-[380px] overflow-y-auto">
+              <table className="w-full text-left border-collapse text-xs">
+                <thead className="sticky top-0 bg-[#243244] text-[#9CA3AF] text-[11px] uppercase tracking-wider border-b border-[#303B4D]">
+                  <tr>
+                    <th className="py-2.5 px-3">User</th>
+                    <th className="py-2.5 px-3">Login ID / Phone</th>
+                    <th className="py-2.5 px-3">Role</th>
+                    <th className="py-2.5 px-3">Status</th>
+                    <th className="py-2.5 px-3 text-right">Actions</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[#303B4D]">
+                  {isLoadingUsers ? (
+                    <tr>
+                      <td colSpan={5} className="py-8 text-center text-[#9CA3AF]">
+                        Loading school portal users...
+                      </td>
+                    </tr>
+                  ) : filteredSchoolUsers.length === 0 ? (
+                    <tr>
+                      <td colSpan={5} className="py-8 text-center text-[#9CA3AF]">
+                        No users found for this school.
+                      </td>
+                    </tr>
+                  ) : (
+                    filteredSchoolUsers.map((u) => (
+                      <tr key={u.userId} className="hover:bg-[#243244]/40 transition-colors">
+                        <td className="py-2.5 px-3">
+                          <p className="font-medium text-[#F3F4F6]">{u.fullName}</p>
+                          <p className="text-[11px] text-[#9CA3AF]">
+                            {u.designation || (u.role === 'admin' ? 'Administrator' : 'Staff')}
+                          </p>
+                        </td>
+                        <td className="py-2.5 px-3">
+                          <p className="font-mono text-[#F3F4F6]">{u.email}</p>
+                          <p className="text-[11px] text-[#9CA3AF]">{u.phone || '—'}</p>
+                        </td>
+                        <td className="py-2.5 px-3">
+                          <span
+                            className={`inline-flex items-center px-2 py-0.5 rounded text-[10px] font-semibold uppercase ${
+                              u.role === 'admin'
+                                ? 'bg-blue-950/60 text-blue-400 border border-blue-800/50'
+                                : 'bg-slate-800 text-slate-300 border border-slate-700'
+                            }`}
+                          >
+                            {u.role}
+                          </span>
+                        </td>
+                        <td className="py-2.5 px-3">
+                          <span
+                            className={`inline-flex items-center px-2 py-0.5 rounded text-[10px] font-semibold uppercase ${
+                              u.status === 'active'
+                                ? 'bg-emerald-950/60 text-emerald-400 border border-emerald-800/50'
+                                : 'bg-amber-950/60 text-amber-400 border border-amber-800/50'
+                            }`}
+                          >
+                            {u.status}
+                          </span>
+                        </td>
+                        <td className="py-2.5 px-3 text-right">
+                          <div className="inline-flex items-center gap-1">
+                            <button
+                              type="button"
+                              title="Edit user / reset password"
+                              onClick={() => startEditUser(u)}
+                              className="p-1.5 rounded bg-[#243244] hover:bg-blue-600 text-[#9CA3AF] hover:text-white border border-[#303B4D] transition-colors"
+                            >
+                              <Pencil className="w-3.5 h-3.5" />
+                            </button>
+                            <button
+                              type="button"
+                              title={u.status === 'active' ? 'Suspend user' : 'Activate user'}
+                              disabled={togglingUserId === u.userId}
+                              onClick={() => handleToggleUserStatus(u)}
+                              className="p-1.5 rounded bg-[#243244] hover:bg-amber-600 text-[#9CA3AF] hover:text-white border border-[#303B4D] transition-colors disabled:opacity-50"
+                            >
+                              <Power className="w-3.5 h-3.5" />
+                            </button>
+                            <button
+                              type="button"
+                              title="Remove user"
+                              disabled={deletingUserId === u.userId}
+                              onClick={() => handleDeleteUser(u)}
+                              className="p-1.5 rounded bg-[#243244] hover:bg-red-600 text-[#9CA3AF] hover:text-white border border-[#303B4D] transition-colors disabled:opacity-50"
+                            >
+                              <Trash2 className="w-3.5 h-3.5" />
+                            </button>
+                          </div>
+                        </td>
+                      </tr>
+                    ))
+                  )}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
       </Modal>
     </div>
   );

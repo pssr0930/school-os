@@ -128,7 +128,8 @@ router.get('/schools', (req, res) => {
     const adminMember = dbStore.schoolMembers.find(sm => sm.school_id === s.id && sm.role === 'admin');
     const adminProfile = dbStore.profiles.find(p => p.id === adminMember?.user_id);
     const studentCount = dbStore.students.filter(st => (st.schoolId === s.id || st.school_id === s.id) && !st.isArchived).length;
-    const staffCount = dbStore.schoolMembers.filter(sm => sm.school_id === s.id && sm.role === 'staff').length;
+    const staffCount = dbStore.schoolMembers.filter(sm => (sm.school_id === s.id || sm.schoolId === s.id) && (sm.role === 'staff' || sm.role === 'teacher')).length;
+    const userCount = dbStore.schoolMembers.filter(sm => sm.school_id === s.id || sm.schoolId === s.id).length;
 
     return {
       id: s.id,
@@ -140,10 +141,11 @@ router.get('/schools', (req, res) => {
       phone: s.phone,
       email: s.email,
       logoUrl: s.logoUrl || s.logo_url || '',
-      adminName: adminProfile?.full_name || 'Admin',
+      adminName: adminProfile?.full_name || adminProfile?.fullName || 'Admin',
       adminEmail: adminProfile?.email || s.email,
       studentCount,
       staffCount,
+      userCount,
       registeredAt: s.createdAt || '2026-06-01',
       status: 'Active License'
     };
@@ -214,6 +216,65 @@ router.post('/schools/:schoolId/access', requireAgentAuth, (req, res) => {
       permissions: defaultPerms
     },
     school: normalizedSchool
+  });
+});
+
+// GET /api/agent/schools/:schoolId/users (List all Admin & Staff users for a school)
+router.get('/schools/:schoolId/users', requireAgentAuth, (req, res) => {
+  const { schoolId } = req.params;
+  const targetSchool = dbStore.schools.find(
+    (s) =>
+      s.id === schoolId ||
+      (s.schoolCode || s.school_code || '').toUpperCase() === schoolId.toUpperCase()
+  );
+
+  if (!targetSchool) {
+    return res.status(404).json({ success: false, message: 'School not found.' });
+  }
+
+  const members = dbStore.schoolMembers.filter(
+    (sm) => sm.school_id === targetSchool.id || sm.schoolId === targetSchool.id
+  );
+
+  const users = members.map((m) => {
+    const uid = m.user_id || m.userId;
+    const profile = dbStore.profiles.find((p) => p.id === uid);
+    const staffDetail = dbStore.staffProfiles.find(
+      (sp) =>
+        (sp.user_id === uid || sp.userId === uid) &&
+        (sp.school_id === targetSchool.id || sp.schoolId === targetSchool.id)
+    );
+    const perms = dbStore.staffPermissions
+      .filter(
+        (sp) =>
+          (sp.user_id === uid || sp.userId === uid) &&
+          (sp.school_id === targetSchool.id || sp.schoolId === targetSchool.id)
+      )
+      .map((sp) => sp.permission_key || sp.permissionKey);
+
+    return {
+      userId: uid,
+      fullName: profile?.full_name || profile?.fullName || staffDetail?.fullName || 'School User',
+      email: profile?.email || staffDetail?.email || '',
+      phone: profile?.phone || staffDetail?.phone || '',
+      role: m.role === 'admin' ? 'admin' : m.role === 'teacher' ? 'teacher' : 'staff',
+      status: m.status === 'inactive' ? 'inactive' : 'active',
+      designation:
+        staffDetail?.designation || (m.role === 'admin' ? 'School Administrator' : 'Teacher'),
+      employeeId: staffDetail?.employeeId || staffDetail?.employee_id || null,
+      permissions: perms,
+      createdAt: profile?.created_at || profile?.createdAt || staffDetail?.createdAt || null
+    };
+  });
+
+  return res.json({
+    success: true,
+    school: {
+      id: targetSchool.id,
+      name: targetSchool.name,
+      schoolCode: targetSchool.schoolCode || targetSchool.school_code || 'SCH'
+    },
+    data: users
   });
 });
 
@@ -363,6 +424,226 @@ router.post('/schools/:schoolId/users', requireAgentAuth, async (req, res) => {
       schoolId: targetSchool.id,
       schoolName: targetSchool.name
     }
+  });
+});
+
+// PATCH /api/agent/schools/:schoolId/users/:userId (Update user details, role, status, or password)
+router.patch('/schools/:schoolId/users/:userId', requireAgentAuth, async (req, res) => {
+  const { schoolId, userId } = req.params;
+  const targetSchool = dbStore.schools.find(
+    (s) =>
+      s.id === schoolId ||
+      (s.schoolCode || s.school_code || '').toUpperCase() === schoolId.toUpperCase()
+  );
+
+  if (!targetSchool) {
+    return res.status(404).json({ success: false, message: 'School not found.' });
+  }
+
+  const member = dbStore.schoolMembers.find(
+    (sm) =>
+      (sm.school_id === targetSchool.id || sm.schoolId === targetSchool.id) &&
+      (sm.user_id === userId || sm.userId === userId)
+  );
+
+  if (!member) {
+    return res.status(404).json({ success: false, message: 'User membership not found for this school.' });
+  }
+
+  const profile = dbStore.profiles.find((p) => p.id === userId);
+  const staffDetail = dbStore.staffProfiles.find(
+    (sp) =>
+      (sp.user_id === userId || sp.userId === userId) &&
+      (sp.school_id === targetSchool.id || sp.schoolId === targetSchool.id)
+  );
+
+  const { fullName, email, phone, role, designation, status, newPassword } = req.body || {};
+
+  if (fullName !== undefined) {
+    const trimmedName = String(fullName).trim();
+    if (trimmedName.length < 2) {
+      return res.status(400).json({ success: false, message: 'Full name must be at least 2 characters.' });
+    }
+    if (profile) {
+      profile.full_name = trimmedName;
+      profile.fullName = trimmedName;
+    }
+    if (staffDetail) {
+      staffDetail.fullName = trimmedName;
+      staffDetail.full_name = trimmedName;
+    }
+  }
+
+  if (email !== undefined) {
+    const trimmedEmail = String(email).trim();
+    if (trimmedEmail.length < 3) {
+      return res.status(400).json({ success: false, message: 'Login email / ID must be at least 3 characters.' });
+    }
+    const duplicate = dbStore.profiles.find(
+      (p) => p.id !== userId && p.email && p.email.trim().toLowerCase() === trimmedEmail.toLowerCase()
+    );
+    if (duplicate) {
+      return res.status(409).json({ success: false, message: 'Another user already uses this email / login ID.' });
+    }
+    if (profile) profile.email = trimmedEmail;
+    if (staffDetail) staffDetail.email = trimmedEmail;
+  }
+
+  if (phone !== undefined) {
+    const trimmedPhone = String(phone).trim();
+    if (profile) profile.phone = trimmedPhone;
+    if (staffDetail) staffDetail.phone = trimmedPhone;
+  }
+
+  if (role !== undefined) {
+    const rawRole = String(role).trim().toLowerCase();
+    const nextRole: 'admin' | 'staff' | 'teacher' =
+      rawRole === 'admin' ? 'admin' : rawRole === 'teacher' ? 'teacher' : 'staff';
+    member.role = nextRole;
+    if (profile) (profile as any).role = nextRole;
+    if ((nextRole === 'staff' || nextRole === 'teacher') && !staffDetail) {
+      const codePrefix = (targetSchool.schoolCode || targetSchool.school_code || 'SCH').toUpperCase();
+      const empId = `${codePrefix}-STF-${Math.floor(1000 + Math.random() * 9000)}`;
+      dbStore.staffProfiles.push({
+        id: crypto.randomUUID(),
+        school_id: targetSchool.id,
+        schoolId: targetSchool.id,
+        user_id: userId,
+        userId,
+        employeeId: empId,
+        employee_id: empId,
+        fullName: profile?.full_name || profile?.fullName || 'Staff Member',
+        full_name: profile?.full_name || profile?.fullName || 'Staff Member',
+        email: profile?.email || '',
+        phone: profile?.phone || '',
+        designation: designation ? String(designation).trim() : 'Teacher',
+        status: member.status || 'active',
+        createdAt: new Date().toISOString()
+      });
+    }
+  }
+
+  if (designation !== undefined && staffDetail) {
+    staffDetail.designation = String(designation).trim();
+  }
+
+  if (status !== undefined) {
+    if (!['active', 'inactive'].includes(status)) {
+      return res.status(400).json({ success: false, message: 'Status must be active or inactive.' });
+    }
+    member.status = status;
+    if (staffDetail) staffDetail.status = status;
+  }
+
+  if (newPassword !== undefined && String(newPassword).trim() !== '') {
+    const trimmedPwd = String(newPassword).trim();
+    if (trimmedPwd.length < 6) {
+      return res.status(400).json({ success: false, message: 'New password must be at least 6 characters.' });
+    }
+    const hashed = hashPassword(trimmedPwd);
+    if (profile) (profile as any).password = hashed;
+    if (staffDetail) (staffDetail as any).password = hashed;
+  }
+
+  dbStore.saveToDisk();
+
+  try {
+    if (profile) {
+      await supabaseAdmin
+        .from('profiles')
+        .update({
+          full_name: profile.full_name,
+          email: profile.email,
+          phone: profile.phone
+        })
+        .eq('id', userId);
+    }
+    await supabaseAdmin
+      .from('school_members')
+      .update({ role: member.role, status: member.status })
+      .eq('school_id', targetSchool.id)
+      .eq('user_id', userId);
+  } catch (err) {
+    console.warn('[Supabase Agent User Update Warning]', err);
+  }
+
+  return res.json({
+    success: true,
+    message: `Updated user "${profile?.full_name || profile?.fullName || userId}".`
+  });
+});
+
+// DELETE /api/agent/schools/:schoolId/users/:userId (Remove user from school portal)
+router.delete('/schools/:schoolId/users/:userId', requireAgentAuth, async (req, res) => {
+  const { schoolId, userId } = req.params;
+  const targetSchool = dbStore.schools.find(
+    (s) =>
+      s.id === schoolId ||
+      (s.schoolCode || s.school_code || '').toUpperCase() === schoolId.toUpperCase()
+  );
+
+  if (!targetSchool) {
+    return res.status(404).json({ success: false, message: 'School not found.' });
+  }
+
+  const existed = dbStore.schoolMembers.some(
+    (sm) =>
+      (sm.school_id === targetSchool.id || sm.schoolId === targetSchool.id) &&
+      (sm.user_id === userId || sm.userId === userId)
+  );
+  if (!existed) {
+    return res.status(404).json({ success: false, message: 'User membership not found for this school.' });
+  }
+
+  const targetProfile = dbStore.profiles.find((p) => p.id === userId);
+
+  dbStore.schoolMembers = dbStore.schoolMembers.filter(
+    (sm) =>
+      !(
+        (sm.school_id === targetSchool.id || sm.schoolId === targetSchool.id) &&
+        (sm.user_id === userId || sm.userId === userId)
+      )
+  );
+  dbStore.staffProfiles = dbStore.staffProfiles.filter(
+    (sp) =>
+      !(
+        (sp.school_id === targetSchool.id || sp.schoolId === targetSchool.id) &&
+        (sp.user_id === userId || sp.userId === userId)
+      )
+  );
+  dbStore.staffPermissions = dbStore.staffPermissions.filter(
+    (sp) =>
+      !(
+        (sp.school_id === targetSchool.id || sp.schoolId === targetSchool.id) &&
+        (sp.user_id === userId || sp.userId === userId)
+      )
+  );
+
+  const hasOtherSchools = dbStore.schoolMembers.some(
+    (sm) => sm.user_id === userId || sm.userId === userId
+  );
+  if (!hasOtherSchools) {
+    dbStore.profiles = dbStore.profiles.filter((p) => p.id !== userId);
+  }
+
+  dbStore.saveToDisk();
+
+  try {
+    await supabaseAdmin
+      .from('school_members')
+      .delete()
+      .eq('school_id', targetSchool.id)
+      .eq('user_id', userId);
+    if (!hasOtherSchools) {
+      await supabaseAdmin.from('profiles').delete().eq('id', userId);
+    }
+  } catch (err) {
+    console.warn('[Supabase Agent User Delete Warning]', err);
+  }
+
+  return res.json({
+    success: true,
+    message: `Removed user "${targetProfile?.full_name || targetProfile?.fullName || userId}" from ${targetSchool.name}.`
   });
 });
 
