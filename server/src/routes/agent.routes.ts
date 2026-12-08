@@ -193,6 +193,135 @@ router.post('/schools/:schoolId/access', requireAgentAuth, (req, res) => {
   });
 });
 
+// POST /api/agent/schools/:schoolId/users (Create Admin or Staff user for any school)
+router.post('/schools/:schoolId/users', requireAgentAuth, (req, res) => {
+  const { schoolId } = req.params;
+  const targetSchool = dbStore.schools.find(
+    (s) =>
+      s.id === schoolId ||
+      (s.schoolCode || s.school_code || '').toUpperCase() === schoolId.toUpperCase()
+  );
+
+  if (!targetSchool) {
+    return res.status(404).json({ success: false, message: 'School not found.' });
+  }
+
+  const fullName = String(req.body.fullName || '').trim();
+  const email = String(req.body.email || '').trim();
+  const phone = String(req.body.phone || '9121454554').trim();
+  const password = String(req.body.password || '').trim();
+  const rawRole = String(req.body.role || 'staff').trim().toLowerCase();
+  const role: 'admin' | 'staff' = rawRole === 'admin' ? 'admin' : 'staff';
+  const designation = String(
+    req.body.designation || (role === 'admin' ? 'School Administrator' : 'Teacher')
+  ).trim();
+
+  if (fullName.length < 2) {
+    return res.status(400).json({ success: false, message: 'Full name must be at least 2 characters.' });
+  }
+  if (email.length < 3) {
+    return res.status(400).json({ success: false, message: 'Login email / ID must be at least 3 characters.' });
+  }
+  if (password.length < 6) {
+    return res.status(400).json({ success: false, message: 'Password must be at least 6 characters.' });
+  }
+
+  const duplicate = dbStore.profiles.find(
+    (p) => p.email && p.email.trim().toLowerCase() === email.toLowerCase()
+  );
+  if (duplicate) {
+    return res.status(409).json({
+      success: false,
+      message: 'A user with this email / login ID already exists.'
+    });
+  }
+
+  const userId = crypto.randomUUID();
+  const nowIso = new Date().toISOString();
+  const hashedPassword = hashPassword(password);
+
+  dbStore.profiles.push({
+    id: userId,
+    auth_user_id: userId,
+    authUserId: userId,
+    full_name: fullName,
+    fullName,
+    email,
+    phone,
+    password: hashedPassword,
+    role,
+    created_at: nowIso,
+    createdAt: nowIso
+  });
+
+  dbStore.schoolMembers.push({
+    id: crypto.randomUUID(),
+    school_id: targetSchool.id,
+    schoolId: targetSchool.id,
+    user_id: userId,
+    userId,
+    role,
+    status: 'active'
+  });
+
+  if (role === 'staff') {
+    const codePrefix = (targetSchool.schoolCode || targetSchool.school_code || 'SCH').toUpperCase();
+    const empId = String(
+      req.body.employeeId || `${codePrefix}-STF-${Math.floor(1000 + Math.random() * 9000)}`
+    ).trim();
+
+    dbStore.staffProfiles.push({
+      id: crypto.randomUUID(),
+      school_id: targetSchool.id,
+      schoolId: targetSchool.id,
+      user_id: userId,
+      userId,
+      employeeId: empId,
+      employee_id: empId,
+      fullName,
+      full_name: fullName,
+      email,
+      phone,
+      designation,
+      status: 'active',
+      createdAt: nowIso
+    });
+
+    const staffPerms: string[] = Array.isArray(req.body.permissions) && req.body.permissions.length > 0
+      ? req.body.permissions
+      : ['students.view', 'attendance.view', 'attendance.mark', 'fees.view', 'payments.record'];
+
+    staffPerms.forEach((permKey) => {
+      dbStore.staffPermissions.push({
+        id: crypto.randomUUID(),
+        school_id: targetSchool.id,
+        schoolId: targetSchool.id,
+        user_id: userId,
+        userId,
+        permission_key: permKey,
+        permissionKey: permKey
+      });
+    });
+  }
+
+  dbStore.saveToDisk();
+
+  return res.status(201).json({
+    success: true,
+    message: `${role === 'admin' ? 'Admin' : 'Staff'} user "${fullName}" added to ${targetSchool.name}.`,
+    data: {
+      userId,
+      fullName,
+      email,
+      phone,
+      role,
+      designation,
+      schoolId: targetSchool.id,
+      schoolName: targetSchool.name
+    }
+  });
+});
+
 // POST /api/agent/schools/register (Provision new buyer school)
 router.post('/schools/register', async (req, res, next) => {
   try {

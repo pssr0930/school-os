@@ -20,6 +20,7 @@ import {
   ChevronLeft,
   ChevronRight,
   UserCheck,
+  UserPlus,
   FileText,
   ArrowUpDown,
   Menu,
@@ -63,6 +64,18 @@ export const AgentDashboardPage: React.FC = () => {
   const navigate = useNavigate();
   const { enterSchoolAsAgent } = useAuth();
   const [enteringSchoolId, setEnteringSchoolId] = useState<string | null>(null);
+  const [addUserSchool, setAddUserSchool] = useState<any | null>(null);
+  const [isAddingUser, setIsAddingUser] = useState(false);
+  const [addUserError, setAddUserError] = useState('');
+  const [addUserSuccess, setAddUserSuccess] = useState('');
+  const [addUserForm, setAddUserForm] = useState({
+    role: 'staff' as 'admin' | 'staff',
+    fullName: '',
+    email: '',
+    phone: '',
+    designation: 'Teacher',
+    password: ''
+  });
 
   const [schools, setSchools] = useState<any[]>([]);
   const [enquiries, setEnquiries] = useState<EnquiryRecord[]>([]);
@@ -900,6 +913,13 @@ export const AgentDashboardPage: React.FC = () => {
                 </div>
               </div>
 
+              {addUserSuccess && (
+                <div className="mx-4 mt-3 p-3 rounded-lg bg-emerald-950/40 border border-emerald-800/50 text-emerald-400 text-xs font-medium flex items-center gap-2">
+                  <CheckCircle2 className="w-4 h-4 shrink-0" />
+                  <span>{addUserSuccess}</span>
+                </div>
+              )}
+
               <div className="overflow-x-auto">
                 <table className="w-full text-left border-collapse text-xs">
                   <thead>
@@ -947,6 +967,25 @@ export const AgentDashboardPage: React.FC = () => {
                           </td>
                           <td className="py-3 px-4 text-right">
                             <div className="inline-flex items-center gap-1.5">
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setAddUserSchool(sch);
+                                  setAddUserError('');
+                                  setAddUserForm({
+                                    role: 'staff',
+                                    fullName: '',
+                                    email: '',
+                                    phone: '',
+                                    designation: 'Teacher',
+                                    password: ''
+                                  });
+                                }}
+                                className="inline-flex items-center gap-1 px-2.5 py-1 bg-[#243244] hover:bg-emerald-600 text-[#F3F4F6] hover:text-white border border-[#303B4D] rounded text-[11px] font-medium transition-colors"
+                              >
+                                <UserPlus className="w-3 h-3" />
+                                <span>Add User</span>
+                              </button>
                               <button
                                 type="button"
                                 disabled={enteringSchoolId === sch.id}
@@ -1359,6 +1398,142 @@ export const AgentDashboardPage: React.FC = () => {
             className="w-full h-9 bg-blue-600 hover:bg-blue-500 text-white font-medium text-xs rounded-md transition-colors disabled:opacity-50"
           >
             {isSubmittingSchool ? 'Provisioning School...' : 'Provision School License'}
+          </button>
+        </form>
+      </Modal>
+
+      {/* ADD USER TO SCHOOL MODAL */}
+      <Modal
+        isOpen={Boolean(addUserSchool)}
+        onClose={() => setAddUserSchool(null)}
+        title={`Add User · ${addUserSchool?.name || ''}`}
+      >
+        <form
+          onSubmit={async (e) => {
+            e.preventDefault();
+            if (!addUserSchool) return;
+            setAddUserError('');
+            setIsAddingUser(true);
+            try {
+              const res = await api.post(`/agent/schools/${addUserSchool.id}/users`, addUserForm);
+              if (res.data.success) {
+                setAddUserSuccess(res.data.message);
+                setAddUserSchool(null);
+                fetchAgentSchools();
+                setTimeout(() => setAddUserSuccess(''), 5000);
+              }
+            } catch (err: any) {
+              setAddUserError(err?.response?.data?.message || 'Failed to add user.');
+            } finally {
+              setIsAddingUser(false);
+            }
+          }}
+          className="space-y-3.5 text-xs"
+        >
+          {addUserError && (
+            <div className="p-2.5 bg-red-950/40 border border-red-800/50 text-red-400 rounded-md">
+              {addUserError}
+            </div>
+          )}
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label className="block text-xs font-medium text-[#9CA3AF] mb-1">
+                Account Role *
+              </label>
+              <select
+                value={addUserForm.role}
+                onChange={(e) => {
+                  const nextRole = e.target.value as 'admin' | 'staff';
+                  setAddUserForm((prev) => ({
+                    ...prev,
+                    role: nextRole,
+                    designation: nextRole === 'admin' ? 'School Administrator' : 'Teacher'
+                  }));
+                }}
+                className="w-full h-9 bg-[#243244] border border-[#303B4D] rounded-md px-3 text-xs text-[#F3F4F6]"
+              >
+                <option value="staff">Staff / Teacher</option>
+                <option value="admin">School Administrator</option>
+              </select>
+            </div>
+
+            <div>
+              <label className="block text-xs font-medium text-[#9CA3AF] mb-1">
+                Designation
+              </label>
+              <input
+                type="text"
+                value={addUserForm.designation}
+                onChange={(e) => setAddUserForm({ ...addUserForm, designation: e.target.value })}
+                placeholder="Teacher / Principal"
+                className="w-full h-9 bg-[#243244] border border-[#303B4D] rounded-md px-3 text-xs text-[#F3F4F6]"
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-medium text-[#9CA3AF] mb-1">
+                Full Name *
+              </label>
+              <input
+                type="text"
+                required
+                value={addUserForm.fullName}
+                onChange={(e) => setAddUserForm({ ...addUserForm, fullName: e.target.value })}
+                placeholder="e.g. Rajesh Sharma"
+                className="w-full h-9 bg-[#243244] border border-[#303B4D] rounded-md px-3 text-xs text-[#F3F4F6]"
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-medium text-[#9CA3AF] mb-1">
+                Phone Number
+              </label>
+              <input
+                type="text"
+                value={addUserForm.phone}
+                onChange={(e) => setAddUserForm({ ...addUserForm, phone: e.target.value })}
+                placeholder="9876543210"
+                className="w-full h-9 bg-[#243244] border border-[#303B4D] rounded-md px-3 text-xs text-[#F3F4F6]"
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-medium text-[#9CA3AF] mb-1">
+                Login Email / ID *
+              </label>
+              <input
+                type="text"
+                required
+                value={addUserForm.email}
+                onChange={(e) => setAddUserForm({ ...addUserForm, email: e.target.value })}
+                placeholder="e.g. teacher@school.com"
+                className="w-full h-9 bg-[#243244] border border-[#303B4D] rounded-md px-3 text-xs text-[#F3F4F6]"
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-medium text-[#9CA3AF] mb-1">
+                Password (min 6 chars) *
+              </label>
+              <input
+                type="password"
+                required
+                minLength={6}
+                value={addUserForm.password}
+                onChange={(e) => setAddUserForm({ ...addUserForm, password: e.target.value })}
+                placeholder="••••••••"
+                className="w-full h-9 bg-[#243244] border border-[#303B4D] rounded-md px-3 text-xs text-[#F3F4F6]"
+              />
+            </div>
+          </div>
+
+          <button
+            type="submit"
+            disabled={isAddingUser}
+            className="w-full h-9 bg-blue-600 hover:bg-blue-500 text-white font-medium text-xs rounded-md transition-colors disabled:opacity-50"
+          >
+            {isAddingUser ? 'Creating User...' : 'Create School User'}
           </button>
         </form>
       </Modal>
