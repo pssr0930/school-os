@@ -175,23 +175,6 @@ class InStore {
         });
       }
 
-      // Ensure primary admin pssr0930 is always in this.profiles
-      if (!this.profiles.some(p => p.email === 'pssr0930@gmail.com' || p.id === 'd0a0e00e-ff79-4949-8dd0-9e077a5dd676')) {
-        this.profiles.push({
-          id: 'd0a0e00e-ff79-4949-8dd0-9e077a5dd676',
-          auth_user_id: 'd0a0e00e-ff79-4949-8dd0-9e077a5dd676',
-          authUserId: 'd0a0e00e-ff79-4949-8dd0-9e077a5dd676',
-          full_name: 'pssr0930',
-          fullName: 'pssr0930',
-          email: 'pssr0930@gmail.com',
-          phone: '9121454554',
-          role: 'admin',
-          password: 'password123',
-          created_at: '2026-10-24T08:12:53.431Z',
-          createdAt: '2026-10-24T08:12:53.431Z'
-        });
-      }
-
       if (membersRes.data && membersRes.data.length > 0) {
         this.schoolMembers = membersRes.data.map(sm => {
           const localMember = this.schoolMembers.find(lm => lm.id === sm.id);
@@ -210,19 +193,6 @@ class InStore {
             permissions: sm.permissions || localMember?.permissions || []
           };
         });
-
-        const targetSchoolId = this.schools[0]?.id || 'ec18034a-1640-4e97-a5c2-097a36152a8b';
-        if (!this.schoolMembers.some(sm => sm.user_id === 'd0a0e00e-ff79-4949-8dd0-9e077a5dd676')) {
-          this.schoolMembers.push({
-            id: 'f7ef7478-51a7-415f-b94e-c47239869941',
-            school_id: targetSchoolId,
-            schoolId: targetSchoolId,
-            user_id: 'd0a0e00e-ff79-4949-8dd0-9e077a5dd676',
-            userId: 'd0a0e00e-ff79-4949-8dd0-9e077a5dd676',
-            role: 'admin',
-            status: 'active'
-          });
-        }
 
         this.schoolMembers.forEach(sm => {
           const localStaff = this.staffProfiles.find(sp => sp.user_id === sm.user_id || sp.id === sm.id);
@@ -594,92 +564,11 @@ class InStore {
       createdAt: '2026-08-06T19:51:41.898Z'
     }];
 
-    this.profiles = [
-      {
-        id: 'd0a0e00e-ff79-4949-8dd0-9e077a5dd676',
-        auth_user_id: 'd0a0e00e-ff79-4949-8dd0-9e077a5dd676',
-        authUserId: 'd0a0e00e-ff79-4949-8dd0-9e077a5dd676',
-        full_name: 'pssr0930',
-        fullName: 'pssr0930',
-        email: 'pssr0930@gmail.com',
-        phone: '9121454554',
-        password: 'password123',
-        role: 'admin',
-        created_at: '2026-10-24T08:12:53.431Z'
-      },
-      {
-        id: 'usr-1786045901898',
-        auth_user_id: 'auth-usr-1786045901898',
-        authUserId: 'auth-usr-1786045901898',
-        full_name: 'Swetha',
-        fullName: 'Swetha',
-        email: 'MHS01ADM',
-        phone: '9390845399',
-        password: 'password',
-        role: 'admin',
-        created_at: '2026-08-06T19:51:41.898Z'
-      },
-      {
-        id: 'dd6dcef1-1892-43b4-b119-ee023f19ef5f',
-        auth_user_id: 'ef989146-aebd-4419-857b-b6c6383d1a5c',
-        authUserId: 'ef989146-aebd-4419-857b-b6c6383d1a5c',
-        full_name: 'Ram',
-        fullName: 'Ram',
-        email: 'MHS01STF',
-        phone: '9121454554',
-        password: 'MHS01STF2026',
-        role: 'staff',
-        created_at: '2026-08-09T16:06:32.224Z'
-      }
-    ];
-
-    this.schoolMembers = [
-      {
-        id: 'sm-1786045901898',
-        school_id: schoolId,
-        schoolId: schoolId,
-        user_id: 'usr-1786045901898',
-        userId: 'usr-1786045901898',
-        role: 'admin',
-        status: 'active'
-      },
-      {
-        id: 'f7ef7478-51a7-415f-b94e-c47239869941',
-        school_id: schoolId,
-        schoolId: schoolId,
-        user_id: 'd0a0e00e-ff79-4949-8dd0-9e077a5dd676',
-        userId: 'd0a0e00e-ff79-4949-8dd0-9e077a5dd676',
-        role: 'admin',
-        status: 'active'
-      },
-      {
-        id: '5e642edb-c052-4bfe-99d5-25b8b32837e6',
-        school_id: schoolId,
-        schoolId: schoolId,
-        user_id: 'dd6dcef1-1892-43b4-b119-ee023f19ef5f',
-        userId: 'dd6dcef1-1892-43b4-b119-ee023f19ef5f',
-        role: 'staff',
-        status: 'active',
-        employee_id: 'MHS01STF',
-        employeeId: 'MHS01STF'
-      }
-    ];
-
-    this.staffProfiles = [
-      {
-        id: 'dd6dcef1-1892-43b4-b119-ee023f19ef5f',
-        school_id: schoolId,
-        user_id: 'dd6dcef1-1892-43b4-b119-ee023f19ef5f',
-        employeeId: 'MHS01STF',
-        designation: 'Teacher',
-        joiningDate: '2026-06-01',
-        qualification: 'B.Ed',
-        phone: '9121454554',
-        password: 'MHS01STF2026',
-        address: 'Kakinada',
-        status: 'active'
-      }
-    ];
+    // All school Admin & Staff accounts are provisioned dynamically by the Agent Portal.
+    this.profiles = [];
+    this.schoolMembers = [];
+    this.staffProfiles = [];
+    this.staffPermissions = [];
 
     this.academicYears = [{
       id: ayId,
