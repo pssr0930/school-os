@@ -122,48 +122,34 @@ export const LoginPage: React.FC<LoginPageProps> = ({ defaultRole }) => {
       {/* LEFT BRAND & SCHOOL CONTEXT PANEL (DEEP NAVY) */}
       <aside className="dark-panel lg:w-[44%] xl:w-[42%] bg-[#0B1528] text-white p-6 sm:p-10 lg:p-12 flex flex-col justify-between border-b lg:border-b-0 lg:border-r border-slate-800">
         {/* Top Back Link */}
-        <div className="flex items-center justify-between gap-4">
-          <Link
-            to={selectedSchool?.schoolCode ? `/school/${selectedSchool.schoolCode}` : '/portal'}
-            className="h-8 px-3 rounded border border-slate-700 hover:border-slate-500 text-xs font-medium text-slate-300 hover:text-white inline-flex items-center gap-1.5 transition-colors"
-          >
-            <ArrowLeft className="w-3.5 h-3.5" />
-            <span>
-              {selectedSchool?.schoolCode ? `Back to ${selectedSchool.schoolCode}` : 'Back to Portal'}
+        {/* Top Brand Wordmark */}
+        <div className="flex items-center justify-between gap-3">
+          <div className="flex items-center gap-3">
+            <VidyutWordmark variant="dark" className="h-4" />
+            <span className="text-slate-600">·</span>
+            <span className="text-[11px] text-slate-400">PSSR Technologies</span>
+          </div>
+          {selectedSchool?.schoolCode && (
+            <span className="text-[11px] font-mono uppercase tracking-wider text-blue-400">
+              CODE: {selectedSchool.schoolCode}
             </span>
-          </Link>
-
-          <span className="text-[11px] font-mono uppercase tracking-wider text-blue-400">
-            {activeTab === 'admin' ? 'ADMINISTRATION' : 'STAFF & FACULTY'}
-          </span>
+          )}
         </div>
 
-        {/* Center School Identity */}
-        <div className="py-10 lg:py-0 flex flex-col items-center text-center space-y-4">
-          <div className="w-24 h-24 rounded-2xl bg-white p-3 flex items-center justify-center shadow-lg">
-            <img
-              src={selectedSchool?.logoUrl || '/pssr-logo.png'}
-              alt="Vidyut Logo"
-              className="w-full h-full object-contain"
-              onError={(e) => {
-                (e.currentTarget as HTMLImageElement).src = '/pssr-logo.png';
-              }}
-            />
-          </div>
-          <div>
-            <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-blue-400 flex items-center justify-center gap-1.5">
-              {selectedSchool?.name ? (
-                `${selectedSchool.name} (${selectedSchool.schoolCode})`
-              ) : (
-                <>
-                  <VidyutWordmark variant="dark" className="h-3.5" />
-                  <span>Platform</span>
-                </>
-              )}
-            </span>
-            <h2 className="font-['Plus_Jakarta_Sans',sans-serif] text-2xl font-bold text-white leading-tight mt-1">
+        {/* Center Vidyut & School Identity Presentation */}
+        <div className="py-12 lg:py-0 flex flex-col items-center text-center space-y-5">
+          <img
+            src="/vidyut-logo-full-white.png"
+            alt="Vidyut — Schools, Made Simpler."
+            className="h-20 sm:h-24 w-auto object-contain select-none"
+          />
+          <div className="space-y-1.5">
+            <span className="text-[11px] font-semibold uppercase tracking-[0.18em] text-blue-400 block">
               {activeTab === 'admin' ? 'Admin Portal' : 'Staff Portal'}
-            </h2>
+            </span>
+            <h1 className="font-['Plus_Jakarta_Sans',sans-serif] text-xl sm:text-2xl font-bold tracking-tight text-white">
+              {selectedSchool?.name || 'PSSR Technologies'}
+            </h1>
           </div>
         </div>
 
@@ -181,9 +167,19 @@ export const LoginPage: React.FC<LoginPageProps> = ({ defaultRole }) => {
       <main className={`flex-1 flex flex-col justify-between p-6 sm:p-10 lg:p-12 transition-colors ${rightPanelBg}`}>
         {/* Top Utility Bar */}
         <div className="flex items-center justify-between gap-4">
-          <div className={`text-xs font-medium ${subtleText}`}>
-            Authorized School Sign In
-          </div>
+          <Link
+            to={selectedSchool?.schoolCode ? `/school/${selectedSchool.schoolCode}` : '/portal'}
+            className={`h-9 px-3 rounded border text-xs font-medium inline-flex items-center gap-1.5 transition-colors ${
+              isLight
+                ? 'bg-[#F8FAFC] border-[#E2E8F0] text-[#475569] hover:border-[#2563EB]'
+                : 'bg-[#0F172A] border-[#1E293B] text-[#CBD5E1] hover:border-[#2563EB]'
+            }`}
+          >
+            <ArrowLeft className="w-3.5 h-3.5" />
+            <span>
+              {selectedSchool?.schoolCode ? `Back to ${selectedSchool.schoolCode}` : 'Back to Portal'}
+            </span>
+          </Link>
           <ThemeToggle compact className="!h-9 !w-9" />
         </div>
 
