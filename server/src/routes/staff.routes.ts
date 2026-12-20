@@ -24,12 +24,12 @@ router.post('/', requireAuth, requirePermission('staff.manage'), validateBody(cr
 });
 
 // PATCH /api/staff/:id/password
-router.patch('/:id/password', requireAuth, requirePermission('staff.manage'), (req, res) => {
+router.patch('/:id/password', requireAuth, requirePermission('staff.manage'), async (req, res) => {
   const { newPassword } = req.body;
   if (!newPassword || newPassword.length < 4) {
     return res.status(400).json({ success: false, message: 'New password must be at least 4 characters long' });
   }
-  const success = StaffService.updatePassword(req.schoolId!, req.params.id, newPassword);
+  const success = await StaffService.updatePassword(req.schoolId!, req.params.id, newPassword);
   if (!success) {
     return res.status(404).json({ success: false, message: 'Staff member not found' });
   }
@@ -37,28 +37,34 @@ router.patch('/:id/password', requireAuth, requirePermission('staff.manage'), (r
 });
 
 // PATCH /api/staff/:id/permissions
-router.patch('/:id/permissions', requireAuth, requirePermission('staff.manage'), validateBody(updateStaffPermissionsSchema), (req, res) => {
+router.patch('/:id/permissions', requireAuth, requirePermission('staff.manage'), validateBody(updateStaffPermissionsSchema), async (req, res) => {
   const { permissions } = req.body;
-  StaffService.updatePermissions(req.schoolId!, req.params.id, permissions);
+  const updated = await StaffService.updatePermissions(req.schoolId!, req.params.id, permissions);
+  if (!updated) {
+    return res.status(404).json({ success: false, message: 'Staff member not found' });
+  }
   res.json({ success: true, message: 'Staff permissions updated successfully' });
 });
 
 // PATCH /api/staff/:id/status
-router.patch('/:id/status', requireAuth, requirePermission('staff.manage'), (req, res) => {
+router.patch('/:id/status', requireAuth, requirePermission('staff.manage'), async (req, res) => {
   const { status } = req.body;
   if (!['active', 'inactive'].includes(status)) {
     return res.status(400).json({ success: false, message: 'Status must be active or inactive' });
   }
-  const success = StaffService.toggleStatus(req.schoolId!, req.params.id, status);
-  if (!success) {
+  const updatedStatus = await StaffService.toggleStatus(req.schoolId!, req.params.id, status);
+  if (!updatedStatus) {
     return res.status(404).json({ success: false, message: 'Staff member not found' });
   }
-  res.json({ success: true, message: `Staff status set to ${status}` });
+  res.json({ success: true, message: `Staff status set to ${updatedStatus}` });
 });
 
 // DELETE /api/staff/:id
 router.delete('/:id', requireAuth, requirePermission('staff.manage'), async (req, res) => {
-  await StaffService.deleteStaff(req.schoolId!, req.params.id);
+  const deleted = await StaffService.deleteStaff(req.schoolId!, req.params.id);
+  if (!deleted) {
+    return res.status(404).json({ success: false, message: 'Staff member not found' });
+  }
   res.json({ success: true, message: 'Staff member removed successfully' });
 });
 

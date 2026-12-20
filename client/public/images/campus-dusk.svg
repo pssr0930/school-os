@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 660 220" fill="none">
+  <defs>
+    <linearGradient id="haze">
+      <stop stop-color="#103838"/>
+      <stop offset="1" stop-color="#103838" stop-opacity="0"/>
+    </linearGradient>
+    <radialGradient id="sky" cx=".62" cy=".72" r=".68">
+      <stop stop-color="#ffd399"/><stop offset=".37" stop-color="#c39463"/>
+      <stop offset=".75" stop-color="#397271"/><stop offset="1" stop-color="#103838"/>
+    </radialGradient>
+    <pattern id="windows" width="22" height="30" patternUnits="userSpaceOnUse" x="4" y="125">
+      <path fill="#eab675" d="M1 22V10a6 6 0 0 1 12 0v12Z"/>
+      <path stroke="#70492f" d="M7 4v18m-6-11h12"/>
+    </pattern>
+    <g id="cypress">
+      <path d="M0 0q-18-6-11-38L0-94l11 56Q18-6 0 0" fill="#103433"/>
+      <path d="M0 12v-76" stroke="#0b2929" stroke-width="3"/>
+    </g>
+    <g id="wing">
+      <path fill="#082729" d="M0 0h132v91H0z"/>
+      <path fill="url(#windows)" d="M0 7h132v60H0z"/>
+      <path d="M-5 0h142M0 35h132M0 66h132" stroke="#a9835a" stroke-width="2"/>
+      <path fill="#113536" d="M-7-2 14-15h98l27 13Z"/>
+    </g>
+    <g id="bird" stroke="#0c2d2c" stroke-linecap="round" stroke-width="1.8">
+      <path d="M0 0q7 0 11 5 2-6 10-8"/>
+    </g>
+  </defs>
+  <path fill="url(#sky)" d="M0 0h660v220H0z"/>
+  <circle cx="400" cy="119" r="66" fill="#ffdc9a"/>
+  <circle cx="400" cy="119" r="80" stroke="#ffe3b0" stroke-opacity=".35"/>
+  <circle cx="400" cy="119" r="98" stroke="#ffe3b0" stroke-opacity=".23"/>
+  <path d="M0 130Q88 80 193 132Q271 159 349 138Q487 88 532 119Q610 124 660 85V220H0" fill="#42635a"/>
+  <path d="M0 153q96-55 211 3t221-6Q502 105 570 138L660 98V220H0" fill="#244b47"/>
+  <use href="#bird" transform="translate(217 76) rotate(8)"/>
+  <use href="#bird" transform="translate(248 62) scale(.72)"/>
+  <use href="#bird" transform="translate(184 63) scale(.56)"/>
+  <use href="#bird" transform="translate(522 60) rotate(-10) scale(.8)"/>
+  <use href="#wing" x="224" y="120"/><use href="#wing" x="444" y="120"/>
+  <path d="M347 200V110h23V81h9V64a21 21 0 0 1 42 0v17h9v29h23v90Z" fill="#133434"/>
+  <path fill="#0a2829" d="M373 67Q372 43 400 36Q429 43 427 67Z"/>
+  <path d="M400 38V14m-27 53h54m-58 14h62" stroke="#132d2b" stroke-width="2"/>
+  <path d="M401 14q10 4 23-1l-1 11q-13 4-22 0" fill="#ffd394"/>
+  <path fill="#0a2222" stroke="#d6a966" stroke-width="2" d="m340 120 60-31 60 31z"/>
+  <circle cx="400" cy="108" r="8" fill="#fdd698"/>
+  <path d="M400 102v6l4 2" stroke="#153333" stroke-width="1.5"/>
+  <path d="M360 128h80v61h-80z" fill="#bf8957"/>
+  <path d="M363 189v-45a9 9 0 1 1 18 0v45m8 0v-44a11 11 0 1 1 22 0v44m8 0v-45a9 9 0 1 1 18 0v45" fill="#112928"/>
+  <path d="M349 125h102m-100 66h98m-102 5h106m-110 5h114" stroke="#906d48" stroke-width="3"/>
+  <use href="#cypress" x="180" y="198"/><use href="#cypress" x="204" y="183"/>
+  <use href="#cypress" x="254" y="204"/><use href="#cypress" x="308" y="209"/>
+  <use href="#cypress" x="554" y="202"/><use href="#cypress" x="596" y="184"/>
+  <use href="#cypress" transform="translate(620 188) scale(1.5)"/>
+  <path d="M0 168Q120 146 238 182T419 207Q502 165 567 181L660 159V220H0" fill="#082425"/>
+  <path d="M357 220 388 204h24l31 16" fill="#b18251"/>
+  <path d="M0 0h220v220H0z" fill="url(#haze)"/>
+</svg>

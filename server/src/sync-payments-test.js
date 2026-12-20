@@ -6,10 +6,10 @@ const crypto = require('crypto');
 require('dotenv').config({ path: path.resolve(__dirname, '../../.env') });
 require('dotenv').config();
 
-const url = process.env.SUPABASE_URL || 'https://nzfasftoimnfnuvakwdc.supabase.co';
+const url = process.env.SUPABASE_URL;
 const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
 
-if (!serviceKey) {
+if (!url || !serviceKey) {
   console.error('SUPABASE_SERVICE_ROLE_KEY is required in .env');
   process.exit(1);
 }

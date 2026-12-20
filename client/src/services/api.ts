@@ -1,6 +1,10 @@
 import axios from 'axios';
+import { inPreview } from '../demo/session';
 
-const api = axios.create({
+const api = inPreview ? axios.create({
+  // Never consult token storage or fall back to a network adapter in preview.
+  adapter: async config => (await import('../demo/api')).respond(config)
+}) : axios.create({
   baseURL: '/api',
   timeout: 10000,
   headers: {
@@ -8,7 +12,7 @@ const api = axios.create({
   }
 });
 
-api.interceptors.request.use((config) => {
+if (!inPreview) api.interceptors.request.use((config) => {
   const path = window.location.pathname;
   let token: string | null = null;
 

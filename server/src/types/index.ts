@@ -174,6 +174,7 @@ export interface AttendanceRecord {
   studentId: string;
   academicYearId: string;
   attendanceDate: string;
+  session?: 'morning' | 'afternoon';
   status: 'present' | 'absent' | 'late';
   markedBy?: string;
   markedAt: string;

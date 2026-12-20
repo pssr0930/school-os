@@ -40,6 +40,10 @@ router.get('/summary', requireAuth, async (req, res) => {
 router.get('/attendance', requireAuth, async (req, res) => {
   const schoolId = req.schoolId!;
   const targetDate = (req.query.date as string) || new Date().toISOString().split('T')[0];
+  const session = req.query.session ?? 'morning';
+  if (session !== 'morning' && session !== 'afternoon') {
+    return res.status(400).json({ success: false, message: 'Invalid attendance session' });
+  }
   const sectionFilter = req.query.sectionId as string;
 
   const allActiveStudents = await StudentService.getStudents(schoolId, { status: 'active' });
@@ -50,7 +54,8 @@ router.get('/attendance', requireAuth, async (req, res) => {
 
   const dayAttendance = dbStore.attendance.filter(a => 
     (a.schoolId === schoolId || a.school_id === schoolId) && 
-    (a.attendanceDate === targetDate || a.attendance_date === targetDate)
+    (a.session || 'morning') === session &&
+    (a.attendanceDate || a.attendance_date || a.date) === targetDate
   );
 
   const tableData = schoolClasses.map(cls => {
@@ -77,6 +82,7 @@ router.get('/attendance', requireAuth, async (req, res) => {
 
   res.json({
     success: true,
+    session,
     date: targetDate,
     data: tableData
   });

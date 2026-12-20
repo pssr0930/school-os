@@ -187,7 +187,8 @@ CREATE TABLE IF NOT EXISTS attendance (
     status VARCHAR(20) NOT NULL DEFAULT 'present', -- 'present', 'absent', 'late'
     marked_by_name VARCHAR(255),
     created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
-    CONSTRAINT unique_student_daily_attendance UNIQUE (student_id, date)
+    session TEXT NOT NULL DEFAULT 'morning' CHECK (session IN ('morning', 'afternoon')),
+  CONSTRAINT attendance_session_key UNIQUE (school_id, student_id, date, session)
 );
 
 -- 13. SMS CAMPAIGNS & LOGS TABLE

@@ -5,7 +5,6 @@ import {
   UserCheck,
   ArrowRight,
   ArrowLeft,
-  Globe,
   HelpCircle,
   Phone,
   Mail,
@@ -54,25 +53,21 @@ export const LandingPage: React.FC = () => {
     phone: string;
     email: string;
   }>(() => {
-    const rawLogo = cachedSchool?.logoUrl || cachedSchool?.logo_url || '/pssr-logo.png';
-    const cleanLogo = rawLogo.includes('murthy-school-website.vercel.app')
-      ? '/pssr-logo.png'
-      : rawLogo;
+    const cleanLogo = cachedSchool?.logoUrl || cachedSchool?.logo_url || '/pssr-logo.png';
     return {
-      name: cachedSchool?.name || 'Murthy High School',
-      schoolCode: cachedSchool?.schoolCode || paramSchoolCode?.toUpperCase() || 'MHS',
+      name: cachedSchool?.name || 'Vidyut',
+      schoolCode: cachedSchool?.schoolCode || paramSchoolCode?.toUpperCase() || '',
       motto:
         cachedSchool?.motto || 'Empowering Minds, Shaping Futures & Inspiring Leaders',
       logoUrl: cleanLogo,
       address:
-        cachedSchool?.address || 'Sarpavaram police station road, near SRMT mall, Kakinada',
-      city: cachedSchool?.city || 'Kakinada',
-      phone: cachedSchool?.phone || '9121454554',
-      email: cachedSchool?.email || 'pssr0930@gmail.com'
+        cachedSchool?.address || '',
+      city: cachedSchool?.city || '',
+      phone: cachedSchool?.phone || '',
+      email: cachedSchool?.email || ''
     };
   });
 
-  const [language, setLanguage] = useState<'EN' | 'TE' | 'HI'>('EN');
   const [isContactOpen, setIsContactOpen] = useState(false);
   const [isHelpOpen, setIsHelpOpen] = useState(false);
 
@@ -96,10 +91,7 @@ export const LandingPage: React.FC = () => {
         const res = await api.get(url);
         if (res.data.success && res.data.school) {
           const s = res.data.school;
-          const rawLogo = s.logoUrl || s.logo_url || '/pssr-logo.png';
-          const cleanLogo = rawLogo.includes('murthy-school-website.vercel.app')
-            ? '/pssr-logo.png'
-            : rawLogo;
+          const cleanLogo = s.logoUrl || s.logo_url || '/pssr-logo.png';
           setSchoolInfo((prev) => ({
             ...prev,
             ...s,
@@ -127,45 +119,24 @@ export const LandingPage: React.FC = () => {
   const subtleText = isLight ? 'text-[#64748B]' : 'text-[#94A3B8]';
 
   return (
-    <div className="min-h-screen flex flex-col lg:flex-row font-sans antialiased">
-      {/* LEFT BRAND PANEL (DEEP NAVY — MATCHING SCHOOL ENTRY PAGE) */}
-      <aside className="dark-panel lg:w-[44%] xl:w-[42%] bg-[#0B1528] text-white p-6 sm:p-10 lg:p-12 flex flex-col justify-between border-b lg:border-b-0 lg:border-r border-slate-800">
-        {/* Top Brand Wordmark */}
-        <div className="flex items-center justify-between gap-3">
-          <div className="flex items-center gap-3">
-            <VidyutWordmark variant="dark" className="h-4" />
-            <span className="text-slate-600">·</span>
-            <span className="text-[11px] text-slate-400">PSSR Technologies</span>
-          </div>
-          <span className="text-[11px] font-mono uppercase tracking-wider text-blue-400">
-            CODE: {schoolInfo.schoolCode}
-          </span>
+    <div className="access-page access-home-time min-h-screen flex flex-col lg:flex-row antialiased">
+      <aside className="access-art dark-panel">
+        <div className="access-brand">
+          <VidyutWordmark variant="dark" className="h-7" />
+          <span>{schoolInfo.schoolCode}</span>
         </div>
-
-        {/* Centered Vidyut Logo Presentation */}
-        <div className="py-12 lg:py-0 flex flex-col items-center text-center space-y-5 v-text-rise">
-          <img
-            src="/vidyut-logo-full-white.png"
-            alt="Vidyut — Schools, Made Simpler."
-            className="h-20 sm:h-24 w-auto object-contain select-none"
-          />
-          <div className="space-y-1.5">
-            <span className="text-[11px] font-semibold uppercase tracking-[0.18em] text-blue-400 block">
-              Campus Access Gateway
-            </span>
-            <h1 className="font-['Plus_Jakarta_Sans',sans-serif] text-xl sm:text-2xl font-bold tracking-tight text-white">
-              PSSR Technologies
-            </h1>
-          </div>
+        <div className="access-caption v-text-rise">
+          <p>Campus access</p>
+          <h1>{schoolInfo.name}</h1>
         </div>
 
         {/* Bottom Footer */}
-        <div className="flex items-center justify-between text-[11px] text-slate-400 pt-4 border-t border-slate-800/80">
-          <span>© 2026 PSSR Technologies</span>
+        <div className="flex items-center justify-between gap-2 text-[11px] text-slate-400 pt-4 border-t border-slate-800/80">
+          <span>Built and crafted by PSSR Technologies</span>
           <button
             type="button"
             onClick={() => navigate('/')}
-            className="text-slate-300 hover:text-white transition-colors inline-flex items-center gap-1.5"
+            className="text-slate-300 hover:text-white transition-colors inline-flex items-center gap-1.5 shrink-0"
           >
             <VidyutWordmark variant="dark" className="h-3" />
             <span>Home →</span>
@@ -205,19 +176,6 @@ export const LandingPage: React.FC = () => {
               <span className="hidden sm:inline">Contact</span>
             </button>
 
-            <div className={`flex items-center gap-1 rounded border px-2 h-9 text-[11px] font-medium ${surfaceCard}`}>
-              <Globe className={`w-3 h-3 ${subtleText}`} />
-              <select
-                value={language}
-                onChange={(e) => setLanguage(e.target.value as any)}
-                className={`bg-transparent focus:outline-none cursor-pointer text-[11px] ${headingText}`}
-              >
-                <option value="EN" className="bg-white text-slate-900">EN</option>
-                <option value="TE" className="bg-white text-slate-900">TE</option>
-                <option value="HI" className="bg-white text-slate-900">HI</option>
-              </select>
-            </div>
-
             <ThemeToggle compact className="!h-9 !w-9" />
           </div>
         </div>
@@ -234,7 +192,7 @@ export const LandingPage: React.FC = () => {
           </div>
 
           <div className="space-y-3.5">
-            {/* School Administrator Login */}
+            {/* School administrator */}
             <button
               type="button"
               onClick={() => navigate('/admin/login')}
@@ -253,7 +211,7 @@ export const LandingPage: React.FC = () => {
               <ArrowRight className="w-5 h-5 text-white/90 shrink-0 transition-transform duration-200 group-hover:translate-x-1" />
             </button>
 
-            {/* Staff / Teacher Login */}
+            {/* Teacher or staff */}
             <button
               type="button"
               onClick={() => navigate('/staff/login')}

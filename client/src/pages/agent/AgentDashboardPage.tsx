@@ -344,7 +344,7 @@ export const AgentDashboardPage: React.FC = () => {
       if (err?.response?.status === 401) {
         localStorage.removeItem('agent_token');
         localStorage.removeItem('agent_data');
-        navigate('/agent/login', { replace: true });
+        navigate('/login', { replace: true });
         return;
       }
       console.error('Failed to fetch agent enquiries', err);
@@ -353,7 +353,7 @@ export const AgentDashboardPage: React.FC = () => {
 
   useEffect(() => {
     if (!localStorage.getItem('agent_token')) {
-      navigate('/agent/login', { replace: true });
+      navigate('/login', { replace: true });
       return;
     }
     fetchAgentSchools();
@@ -589,27 +589,15 @@ export const AgentDashboardPage: React.FC = () => {
   ];
 
   return (
-    <div className="min-h-screen bg-[#111827] text-[#F3F4F6] flex">
+    <div className="workspace workspace-agent min-h-screen bg-[#111827] text-[#F3F4F6] flex">
       {/* LEFT SIDEBAR NAVIGATION (DESKTOP) */}
-      <aside className="hidden md:flex w-60 shrink-0 bg-[#111827] border-r border-[#303B4D] flex-col justify-between sticky top-0 h-screen">
+      <aside className="workspace-rail hidden md:flex shrink-0 flex-col justify-between sticky top-0 h-screen">
         <div>
-          <div className="h-14 px-4 border-b border-[#303B4D] flex items-center gap-2.5">
-            <img
-              src="/pssr-logo.png"
-              alt="PSSR Technologies"
-              className="w-7 h-7 rounded object-contain bg-white p-0.5 shrink-0"
-            />
-            <div className="min-w-0">
-              <p className="text-xs font-bold text-[#F3F4F6] tracking-tight truncate">
-                PSSR AGENT CRM
-              </p>
-              <p className="text-[10px] text-[#9CA3AF] truncate">
-                Operations &amp; Leads
-              </p>
-            </div>
+          <div className="rail-brand">
+            <img src="/vidyut-wordmark-white.png" alt="Vidyut" />
           </div>
-
-          <nav className="p-3 space-y-1">
+          <nav className="rail-section">
+            <p>PSSR Agent CRM</p>
             {sidebarItems.map((item) => {
               const Icon = item.icon;
               const isActive = activeNav === item.id;
@@ -618,11 +606,8 @@ export const AgentDashboardPage: React.FC = () => {
                   key={item.id}
                   type="button"
                   onClick={() => setActiveNav(item.id)}
-                  className={`w-full h-9 px-3 rounded-md text-xs font-medium flex items-center justify-between transition-colors ${
-                    isActive
-                      ? 'bg-blue-600 text-white'
-                      : 'text-[#9CA3AF] hover:text-[#F3F4F6] hover:bg-[#1F2937]'
-                  }`}
+                  className="rail-link w-full justify-between"
+                  aria-current={isActive ? 'page' : undefined}
                 >
                   <span className="flex items-center gap-2.5">
                     <Icon className="w-4 h-4 shrink-0" />
@@ -631,7 +616,7 @@ export const AgentDashboardPage: React.FC = () => {
                   {item.badge !== undefined && item.badge > 0 && (
                     <span
                       className={`px-1.5 py-0.5 rounded text-[10px] font-mono font-semibold ${
-                        isActive ? 'bg-white/20 text-white' : 'bg-[#243244] text-blue-400'
+                        isActive ? 'bg-black/10' : 'bg-white/10'
                       }`}
                     >
                       {item.badge}
@@ -657,7 +642,7 @@ export const AgentDashboardPage: React.FC = () => {
             onClick={() => {
               localStorage.removeItem('agent_token');
               localStorage.removeItem('agent_data');
-              navigate('/');
+              navigate('/login', { replace: true });
             }}
             className="w-full h-9 px-3 rounded-md text-xs font-medium text-[#9CA3AF] hover:text-red-400 hover:bg-[#1F2937] flex items-center gap-2.5 transition-colors"
           >
@@ -670,7 +655,7 @@ export const AgentDashboardPage: React.FC = () => {
       {/* MAIN CONTENT SHELL */}
       <div className="flex-1 flex flex-col min-w-0">
         {/* TOP HEADER */}
-        <header className="h-14 bg-[#1F2937] border-b border-[#303B4D] px-4 sm:px-6 flex items-center justify-between sticky top-0 z-30">
+        <header className="workspace-top h-14 bg-[#1F2937] border-b border-[#303B4D] px-4 sm:px-6 flex items-center justify-between sticky top-0 z-30">
           <div className="flex items-center gap-3">
             <button
               type="button"
@@ -729,8 +714,13 @@ export const AgentDashboardPage: React.FC = () => {
           {/* VIEW 1: CRM OVERVIEW */}
           {activeNav === 'overview' && (
             <>
-              {/* Real Database-Driven KPI Row */}
-              <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+              <div className="campus-header">
+                <div>
+                  <h2>School <em>enquiries</em></h2>
+                  <p>PSSR Agent CRM</p>
+                </div>
+              </div>
+              <div className="workspace-metrics agent-metrics grid grid-cols-2 xl:grid-cols-4 gap-4">
                 <div className="p-4 rounded-lg bg-[#1F2937] border border-[#303B4D] space-y-1">
                   <span className="text-xs font-medium text-[#9CA3AF]">Total Enquiries</span>
                   <div className="text-2xl font-bold text-[#F3F4F6] font-mono">
@@ -1666,7 +1656,7 @@ export const AgentDashboardPage: React.FC = () => {
                 type="text"
                 value={addUserForm.phone}
                 onChange={(e) => setAddUserForm({ ...addUserForm, phone: e.target.value })}
-                placeholder="9876543210"
+                placeholder="10-digit phone number"
                 className="w-full h-9 bg-[#243244] border border-[#303B4D] rounded-md px-3 text-xs text-[#F3F4F6]"
               />
             </div>

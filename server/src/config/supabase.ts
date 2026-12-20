@@ -2,18 +2,19 @@ import { createClient } from '@supabase/supabase-js';
 import ws from 'ws';
 import fs from 'fs';
 import path from 'path';
-import { env } from './env';
+import { env, localOnly } from './env';
+import { protectCredential } from '../services/password.util';
 
-const DEFAULT_SUPABASE_URL = 'https://nzfasftoimnfnuvakwdc.supabase.co';
-const DEFAULT_SUPABASE_ANON_KEY = Buffer.from('ZXlKaGJHY2lPaUpJVXpJMU5pSXNJblI1Y0NJNklrcFhWQ0o5LmV5SnBjM01pT2lKemRYQmhZbUZ6WlNJc0luSmxaaUk2SW01NlptRnpablJ2YVcxdVptNTFkbUZyZDJSaklpd2ljbTlzWlNJNkltRnViMjRpTENKcFlYUWlPakUzT0RZd016Z3pPVElzSW1WNGNDSTZNakV3TVRZeE5ETTVNbjAuQmd3WG1ZZTJoQjJzY0o1cWZPaGdJaS1oXzd1RXJyZmxBcjVsRjJCSTlwQQ==', 'base64').toString('utf-8');
-const DEFAULT_SUPABASE_SERVICE_KEY = Buffer.from('ZXlKaGJHY2lPaUpJVXpJMU5pSXNJblI1Y0NJNklrcFhWQ0o5LmV5SnBjM01pT2lKemRYQmhZbUZ6WlNJc0luSmxaaUk2SW01NlptRnpablJ2YVcxdVptNTFkbUZyZDJSaklpd2ljbTlzWlNJNkluTmxjblpwWTJWZmNtOXNaU0lzSW1saGRDSTZNVGM0TmpBek9ETTVNaXdpWlhod0lqb3lNVEF4TmpFME16a3lmUS5RUUYtc3dsOXdNZzdOVjVTRWFQNGlvQ3p5UXlNVVlEaFFsb2ZoX1BYNU9r', 'base64').toString('utf-8');
+const supabaseUrl = (!localOnly && env.SUPABASE_URL && !env.SUPABASE_URL.includes('placeholder')) ? env.SUPABASE_URL : '';
+const supabaseAnonKey = (env.SUPABASE_ANON_KEY && !env.SUPABASE_ANON_KEY.includes('placeholder')) ? env.SUPABASE_ANON_KEY : '';
+const supabaseServiceKey = (env.SUPABASE_SERVICE_ROLE_KEY && !env.SUPABASE_SERVICE_ROLE_KEY.includes('placeholder')) ? env.SUPABASE_SERVICE_ROLE_KEY : '';
 
-const supabaseUrl = (env.SUPABASE_URL && !env.SUPABASE_URL.includes('placeholder')) ? env.SUPABASE_URL : DEFAULT_SUPABASE_URL;
-const supabaseAnonKey = (env.SUPABASE_ANON_KEY && !env.SUPABASE_ANON_KEY.includes('placeholder')) ? env.SUPABASE_ANON_KEY : DEFAULT_SUPABASE_ANON_KEY;
-const supabaseServiceKey = (env.SUPABASE_SERVICE_ROLE_KEY && !env.SUPABASE_SERVICE_ROLE_KEY.includes('placeholder')) ? env.SUPABASE_SERVICE_ROLE_KEY : DEFAULT_SUPABASE_SERVICE_KEY;
-
-// Real Supabase client initialization with ws WebSocket transport for Node 20
-export const supabase = createClient(supabaseUrl, supabaseAnonKey, {
+// A local development run uses the same disk store without contacting a remote school.
+const localClient = localOnly ? {
+  global: { fetch: async () => new Response('Local development mode', { status: 503 }) }
+} : {};
+export const supabase = createClient(localOnly ? 'http://localhost' : supabaseUrl, localOnly ? 'offline' : supabaseAnonKey, {
+  ...localClient,
   auth: {
     persistSession: false
   },
@@ -22,7 +23,8 @@ export const supabase = createClient(supabaseUrl, supabaseAnonKey, {
   }
 });
 
-export const supabaseAdmin = createClient(supabaseUrl, supabaseServiceKey, {
+export const supabaseAdmin = createClient(localOnly ? 'http://localhost' : supabaseUrl, localOnly ? 'offline' : supabaseServiceKey, {
+  ...localClient,
   auth: {
     autoRefreshToken: false,
     persistSession: false
@@ -31,6 +33,40 @@ export const supabaseAdmin = createClient(supabaseUrl, supabaseServiceKey, {
     transport: ws as any
   }
 });
+
+async function loadAttendance() {
+  const data: any[] = [];
+  const size = 1000;
+  for (let start = 0; ; start += size) {
+    const page = await supabaseAdmin.from('attendance').select('*').order('id').range(start, start + size - 1);
+    if (page.error) throw page.error;
+    data.push(...page.data);
+    if (page.data.length < size) return { data };
+  }
+}
+
+// Both supported schemas store the same session, but use different date column names.
+export async function syncAttendance(marks: any[]) {
+  if (!marks.length || !supabaseUrl || !supabaseServiceKey) return;
+  const rows = marks.map(a => ({
+    id: a.id, school_id: a.schoolId || a.school_id, student_id: a.studentId || a.student_id,
+    attendance_date: a.attendanceDate || a.attendance_date || a.date,
+    session: a.session || 'morning', status: a.status,
+    academic_year_id: a.academicYearId || a.academic_year_id,
+    marked_by: a.markedBy || a.marked_by || null,
+    sms_status: a.smsStatus || a.sms_status || 'not_required',
+  }));
+  let { error } = await supabaseAdmin.from('attendance').upsert(rows, { onConflict: 'id' });
+  if (error?.code === 'PGRST204' && !error.message.includes("'session'")) {
+    const legacy = rows.map(({ id, school_id, student_id, session, status, attendance_date }, i) => ({
+      id, school_id, student_id, session, status, date: attendance_date,
+      class_id: marks[i].classId || marks[i].class_id, section_id: marks[i].sectionId || marks[i].section_id
+    }));
+    ({ error } = await supabaseAdmin.from('attendance').upsert(legacy, { onConflict: 'id' }));
+  }
+  if (error) throw error;
+  return true;
+}
 
 const DB_FILE_PATH = path.resolve(__dirname, '../../db_store.json');
 
@@ -123,7 +159,7 @@ class InStore {
         supabaseAdmin.from('fee_structures').select('*'),
         supabaseAdmin.from('student_fees').select('*'),
         supabaseAdmin.from('payments').select('*'),
-        supabaseAdmin.from('attendance').select('*'),
+        loadAttendance(),
         supabaseAdmin.from('sms_logs').select('*')
       ]);
 
@@ -167,8 +203,8 @@ class InStore {
             fullName: p.full_name || 'User',
             email: p.email,
             phone: p.phone || '',
-            role: p.role || localProfile?.role || (p.email === 'pssr0930@gmail.com' ? 'admin' : 'teacher'),
-            password: localProfile?.password || (p.email === 'pssr0930@gmail.com' ? 'password123' : 'password'),
+            role: p.role || localProfile?.role || 'teacher',
+            password: localProfile?.password || '',
             created_at: p.created_at || new Date().toISOString(),
             createdAt: p.created_at || new Date().toISOString()
           };
@@ -207,7 +243,7 @@ class InStore {
               joiningDate: '2026-06-01',
               qualification: 'Graduate',
               phone: profile?.phone || '',
-              password: sm.password || 'password',
+              password: sm.password || '',
               address: '',
               status: sm.status || 'active'
             });
@@ -418,6 +454,8 @@ class InStore {
           studentId: att.student_id,
           academic_year_id: att.academic_year_id,
           academicYearId: att.academic_year_id,
+          classId: att.class_id, sectionId: att.section_id,
+          session: att.session || 'morning',
           date: att.date || att.attendance_date,
           attendance_date: att.date || att.attendance_date,
           attendanceDate: att.date || att.attendance_date,
@@ -461,7 +499,7 @@ class InStore {
     }
   }
 
-  public saveToDisk() {
+  public saveToDisk(): boolean {
     try {
       const data = {
         schools: this.schools,
@@ -490,8 +528,10 @@ class InStore {
       
       // Debounced push to Supabase cloud tables on save (only if valid credentials configured)
       queueSyncToSupabase();
+      return true;
     } catch (err) {
       console.warn('[Disk Store Sync Error]', err);
+      return false;
     }
   }
 
@@ -525,91 +565,6 @@ class InStore {
         console.warn('[Disk Store Load Error]', err);
       }
     }
-
-    // Default Seed Fallback: Ensure MHS and initial administrative baseline exist
-    // even on fresh cloud instances (e.g. Render) before Supabase sync completes
-    if (this.schools.length === 0) {
-      this.seedDefaultData();
-    }
-  }
-
-  public seedDefaultData() {
-    const schoolId = 'ec18034a-1640-4e97-a5c2-097a36152a8b';
-    const ayId = '7719d5c0-6a22-4945-a1a6-bec5972f5157';
-    
-    this.schools = [{
-      id: schoolId,
-      name: 'Murthy High School',
-      school_code: 'MHS',
-      schoolCode: 'MHS',
-      address: 'Sarpavaram police station road, near SRMT mall',
-      city: 'kakinada',
-      state: 'Andhra Pradesh',
-      postal_code: '533005',
-      postalCode: '533005',
-      phone: '9121454554',
-      email: 'pssr0930@gmail.com',
-      website: '',
-      logo_url: '/pssr-logo.png',
-      logoUrl: '/pssr-logo.png',
-      default_currency: 'INR',
-      defaultCurrency: 'INR',
-      attendance_cutoff_time: '10:30',
-      attendanceCutoffTime: '10:30',
-      attendance_sms_enabled: true,
-      attendanceSmsEnabled: true,
-      registration_prefix: 'REG',
-      registrationPrefix: 'REG',
-      created_at: '2026-08-06T19:51:41.898Z',
-      createdAt: '2026-08-06T19:51:41.898Z'
-    }];
-
-    // All school Admin & Staff accounts are provisioned dynamically by the Agent Portal.
-    this.profiles = [];
-    this.schoolMembers = [];
-    this.staffProfiles = [];
-    this.staffPermissions = [];
-
-    this.academicYears = [{
-      id: ayId,
-      school_id: schoolId,
-      schoolId: schoolId,
-      name: '2026-2027',
-      start_date: '2026-06-01',
-      startDate: '2026-06-01',
-      end_date: '2027-04-30',
-      endDate: '2027-04-30',
-      is_current: true,
-      isCurrent: true
-    }];
-
-    const standardClasses = [
-      'LKG', 'UKG', 'Class 1', 'Class 2', 'Class 3', 'Class 4', 
-      'Class 5', 'Class 6', 'Class 7', 'Class 8', 'Class 9', 'Class 10'
-    ];
-
-    this.classes = standardClasses.map((name, idx) => ({
-      id: `cls-mhs-${idx + 1}`,
-      school_id: schoolId,
-      schoolId: schoolId,
-      name,
-      display_order: idx + 1,
-      displayOrder: idx + 1
-    }));
-
-    this.sections = [];
-    this.classes.forEach(c => {
-      ['A', 'B'].forEach((secName, sIdx) => {
-        this.sections.push({
-          id: `sec-${c.id}-${sIdx + 1}`,
-          school_id: schoolId,
-          schoolId: schoolId,
-          class_id: c.id,
-          classId: c.id,
-          name: secName
-        });
-      });
-    });
   }
 }
 
@@ -792,31 +747,33 @@ export const syncAllTablesToSupabase = async () => {
 
     // 11. Sync Payments
     if (dbStore.payments.length > 0) {
-      const defaultAyId = dbStore.academicYears && dbStore.academicYears[0] ? dbStore.academicYears[0].id : null;
-      const formattedPayments = dbStore.payments.map(p => ({
-        id: p.id,
-        school_id: p.school_id || p.schoolId,
-        student_id: p.student_id || p.studentId,
-        academic_year_id: p.academic_year_id || p.academicYearId || defaultAyId,
-        receipt_number: p.receipt_number || p.receiptNumber || `REC-${p.id.slice(0, 4)}`,
-        amount: Number(p.amount || p.amountPaid || p.amount_paid || 0),
-        payment_method: p.payment_method || p.paymentMethod || 'cash',
-        transaction_reference: p.transaction_reference || p.transactionReference || '',
-        payment_date: p.payment_date || p.paymentDate || new Date().toISOString()
-      }));
-      await supabaseAdmin.from('payments').upsert(formattedPayments, { onConflict: 'id' });
+      const formattedPayments = dbStore.payments
+        .map(p => {
+          const pSchoolId = p.school_id || p.schoolId;
+          const schoolAy = dbStore.academicYears.find(
+            ay => (ay.school_id === pSchoolId || ay.schoolId === pSchoolId) && (ay.is_current || ay.isCurrent)
+          ) || dbStore.academicYears.find(ay => ay.school_id === pSchoolId || ay.schoolId === pSchoolId);
+          return {
+            id: p.id,
+            school_id: pSchoolId,
+            student_id: p.student_id || p.studentId,
+            academic_year_id: p.academic_year_id || p.academicYearId || schoolAy?.id || null,
+            receipt_number: p.receipt_number || p.receiptNumber || `REC-${p.id.slice(0, 4)}`,
+            amount: Number(p.amount || p.amountPaid || p.amount_paid || 0),
+            payment_method: p.payment_method || p.paymentMethod || 'cash',
+            transaction_reference: p.transaction_reference || p.transactionReference || '',
+            payment_date: p.payment_date || p.paymentDate || new Date().toISOString()
+          };
+        })
+        .filter(p => p.school_id && p.academic_year_id);
+      if (formattedPayments.length > 0) {
+        await supabaseAdmin.from('payments').upsert(formattedPayments, { onConflict: 'id' });
+      }
     }
 
     // 12. Sync Attendance
     if (dbStore.attendance.length > 0) {
-      const formattedAttendance = dbStore.attendance.map(att => ({
-        id: att.id,
-        school_id: att.school_id || att.schoolId,
-        student_id: att.student_id || att.studentId,
-        date: att.date,
-        status: att.status || 'present'
-      }));
-      await supabaseAdmin.from('attendance').upsert(formattedAttendance, { onConflict: 'id' });
+      await syncAttendance(dbStore.attendance);
     }
 
     console.log('✅ [Supabase Cloud Sync Complete] ALL TABLES SYNCED TO REAL SUPABASE POSTGRESQL TABLES!');

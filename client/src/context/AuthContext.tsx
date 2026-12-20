@@ -32,7 +32,7 @@ interface AuthContextType {
   user: UserProfile | null;
   school: SchoolData | null;
   isLoading: boolean;
-  login: (email: string, password?: string, role?: string) => Promise<boolean>;
+  login: (email: string, password: string) => Promise<'admin' | 'staff' | 'agent' | false>;
   logout: () => void;
   hasPermission: (perm: string) => boolean;
   refreshSession: () => Promise<void>;
@@ -40,7 +40,7 @@ interface AuthContextType {
   enterSchoolAsAgent: (token: string, agentUser: UserProfile, targetSchool: SchoolData) => void;
 }
 
-const AuthContext = createContext<AuthContextType | undefined>(undefined);
+export const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [user, setUser] = useState<UserProfile | null>(null);
@@ -90,6 +90,10 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   };
 
   useEffect(() => {
+    if (window.location.pathname === '/login' || window.location.pathname.endsWith('/login')) {
+      setIsLoading(false);
+      return;
+    }
     fetchSession();
   }, []);
 
@@ -118,23 +122,24 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     setSchool(targetSchool);
   };
 
-  const login = async (email: string, password?: string, role?: string): Promise<boolean> => {
-    try {
-      const res = await api.post('/auth/login', { email, password: password || 'password', role });
-      if (res.data.success) {
-        const isStaff = role === 'staff' || res.data.user?.role !== 'admin';
-        const tokenKey = isStaff ? 'school_os_staff_token' : 'school_os_admin_token';
-
-        localStorage.setItem(tokenKey, res.data.token);
-        setUser(res.data.user);
-        setSchool(res.data.school);
-        return true;
-      }
-      return false;
-    } catch (err) {
-      console.error('Login error', err);
-      return false;
+  const login: AuthContextType['login'] = async (email, password) => {
+    const { data } = await api.post('/auth/login', { email: email.trim(), password });
+    if (!data.success || !data.token) return false;
+    if (data.agent?.role === 'agent') {
+      localStorage.setItem('agent_token', data.token);
+      localStorage.setItem('agent_data', JSON.stringify(data.agent));
+      setUser(null);
+      setSchool(null);
+      return 'agent';
     }
+    const role = data.user?.role;
+    if (!['admin', 'teacher', 'staff'].includes(role) || !data.school) return false;
+    const portal = role === 'admin' ? 'admin' : 'staff';
+    localStorage.setItem('school_os_' + portal + '_token', data.token);
+    if (portal === 'admin') localStorage.removeItem('agent_impersonating_school');
+    setUser(data.user);
+    setSchool(data.school);
+    return portal;
   };
 
   const logout = (targetRole?: 'admin' | 'staff') => {

@@ -1,544 +1,193 @@
-import React, { useState, useEffect } from 'react';
-import { PageHeader } from '../../components/PageHeader';
-import { MobileNavCards } from '../../components/MobileNavCards';
-import { AiInsightsWidget } from '../../components/AiInsightsWidget';
+import { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
+import { ArrowUpRight, ChevronRight, GraduationCap, IndianRupee, MessageSquare, UserCheck, UserPlus, Users } from 'lucide-react';
+import { AttendanceSession, type Session } from '../../components/AttendanceSession';
+import { useAuth } from '../../context/AuthContext';
 import api from '../../services/api';
-import { 
-  GraduationCap, 
-  Users, 
-  IndianRupee, 
-  Sparkles, 
-  Calendar, 
-  CheckCircle2, 
-  XCircle, 
-  CreditCard, 
-  QrCode, 
-  Banknote,
-  UserPlus,
-  Send,
-  ArrowUpRight,
-  TrendingUp,
-  AlertTriangle,
-  Clock,
-  UserCheck,
-  ChevronRight,
-  ShieldCheck,
-  PieChart as PieChartIcon,
-  Filter
-} from 'lucide-react';
-import { useNavigate } from 'react-router-dom';
-import { useTheme } from '../../context/ThemeContext';
-import { AnimatedNumber } from '../../components/AnimatedNumber';
+import { AiInsightsWidget } from '../../components/AiInsightsWidget';
+import './admin-dashboard.css';
 
-// CLEAN SVG DONUT CHART COMPONENT
-const AttendanceDonutChart: React.FC<{ 
-  present: number; 
-  absent: number; 
-  total: number; 
-  primaryColor?: string;
-  trackColor?: string;
-  size?: number;
-}> = ({ present, absent, total, primaryColor = '#3B82F6', trackColor = '#374151', size = 84 }) => {
-  const radius = 22;
-  const strokeWidth = 4.5;
-  const circumference = 2 * Math.PI * radius;
-  const rate = total > 0 ? Math.round((present / total) * 100) : 0;
-  const presentOffset = circumference - (rate / 100) * circumference;
+interface Summary {
+  totalStudents: number;
+  totalTeachers: number;
+  todayCollection: { total: number; cash: number; upi: number; other: number };
+}
 
-  return (
-    <div className="relative flex items-center justify-center shrink-0" style={{ width: size, height: size }}>
-      <svg width={size} height={size} viewBox="0 0 54 54" className="transform -rotate-90">
-        {/* Track circle */}
-        <circle
-          cx="27"
-          cy="27"
-          r={radius}
-          fill="none"
-          stroke={absent > 0 ? '#EF4444' : trackColor}
-          strokeWidth={strokeWidth}
-          opacity={absent > 0 ? 0.35 : 0.7}
-        />
-        {/* Present circle */}
-        <circle
-          cx="27"
-          cy="27"
-          r={radius}
-          fill="none"
-          stroke={primaryColor}
-          strokeWidth={strokeWidth}
-          strokeDasharray={circumference}
-          strokeDashoffset={presentOffset}
-          strokeLinecap="round"
-          className="transition-all duration-500 ease-out"
-        />
-      </svg>
-      <div className="absolute inset-0 flex items-center justify-center">
-        <span className="font-semibold text-sm text-[#F3F4F6]">{total > 0 ? `${rate}%` : '0%'}</span>
-      </div>
-    </div>
-  );
-};
+interface Register {
+  classId: string;
+  className: string;
+  totalStudents: number;
+  present: number;
+  absent: number;
+}
 
-export const AdminDashboardPage: React.FC = () => {
-  const navigate = useNavigate();
-  const { isLight } = useTheme();
-  const [summary, setSummary] = useState<any>(null);
-  const [attendanceData, setAttendanceData] = useState<any[]>([]);
-  const [selectedDate, setSelectedDate] = useState<string>(new Date().toISOString().split('T')[0]);
-  const [selectedClassFilter, setSelectedClassFilter] = useState<string>('all');
-  const [isLoading, setIsLoading] = useState<boolean>(true);
-  
-  // AI Insights State
-  const [aiInsights, setAiInsights] = useState<any>(null);
-  const [isAiLoading, setIsAiLoading] = useState<boolean>(false);
-
-  const fetchDashboardData = async () => {
-    setIsLoading(true);
-    try {
-      const summaryRes = await api.get('/dashboard/summary');
-      if (summaryRes.data.success) {
-        setSummary(summaryRes.data.data);
-      }
-
-      const attRes = await api.get(`/dashboard/attendance?date=${selectedDate}`);
-      if (attRes.data.success) {
-        setAttendanceData(attRes.data.data);
-      }
-    } catch (err) {
-      console.error('Failed to load dashboard statistics', err);
-    } finally {
-      setIsLoading(false);
-    }
-  };
+function useReport<T>(url: string) {
+  const [data, setData] = useState<T>();
+  const [failed, setFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
-    fetchDashboardData();
-    handleGenerateAiInsights();
-  }, [selectedDate]);
+    const controller = new AbortController();
+    setData(undefined);
+    setFailed(false);
+    api.get(url, { signal: controller.signal }).then(response => {
+      if (!response.data.success || response.data.data == null) setFailed(true);
+      else setData(response.data.data);
+    }).catch(() => {
+      if (!controller.signal.aborted) setFailed(true);
+    });
+    return () => controller.abort();
+  }, [url, attempt]);
 
-  const handleGenerateAiInsights = async () => {
-    setIsAiLoading(true);
-    try {
-      const res = await api.get('/ai/insights');
-      if (res.data.success) {
-        setAiInsights(res.data.data);
-      }
-    } catch (err) {
-      console.error('AI Insights error', err);
-    } finally {
-      setIsAiLoading(false);
-    }
-  };
+  const status = failed
+    ? <div className="day-status" role="alert">Couldn’t load this report. <button onClick={() => setAttempt(n => n + 1)}>Try again</button></div>
+    : <p className="day-status" role="status">Loading…</p>;
+  return { data, status };
+}
 
-  const totalStudents = summary?.totalStudents ?? 0;
-  const totalTeachers = summary?.totalTeachers ?? 0;
-  const todayTotalCollection = summary?.todayCollection?.total ?? 0;
-  const cashCollection = summary?.todayCollection?.cash ?? 0;
-  const upiCollection = summary?.todayCollection?.upi ?? 0;
-  const otherCollection = summary?.todayCollection?.other ?? 0;
+const actions = [
+  { label: 'Mark attendance', icon: UserCheck, to: '/admin/attendance' },
+  { label: 'Record payment', icon: IndianRupee, to: '/admin/payments?record=1' },
+  { label: 'Add student', icon: UserPlus, to: '/admin/students/new' },
+  { label: 'Message parents', icon: MessageSquare, to: '/admin/sms' },
+];
 
-  const totalPresentToday = attendanceData.reduce((acc, c) => acc + (c.present || 0), 0);
-  const totalAbsentToday = attendanceData.reduce((acc, c) => acc + (c.absent || 0), 0);
-  const trackedStudentsTotal = totalPresentToday + totalAbsentToday;
-  const todayAttendancePct = trackedStudentsTotal > 0 
-    ? Math.round((totalPresentToday / trackedStudentsTotal) * 100) 
-    : (totalStudents > 0 ? 100 : 0);
+const amount = (value: number) => '₹' + value.toLocaleString('en-IN');
+const rate = (present: number, marked: number) => marked ? Math.round(present * 100 / marked) + '%' : '—';
+const pending = (row: Register) => Math.max(0, row.totalStudents - row.present - row.absent);
 
-  // Active Focus State for Big Pie Chart
-  const activeClassObj = selectedClassFilter !== 'all' 
-    ? attendanceData.find(c => c.classId === selectedClassFilter) 
-    : null;
+function Registers({ rows, date, session }: { rows: Register[]; date: string; session: Session }) {
+  const [expanded, setExpanded] = useState(false);
+  const enrolled = rows.filter(row => row.totalStudents > 0)
+    .sort((a, b) => Number(pending(b) > 0) - Number(pending(a) > 0));
+  if (!enrolled.length) return <p className="day-status">No students enrolled in classes yet.</p>;
 
-  const focusPresent = activeClassObj ? (activeClassObj.present || 0) : totalPresentToday;
-  const focusAbsent = activeClassObj ? (activeClassObj.absent || 0) : totalAbsentToday;
-  const focusTotal = activeClassObj ? (activeClassObj.totalStudents || 0) : (trackedStudentsTotal || totalStudents);
-  const focusRate = focusTotal > 0 ? Math.round((focusPresent / focusTotal) * 100) : 0;
-  const focusTitle = activeClassObj ? `${activeClassObj.className} Attendance` : 'School-Wide Attendance';
-
-  const classesWithAbsentees = attendanceData.filter(c => c.absent > 0);
-  const unmarkedClasses = attendanceData.filter(c => (c.totalStudents || 0) > 0 && (c.present || 0) === 0 && (c.absent || 0) === 0);
+  const present = enrolled.reduce((n, row) => n + row.present, 0);
+  const absent = enrolled.reduce((n, row) => n + row.absent, 0);
+  const unmarked = enrolled.reduce((n, row) => n + pending(row), 0);
+  const marked = present + absent;
+  const progress = marked ? 100 * present / marked : 0;
 
   return (
-    <div className="w-full max-w-7xl mx-auto space-y-6">
-      {/* MOBILE APP LAUNCHER (< 768px) */}
-      <div className="block md:hidden space-y-4">
-        <PageHeader
-          title="Dashboard"
-          subtitle="School overview"
-        />
-        <AiInsightsWidget
-          insights={aiInsights}
-          isLoading={isAiLoading}
-          onRefresh={handleGenerateAiInsights}
-        />
-        <MobileNavCards />
-      </div>
-
-      {/* DESKTOP DASHBOARD (md:) */}
-      <div className="hidden md:block space-y-6">
-        {/* 1. HEADER BAR */}
-        <div className="flex items-center justify-between pb-1">
+    <>
+      <div className="day-attendance">
+        <div className="day-ring" style={{
+          background: marked ? `conic-gradient(var(--present) ${progress}%, var(--absent) 0)` : 'var(--pending)',
+        }}>
           <div>
-            <h1 className="text-xl font-semibold text-[#F3F4F6] tracking-tight v-text-rise">Dashboard</h1>
-            <p className="text-xs text-[#9CA3AF] mt-0.5 v-text-rise v-delay-1">
-              {new Date().toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}
-            </p>
-          </div>
-
-          <div className="flex items-center gap-2.5 v-text-rise v-delay-2">
-            <div className="h-9 flex items-center gap-2 bg-[#1F2937] border border-[#303B4D] px-3 rounded-lg text-xs">
-              <Calendar className="w-3.5 h-3.5 text-[#9CA3AF]" />
-              <input
-                type="date"
-                value={selectedDate}
-                onChange={(e) => setSelectedDate(e.target.value)}
-                className="bg-transparent border-none text-xs text-[#F3F4F6] font-medium focus:outline-none cursor-pointer"
-              />
-            </div>
-
-            <button
-              onClick={handleGenerateAiInsights}
-              disabled={isAiLoading}
-              className="h-9 flex items-center gap-2 px-3.5 bg-[#1F2937] hover:bg-gray-700 border border-[#303B4D] text-[#F3F4F6] text-xs font-medium rounded-lg v-press"
-            >
-              <Sparkles className="w-3.5 h-3.5 text-blue-400" />
-              <span>{isAiLoading ? 'Analyzing...' : 'AI Insights'}</span>
-            </button>
+            <strong>{rate(present, marked)}</strong>
+            <span>{!marked ? 'Not marked' : unmarked ? `of ${marked} marked` : 'Present'}</span>
           </div>
         </div>
-
-        {/* 2. FOUR UNIFORM SUMMARY CARDS */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 items-stretch">
-          {/* Card 1: Total Students */}
-          <div className="bg-[#1F2937] border border-[#303B4D] rounded-lg p-5 flex flex-col justify-between v-card-rise v-delay-1 v-card-hover">
-            <div className="flex items-center justify-between">
-              <p className="text-xs font-medium text-[#9CA3AF]">Total Students</p>
-              <GraduationCap className="w-4 h-4 text-[#9CA3AF]" />
-            </div>
-            <p className="text-2xl font-semibold text-[#F3F4F6] tabular-nums mt-2">
-              <AnimatedNumber value={totalStudents} />
-            </p>
-            <p className="text-xs text-[#9CA3AF] mt-1">Enrolled headcount</p>
-          </div>
-
-          {/* Card 2: Teaching Staff */}
-          <div className="bg-[#1F2937] border border-[#303B4D] rounded-lg p-5 flex flex-col justify-between v-card-rise v-delay-2 v-card-hover">
-            <div className="flex items-center justify-between">
-              <p className="text-xs font-medium text-[#9CA3AF]">Teaching Staff</p>
-              <Users className="w-4 h-4 text-[#9CA3AF]" />
-            </div>
-            <p className="text-2xl font-semibold text-[#F3F4F6] tabular-nums mt-2">
-              <AnimatedNumber value={totalTeachers} />
-            </p>
-            <p className="text-xs text-[#9CA3AF] mt-1">Active faculty</p>
-          </div>
-
-          {/* Card 3: Today's Fee Collection */}
-          <div className="bg-[#1F2937] border border-[#303B4D] rounded-lg p-5 flex flex-col justify-between v-card-rise v-delay-3 v-card-hover">
-            <div className="flex items-center justify-between">
-              <p className="text-xs font-medium text-[#9CA3AF]">Today's Collection</p>
-              <IndianRupee className="w-4 h-4 text-[#9CA3AF]" />
-            </div>
-            <p className="text-2xl font-semibold text-[#F3F4F6] tabular-nums mt-2">
-              <AnimatedNumber value={todayTotalCollection} prefix="₹ " />
-            </p>
-            <p className="text-xs text-[#9CA3AF] mt-1">Daily receipts</p>
-          </div>
-
-          {/* Card 4: Attendance Rate */}
-          <div className="bg-[#1F2937] border border-[#303B4D] rounded-lg p-5 flex flex-col justify-between v-card-rise v-delay-4 v-card-hover">
-            <div className="flex items-center justify-between">
-              <p className="text-xs font-medium text-[#9CA3AF]">Attendance Rate</p>
-              <TrendingUp className="w-4 h-4 text-[#9CA3AF]" />
-            </div>
-            <p className="text-2xl font-semibold text-[#F3F4F6] tabular-nums mt-2">
-              <AnimatedNumber value={todayAttendancePct} suffix="%" />
-            </p>
-            <p className="text-xs text-[#9CA3AF] mt-1">Overall daily</p>
-          </div>
-        </div>
-
-        {/* 3. PRIMARY HERO: ATTENDANCE & FEE SNAPSHOT */}
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-stretch">
-          {/* MAIN ATTENDANCE CARD */}
-          <div className="lg:col-span-2 bg-[#1F2937] border border-[#303B4D] rounded-lg p-5 flex flex-col justify-between gap-4">
-            <div className="min-h-[36px] flex items-center justify-between border-b border-[#303B4D] pb-3 flex-wrap gap-2">
-              <div className="flex items-center gap-2">
-                <PieChartIcon className="w-4 h-4 text-blue-400" />
-                <span className="text-sm font-semibold text-[#F3F4F6]">{focusTitle}</span>
-              </div>
-
-              <div className="flex items-center gap-2.5">
-                {/* Class Selection Dropdown */}
-                <div className="flex items-center gap-1.5 bg-[#111827] border border-[#303B4D] px-2.5 py-1 rounded-md text-xs">
-                  <Filter className="w-3.5 h-3.5 text-[#9CA3AF]" />
-                  <select
-                    value={selectedClassFilter}
-                    onChange={(e) => setSelectedClassFilter(e.target.value)}
-                    className="bg-transparent text-xs text-[#F3F4F6] font-medium focus:outline-none cursor-pointer"
-                  >
-                    <option value="all" className="bg-[#1F2937] text-[#F3F4F6]">School-Wide (All Classes)</option>
-                    {attendanceData.map((c) => (
-                      <option key={c.classId} value={c.classId} className="bg-[#1F2937] text-[#F3F4F6]">{c.className}</option>
-                    ))}
-                  </select>
-                </div>
-
-                {/* View Attendance Action Link */}
-                <button
-                  onClick={() => navigate('/admin/attendance')}
-                  className="flex items-center gap-1 text-xs font-medium text-blue-400 hover:text-blue-300 transition-colors"
-                >
-                  <span>View Attendance</span>
-                  <ChevronRight className="w-3.5 h-3.5" />
-                </button>
-              </div>
-            </div>
-
-            {/* Attendance Split Layout: Donut + 4 Metric Tiles */}
-            <div className="flex flex-col sm:flex-row items-center justify-between gap-6 py-1">
-              {/* Donut Chart */}
-              <div className="flex flex-col items-center justify-center p-2">
-                <AttendanceDonutChart
-                  present={focusPresent}
-                  absent={focusAbsent}
-                  total={focusTotal}
-                  primaryColor={selectedClassFilter === 'all' ? '#2563EB' : (isLight ? '#059669' : '#10B981')}
-                  trackColor={isLight ? '#E2E8F0' : '#374151'}
-                  size={84}
-                />
-                <span className="text-[11px] text-[#9CA3AF] mt-1.5">
-                  Daily Rate
-                </span>
-              </div>
-
-              {/* 4 Metric Tiles in uniform grid */}
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 flex-1 w-full">
-                {/* Total Enrolled */}
-                <div className="p-3.5 bg-[#111827] border border-[#303B4D] rounded-md flex flex-col justify-between">
-                  <p className="text-xs font-medium text-[#9CA3AF]">Enrolled</p>
-                  <p className="text-xl font-semibold text-[#F3F4F6] tabular-nums mt-1">{focusTotal}</p>
-                </div>
-
-                {/* Present */}
-                <div className="p-3.5 bg-emerald-950/40 border border-emerald-800/40 rounded-md flex flex-col justify-between">
-                  <p className="text-xs font-medium text-emerald-400">Present</p>
-                  <p className="text-xl font-semibold text-emerald-400 tabular-nums mt-1">{focusPresent}</p>
-                </div>
-
-                {/* Absent */}
-                <div className="p-3.5 bg-red-950/40 border border-red-800/40 rounded-md flex flex-col justify-between">
-                  <p className="text-xs font-medium text-red-400">Absent</p>
-                  <p className="text-xl font-semibold text-red-400 tabular-nums mt-1">{focusAbsent}</p>
-                </div>
-
-                {/* Rate % */}
-                <div className="p-3.5 bg-[#111827] border border-[#303B4D] rounded-md flex flex-col justify-between">
-                  <p className="text-xs font-medium text-[#9CA3AF]">Rate</p>
-                  <p className="text-xl font-semibold text-[#F3F4F6] tabular-nums mt-1">{focusRate}%</p>
-                </div>
-              </div>
-            </div>
-
-            {/* Attendance Progress Line */}
-            <div className="space-y-1.5 border-t border-[#303B4D] pt-3">
-              <div className="flex justify-between text-xs text-[#9CA3AF]">
-                <span>{selectedClassFilter === 'all' ? 'School-wide attendance progress' : `${activeClassObj?.className} progress`}</span>
-                <span className="text-[#F3F4F6] font-medium">{focusPresent} / {focusTotal} ({focusRate}%)</span>
-              </div>
-              <div className="w-full bg-[#111827] rounded-full h-1.5 overflow-hidden border border-[#303B4D]">
-                <div
-                  className="bg-blue-600 h-1.5 rounded-full transition-all duration-300"
-                  style={{ width: `${focusRate}%` }}
-                />
-              </div>
-            </div>
-          </div>
-
-          {/* TODAY'S FEE COLLECTION CARD */}
-          <div className="bg-[#1F2937] border border-[#303B4D] rounded-lg p-5 flex flex-col justify-between gap-4">
-            <div className="min-h-[36px] flex items-center justify-between border-b border-[#303B4D] pb-3">
-              <div className="flex items-center gap-2">
-                <IndianRupee className="w-4 h-4 text-[#9CA3AF]" />
-                <span className="text-sm font-semibold text-[#F3F4F6]">Today's Collection</span>
-              </div>
-              <button
-                onClick={() => navigate('/admin/payments')}
-                className="text-xs font-medium text-blue-400 hover:text-blue-300 flex items-center gap-0.5 transition-colors"
-              >
-                <span>Logs</span>
-                <ChevronRight className="w-3.5 h-3.5" />
-              </button>
-            </div>
-
-            <div>
-              <p className="text-xs text-[#9CA3AF]">Total collected today</p>
-              <p className="text-2xl font-semibold text-[#F3F4F6] mt-1">₹ {todayTotalCollection.toLocaleString('en-IN')}</p>
-            </div>
-
-            {/* Collection Methods */}
-            <div className="space-y-2 border-t border-[#303B4D] pt-3">
-              <div className="flex items-center justify-between p-2.5 bg-[#111827] border border-[#303B4D] rounded-md text-xs">
-                <span className="text-[#9CA3AF] flex items-center gap-1.5">
-                  <Banknote className="w-3.5 h-3.5 text-[#9CA3AF]" />
-                  <span>Cash</span>
-                </span>
-                <span className="font-medium text-[#F3F4F6]">₹ {cashCollection.toLocaleString('en-IN')}</span>
-              </div>
-
-              <div className="flex items-center justify-between p-2.5 bg-[#111827] border border-[#303B4D] rounded-md text-xs">
-                <span className="text-[#9CA3AF] flex items-center gap-1.5">
-                  <QrCode className="w-3.5 h-3.5 text-[#9CA3AF]" />
-                  <span>UPI / QR</span>
-                </span>
-                <span className="font-medium text-[#F3F4F6]">₹ {upiCollection.toLocaleString('en-IN')}</span>
-              </div>
-
-              <div className="flex items-center justify-between p-2.5 bg-[#111827] border border-[#303B4D] rounded-md text-xs">
-                <span className="text-[#9CA3AF] flex items-center gap-1.5">
-                  <CreditCard className="w-3.5 h-3.5 text-[#9CA3AF]" />
-                  <span>Bank / Other</span>
-                </span>
-                <span className="font-medium text-[#F3F4F6]">₹ {otherCollection.toLocaleString('en-IN')}</span>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        {/* 4. ITEMS REQUIRING ATTENTION */}
-        <div className="bg-[#1F2937] border border-[#303B4D] rounded-lg p-5 space-y-3.5">
-          <div className="flex items-center justify-between border-b border-[#303B4D] pb-3">
-            <h2 className="text-sm font-semibold text-[#F3F4F6] flex items-center gap-2">
-              <AlertTriangle className="w-4 h-4 text-amber-400" />
-              <span>Items Requiring Attention</span>
-            </h2>
-            <span className="text-xs text-[#9CA3AF] bg-[#111827] px-2 py-0.5 rounded border border-[#303B4D]">
-              {classesWithAbsentees.length + unmarkedClasses.length} items
-            </span>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs items-stretch">
-            {/* Absentees Alert */}
-            <div className="p-3.5 bg-[#111827] border border-[#303B4D] rounded-md flex items-center justify-between gap-3 h-full">
-              <div className="flex items-center gap-3 min-w-0">
-                <div className={`w-8 h-8 rounded-md border flex items-center justify-center shrink-0 ${
-                  totalAbsentToday > 0
-                    ? 'bg-red-950/40 text-red-400 border-red-800/50'
-                    : 'bg-emerald-950/40 text-emerald-400 border-emerald-800/50'
-                }`}>
-                  {totalAbsentToday > 0 ? <XCircle className="w-4 h-4" /> : <CheckCircle2 className="w-4 h-4" />}
-                </div>
-                <div className="min-w-0">
-                  <p className="font-medium text-[#F3F4F6] text-xs">
-                    {totalAbsentToday > 0 ? `${totalAbsentToday} absent students today` : 'No absentees reported today'}
-                  </p>
-                  <p className="text-[11px] text-[#9CA3AF]">
-                    {classesWithAbsentees.length > 0 
-                      ? `Reported in ${classesWithAbsentees.length} classes` 
-                      : 'All present across tracked classes'}
-                  </p>
-                </div>
-              </div>
-
-              {totalAbsentToday > 0 && (
-                <button
-                  onClick={() => navigate('/admin/sms')}
-                  className="h-8 px-3 bg-blue-600 hover:bg-blue-500 text-white font-medium text-xs rounded-md transition-colors shrink-0"
-                >
-                  Send SMS
-                </button>
-              )}
-            </div>
-
-            {/* Pending Register Alert */}
-            <div className="p-3.5 bg-[#111827] border border-[#303B4D] rounded-md flex items-center justify-between gap-3 h-full">
-              <div className="flex items-center gap-3 min-w-0">
-                <div className={`w-8 h-8 rounded-md border flex items-center justify-center shrink-0 ${
-                  unmarkedClasses.length > 0
-                    ? 'bg-amber-950/40 text-amber-400 border-amber-800/50'
-                    : 'bg-emerald-950/40 text-emerald-400 border-emerald-800/50'
-                }`}>
-                  <Clock className="w-4 h-4" />
-                </div>
-                <div className="min-w-0">
-                  <p className="font-medium text-[#F3F4F6] text-xs">
-                    {unmarkedClasses.length > 0 ? `${unmarkedClasses.length} unmarked registers` : 'All registers marked'}
-                  </p>
-                  <p className="text-[11px] text-[#9CA3AF]">
-                    {unmarkedClasses.length > 0 ? 'Teacher registers pending submission' : 'All registers up to date'}
-                  </p>
-                </div>
-              </div>
-
-              <button
-                onClick={() => navigate('/admin/attendance')}
-                className="h-8 px-3 bg-[#1F2937] hover:bg-gray-700 text-[#F3F4F6] font-medium text-xs rounded-md border border-[#303B4D] transition-colors shrink-0"
-              >
-                Open Registers
-              </button>
-            </div>
-          </div>
-        </div>
-
-        {/* 5. AI EXECUTIVE INSIGHTS WIDGET */}
-        <AiInsightsWidget
-          insights={aiInsights}
-          isLoading={isAiLoading}
-          onRefresh={handleGenerateAiInsights}
-        />
-
-        {/* 6. QUICK ACTIONS TOOLBAR */}
-        <div className="bg-[#1F2937] border border-[#303B4D] rounded-lg p-4 flex items-center justify-between flex-wrap gap-3">
-          <div className="flex items-center gap-2">
-            <ShieldCheck className="w-4 h-4 text-blue-400" />
-            <span className="font-medium text-xs text-[#9CA3AF]">Quick Actions</span>
-          </div>
-
-          <div className="flex items-center gap-2 flex-wrap">
-            <button
-              onClick={() => navigate('/admin/students/new')}
-              className="h-9 flex items-center gap-1.5 px-3.5 bg-blue-600 hover:bg-blue-500 text-white font-medium text-xs rounded-md transition-colors"
-            >
-              <UserPlus className="w-3.5 h-3.5" />
-              <span>Add Student</span>
-            </button>
-
-            <button
-              onClick={() => navigate('/admin/payments')}
-              className="h-9 flex items-center gap-1.5 px-3.5 bg-[#111827] hover:bg-gray-700 text-[#F3F4F6] font-medium text-xs rounded-md border border-[#303B4D] transition-colors"
-            >
-              <IndianRupee className="w-3.5 h-3.5 text-[#9CA3AF]" />
-              <span>Record Fee</span>
-            </button>
-
-            <button
-              onClick={() => navigate('/admin/attendance')}
-              className="h-9 flex items-center gap-1.5 px-3.5 bg-[#111827] hover:bg-gray-700 text-[#F3F4F6] font-medium text-xs rounded-md border border-[#303B4D] transition-colors"
-            >
-              <UserCheck className="w-3.5 h-3.5 text-[#9CA3AF]" />
-              <span>Mark Attendance</span>
-            </button>
-
-            <button
-              onClick={() => navigate('/admin/sms')}
-              className="h-9 flex items-center gap-1.5 px-3.5 bg-[#111827] hover:bg-gray-700 text-[#F3F4F6] font-medium text-xs rounded-md border border-[#303B4D] transition-colors"
-            >
-              <Send className="w-3.5 h-3.5 text-[#9CA3AF]" />
-              <span>SMS Broadcast</span>
-            </button>
-
-            <button
-              onClick={() => navigate('/admin/staff/new')}
-              className="h-9 flex items-center gap-1.5 px-3.5 bg-[#111827] hover:bg-gray-700 text-[#F3F4F6] font-medium text-xs rounded-md border border-[#303B4D] transition-colors"
-            >
-              <Users className="w-3.5 h-3.5 text-[#9CA3AF]" />
-              <span>Add Staff</span>
-            </button>
-          </div>
-        </div>
+        <dl className="day-key">
+          <div><dt><i style={{ background: 'var(--present)' }} />Present</dt><dd>{present}</dd></div>
+          <div><dt><i style={{ background: 'var(--absent)' }} />Absent</dt><dd>{absent}</dd></div>
+          <div><dt><i style={{ background: 'var(--pending)' }} />Unmarked</dt><dd>{unmarked}</dd></div>
+        </dl>
       </div>
+      <div className="day-registers" data-expanded={expanded}>
+        <div className="day-row day-columns">
+          <span>Class</span><span>Present</span><span>Absent</span><span>Pending</span><span>Rate</span>
+        </div>
+        {enrolled.map(row => (
+          <Link key={row.classId} className="day-row"
+            aria-label={`${row.className}, ${row.present} present, ${row.absent} absent, ${pending(row)} unmarked. Open register`}
+            to={`/admin/attendance?${new URLSearchParams({ classId: row.classId, date, session })}`}>
+            <strong>{row.className}</strong>
+            <span>{row.present}</span>
+            <span>{row.absent}</span>
+            <span className={pending(row) ? 'day-pending' : ''}>{pending(row)}</span>
+            <span>{rate(row.present, row.present + row.absent)}</span>
+            <ChevronRight size={15} />
+          </Link>
+        ))}
+        {enrolled.length > 3 && (
+          <button className="day-more" aria-expanded={expanded} onClick={() => setExpanded(value => !value)}>
+            {expanded ? 'Show fewer classes' : `View all ${enrolled.length} classes`}
+          </button>
+        )}
+      </div>
+    </>
+  );
+}
+
+function Collections({ values }: { values: Summary['todayCollection'] }) {
+  const methods = [
+    { label: 'UPI', value: values.upi, color: 'var(--present)' },
+    { label: 'Cash', value: values.cash, color: 'var(--cash)' },
+    { label: 'Bank & other', value: values.other, color: 'var(--other)' },
+  ];
+  return (
+    <>
+      <strong className="day-money">{amount(values.total)}</strong>
+      {values.total > 0 ? (
+        <>
+          <div className="day-bar" aria-hidden="true">
+            {methods.map(item => item.value > 0 && <i key={item.label} style={{ flex: item.value, background: item.color }} />)}
+          </div>
+          <dl className="day-key">
+            {methods.map(item => (
+              <div key={item.label}><dt><i style={{ background: item.color }} />{item.label}</dt><dd>{amount(item.value)}</dd></div>
+            ))}
+          </dl>
+        </>
+      ) : <p className="day-empty">No payments recorded today.</p>}
+    </>
+  );
+}
+
+export function AdminDashboardPage() {
+  const { user } = useAuth();
+  const hour = new Date().getHours();
+  const greeting = hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening';
+  const today = new Date().toISOString().slice(0, 10);
+  const [session, setSession] = useState<Session>('morning');
+  const [date, setDate] = useState(today);
+  const { data: summary, status } = useReport<Summary>('/dashboard/summary');
+  const attendance = useReport<Register[]>('/dashboard/attendance?date=' + date + '&session=' + session);
+
+  return (
+    <div className="admin-day">
+      <header className="campus-header">
+        <div>
+          <h1>{greeting}, <em>{user?.fullName?.trim() || 'Admin'}</em></h1>
+          <p>{new Date().toLocaleDateString('en-IN', { dateStyle: 'full' })}</p>
+        </div>
+        {summary && (
+          <nav aria-label="School directories">
+            <Link to="/admin/students"><GraduationCap size={17} />{summary.totalStudents} {summary.totalStudents === 1 ? 'student' : 'students'}</Link>
+            <Link to="/admin/staff"><Users size={16} />{summary.totalTeachers} staff</Link>
+          </nav>
+        )}
+      </header>
+
+      <section className="day-panel day-roll">
+        <div className="day-heading">
+          <h2>Attendance</h2>
+          <input aria-label="Attendance date" type="date" value={date} max={today}
+            onChange={e => setDate(e.currentTarget.value || today)} />
+        </div>
+        <AttendanceSession value={session} onChange={setSession} />
+        {attendance.data ? <Registers rows={attendance.data} date={date} session={session} /> : attendance.status}
+      </section>
+
+      <section className="day-panel day-revenue">
+        <div className="day-heading">
+          <h2>Today’s collection</h2>
+          <Link to="/admin/payments">Payments <ArrowUpRight size={15} /></Link>
+        </div>
+        {summary ? <Collections values={summary.todayCollection} /> : status}
+      </section>
+
+      <nav className="day-panel day-actions" aria-label="Quick actions">
+        <h2>Quick actions</h2>
+        {actions.map(({ label, icon: Icon, to }) => (
+          <Link key={to} to={to === '/admin/attendance' ? to + '?session=' + session + '&date=' + date : to}><Icon size={17} />{label}<ChevronRight size={15} /></Link>
+        ))}
+      </nav>
+      <AiInsightsWidget />
     </div>
   );
-};
+}
 
 export default AdminDashboardPage;

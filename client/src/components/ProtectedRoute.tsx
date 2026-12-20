@@ -21,12 +21,12 @@ export const ProtectedRoute: React.FC<ProtectedRouteProps> = ({
   // 1. Loading State Screen
   if (isLoading) {
     return (
-      <div className="min-h-screen bg-slate-900 text-white flex flex-col items-center justify-center p-6 space-y-4">
+      <div className="security-screen min-h-screen bg-[#111827] text-white flex flex-col items-center justify-center p-6 space-y-4">
         <div className="w-12 h-12 rounded-2xl bg-blue-600/20 text-blue-400 border border-blue-500/30 flex items-center justify-center animate-pulse shadow-lg shadow-blue-500/20">
           <Lock className="w-6 h-6" />
         </div>
         <div className="text-center space-y-1">
-          <p className="font-extrabold text-sm text-slate-200 tracking-wide">Authenticating Session Security...</p>
+          <p className="font-extrabold text-sm text-slate-200 tracking-wide">Opening your workspace…</p>
           <p className="text-xs text-slate-400">Verifying role permissions & multi-tenant access tokens</p>
         </div>
       </div>
@@ -35,8 +35,7 @@ export const ProtectedRoute: React.FC<ProtectedRouteProps> = ({
 
   // 2. Authentication Check: User Must Be Logged In
   if (!user) {
-    const loginTarget = location.pathname.startsWith('/staff') ? '/staff/login' : '/admin/login';
-    return <Navigate to={loginTarget} state={{ from: location }} replace />;
+    return <Navigate to="/login" state={{ from: location }} replace />;
   }
 
   // 3. Role Authorization Guard Check
@@ -68,7 +67,7 @@ export const ProtectedRoute: React.FC<ProtectedRouteProps> = ({
 
             <div className="relative z-10 space-y-3 pt-2">
               <button
-                onClick={() => { logout(); navigate('/staff/login'); }}
+                onClick={() => { logout(); navigate('/login'); }}
                 className="w-full py-3 bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-xs rounded-xl shadow-lg shadow-emerald-600/30 transition-all flex items-center justify-center gap-2"
               >
                 <UserCheck className="w-4 h-4" />
@@ -76,7 +75,7 @@ export const ProtectedRoute: React.FC<ProtectedRouteProps> = ({
               </button>
 
               <button
-                onClick={() => { logout(); navigate('/admin/login'); }}
+                onClick={() => { logout(); navigate('/login'); }}
                 className="w-full py-2.5 bg-blue-600 hover:bg-blue-500 text-white font-bold text-xs rounded-xl shadow-md transition-all flex items-center justify-center gap-2"
               >
                 <ShieldCheck className="w-4 h-4" />
@@ -110,7 +109,7 @@ export const ProtectedRoute: React.FC<ProtectedRouteProps> = ({
 
           <div className="space-y-3 pt-2">
             <button
-              onClick={() => { logout(); navigate('/staff/login'); }}
+              onClick={() => { logout(); navigate('/login'); }}
               className="w-full py-3 bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-xs rounded-xl shadow-lg shadow-emerald-600/30 transition-all flex items-center justify-center gap-2"
             >
               <UserCheck className="w-4 h-4" />

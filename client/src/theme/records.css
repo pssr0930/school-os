@@ -1,0 +1,295 @@
+/* Shared styles for the register, directories and fees. */
+@media screen {
+  .records {
+    --chart-green: #57cbb1;
+    --space: clamp(18px, 2vw, 28px);
+    color: var(--portal-text);
+    font-size: 14px;
+    font-variant-numeric: tabular-nums;
+    min-width: 0;
+  }
+  [data-theme="light"] .records {
+    --chart-green: #188574;
+  }
+  .records > * + * { margin-top: 18px; }
+  .records > .workspace-heading, .record-head {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 14px; flex-wrap: wrap;
+  }
+  .records > .workspace-heading, .records > .record-head { margin: 0 0 24px; min-height: 52px; }
+  .records h1 em { color: var(--tenant-accent); }
+  .records .record-sub { color: var(--portal-muted); }
+  .records > :is(.workspace-heading,.record-head) button { min-height: 39px; font-size: 13px; }
+  .student-directory .record-secondary {
+    display: inline-flex; align-items: center; gap: 6px; padding: 8px 13px;
+    border-radius: 9px; border: 1px solid var(--portal-border); color: var(--portal-text);
+    font-weight: 550; background: var(--portal-surface);
+  }
+  .student-directory .record-secondary:hover { border-color: var(--tenant-accent); }
+  .student-name-line, .student-meta {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 5px 10px;
+  }
+  .student-name-line > div { overflow-wrap: anywhere; }
+  .student-directory .student-meta { margin-top: 5px; font-size: 11px; color: var(--portal-muted); }
+  .student-directory .student-pay {
+    display: inline-flex; align-items: center; gap: 3px; padding: 6px 9px; border-radius: 8px;
+    color: var(--tenant-accent); background: var(--tenant-accent-soft);
+    font-size: 12px; line-height: 18px; font-weight: 600; white-space: nowrap;
+  }
+  .student-directory .student-pay:hover { color: var(--tenant-on-accent); background: var(--tenant-accent); }
+  @media (min-width: 1024px) and (max-width: 1250px) {
+    .student-name-line { align-items: start; flex-direction: column; }
+  }
+  @media (max-width: 500px) {
+    .student-directory > .record-head > div { width: 100%; gap: 6px; }
+    .student-directory > .record-head button { padding-inline: 8px; gap: 5px; font-size: 12px; justify-content: center; }
+    .student-directory > .record-head button:has(span), .student-directory .record-secondary { flex: auto; }
+    .student-directory > .record-head button[aria-label="Promote class"] { flex: none; width: 38px; }
+    .student-directory > .record-head button[aria-label="Promote class"] span { display: none; }
+  }
+  .records :is(h2,h3) { font-weight: 600; letter-spacing: -.025em; }
+  .records h2 { font-size: 18px; }
+  .record-tools, .record-selects, .record-icons, .register-filters, .register-batch, .register-save {
+    display: flex; gap: 10px; align-items: center;
+  }
+  .record-tools { justify-content: space-between; flex-wrap: wrap; }
+  .record-tools > .relative { max-width: 440px; }
+  .records .record-tools :is(input, select) {
+    background: var(--portal-surface);
+    border-radius: 10px;
+    border: 1px solid var(--portal-border);
+    font: 500 13px var(--ui);
+    height: 40px;
+    min-width: 0;
+    max-width: 100%;
+    color: var(--portal-text);
+  }
+  .record-tools input::placeholder { color: var(--portal-muted); font-weight: 400; }
+  .record-tools select, .record-tools input[type="date"] {
+    padding-inline: 12px; cursor: pointer;
+  }
+  .record-tools select { min-width: 132px; }
+  .record-tabs { display: flex; gap: 24px; border-bottom: 1px solid var(--portal-border); }
+  .record-tabs button {
+    display: inline-flex; gap: 7px; align-items: center; padding: 8px 0 12px; margin-bottom: -1px;
+    color: var(--portal-muted); font-size: 13px; font-weight: 550; border-bottom: 2px solid transparent;
+  }
+  .record-tabs button span { padding: 1px 7px; font-size: 12px; background: var(--portal-inset); border-radius: 10px; }
+  .record-tabs button[aria-pressed="true"] { color: var(--tenant-accent); border-color: currentColor; }
+  .record-tabs button:hover { color: var(--portal-text); }
+  .record-table, .fee-totals {
+    border: 1px solid var(--portal-border); border-radius: 16px; background: var(--portal-surface);
+    box-shadow: var(--portal-shadow); overflow: hidden; min-width: 0;
+  }
+  .workspace main .records .record-table table { width: 100%; color: var(--portal-text); font-size: 13px; }
+  .workspace main .records .record-table thead tr { background: var(--portal-inset); }
+  .workspace main .records .record-table table th {
+    text-transform: none; font-weight: 550; font-size: 12px; letter-spacing: 0; white-space: nowrap;
+    color: var(--portal-muted); padding: 13px 16px;
+  }
+  .workspace main .records .record-table table td { padding: 12px 16px; line-height: 1.45; }
+  .records .record-table td small { display: block; color: var(--portal-muted); font-size: 12px; margin-top: 2px; }
+  .record-table td strong, .record-name { font-size: 14px; font-weight: 580; text-align: left; }
+  .record-name:hover, .record-link:hover { text-decoration: underline; text-underline-offset: 3px; }
+  .record-name:hover, .record-link { color: var(--tenant-accent); }
+  .record-link { display: inline-flex; align-items: center; white-space: nowrap; gap: 6px; font-weight: 550; min-height: 36px; }
+  .record-icons { justify-content: flex-end; gap: 4px; }
+  .record-icons button { padding: 8px; color: var(--portal-muted); border-radius: 8px; }
+  .record-icons button:hover, .record-icons button:focus-visible { color: var(--portal-text); background: var(--portal-inset); }
+  .record-icons button:last-child:is([title^="Remove"],[title^="Archive"]):hover { color: var(--sem-danger-text); }
+  .record-icons svg { width: 16px; height: 16px; }
+  .record-paid, .record-active { color: var(--sem-success-text); }
+  .record-due { color: var(--sem-warning-text); }
+  .record-inactive { color: var(--sem-danger-text); }
+  .record-active, .record-inactive { text-transform: capitalize; font-weight: 550; padding: 5px 8px; }
+  .record-active:hover, .record-inactive:hover { text-decoration: underline; }
+  :is(.record-active,.record-inactive,.record-paid)::before {
+    content: ''; display: inline-block; margin-right: 6px; width: 6px; height: 6px; background: currentColor; border-radius: 50%; vertical-align: 2px;
+  }
+  .record-person { display: flex; align-items: center; gap: 12px; }
+  .record-person > span {
+    width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center;
+    font-size: 12px; font-weight: 600; background: var(--portal-inset); color: var(--tenant-accent); flex-shrink: 0;
+  }
+  .staff-directory td:nth-child(2), .staff-directory .grid { overflow-wrap: anywhere; }
+  .staff-directory td:nth-child(2) { max-width: 225px; }
+  .register-session { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; color: var(--portal-muted); font-size: 12px; }
+  .attendance-session {
+    display: inline-flex; background: var(--portal-inset); gap: 4px; padding: 4px;
+    border: 1px solid var(--portal-border); border-radius: 11px;
+  }
+  .day-roll .attendance-session { margin-top: 14px; }
+  .attendance-session button {
+    font: 550 13px var(--ui); padding: 7px 15px; color: var(--portal-muted);
+    border-radius: 8px; border: 1px solid transparent;
+  }
+  .attendance-session button[aria-pressed=true] {
+    color: var(--tenant-accent); background: var(--portal-surface); box-shadow: 0 1px 4px #0001;
+  }
+  .register [role=alert] { color: var(--sem-danger-text); }
+  .register-counts { display: flex; align-items: center; gap: 18px; font-size: 13px; color: var(--portal-muted); }
+  .register-counts strong { margin-left: 3px; color: var(--portal-text); font-weight: 620; }
+  .register-tools { align-items: flex-end; gap: 14px; }
+  .register-filters label { color: var(--portal-muted); font-size: 12px; }
+  .register-filters :is(input,select) { display: block; margin-top: 5px; width: 100%; }
+  .register-filters label:first-child { max-width: 190px; }
+  .register-batch button {
+    display: inline-flex; gap: 6px; align-items: center; justify-content: center; padding: 0 11px;
+    font-size: 12px; font-weight: 520; min-height: 39px; border: 1px solid var(--portal-border); border-radius: 10px;
+    background: var(--portal-surface);
+  }
+  .register-batch button:disabled { opacity: .5; cursor: default; }
+  .register-batch button:enabled:hover { background: var(--portal-inset); }
+  .register-batch svg { color: var(--portal-muted); }
+  .register [aria-pressed] { min-height: 30px; }
+  .register [aria-pressed="false"] { border: 1px solid transparent; }
+  .register-save {
+    z-index: 5; position: sticky; bottom: -1px; justify-content: space-between; padding: 12px 16px;
+    background: var(--portal-surface); color: var(--portal-muted); font-size: 13px; border-radius: 14px;
+    border: 1px solid var(--portal-border); box-shadow: 0 -5px 20px #00131410;
+  }
+  .register-save::after { content: ""; position: absolute; inset: 100% -1px auto; height: 34px; background: var(--portal-bg); }
+  .register-save button { min-height: 40px; font-size: 13px; }
+  .register .record-table tr { scroll-margin-bottom: 86px; }
+  .register .record-table td:last-child { white-space: nowrap; }
+  .record-table > h2 { padding: 20px var(--space); }
+  .fee-totals > dl { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); padding-block: 22px; }
+  .fee-totals > dl > div { padding: 0 var(--space); }
+  .fee-totals > dl > div + div { border-left: 1px solid var(--portal-border); }
+  .fee-totals dt, .fee-totals dd:last-child, .fee-totals summary span, .fee-totals details p { color: var(--portal-muted); font-size: 13px; }
+  .fee-totals > dl dd:first-of-type {
+    font-size: clamp(20px, 1.9vw, 30px); line-height: 1.4; font-weight: 600;
+    margin: 5px 0; letter-spacing: -.035em; overflow-wrap: anywhere;
+  }
+  .fee-totals > dl > div:first-child dd:first-of-type { color: var(--chart-green); }
+  .fee-totals details { padding-inline: var(--space); border-top: 1px solid var(--portal-border); }
+  .fee-totals details[open] { padding-bottom: 18px; }
+  .fee-totals summary {
+    display: flex; align-items: center; gap: 12px; list-style: none; cursor: pointer; min-height: 52px;
+  }
+  .records summary::-webkit-details-marker { display: none; }
+  .records details[open] summary svg { transform: rotate(180deg); }
+  .fee-totals summary strong { margin-right: auto; font-weight: 550; }
+  .fee-totals details p { margin-bottom: 12px; }
+  .fee-totals summary:hover { color: var(--tenant-accent); }
+  .fee-breakdown > div { display: flex; justify-content: space-between; padding-block: 5px; }
+  .fee-totals .record-table { overflow-x: auto; }
+  .fee-methods > div { display: grid; grid-template-columns: 1fr auto 58px; align-items: center; padding-block: 7px; text-align: right; }
+  .fee-methods dt { text-align: left; }
+  .fee-classes td:nth-child(n+4), .fee-dues td:nth-child(n+4) { white-space: nowrap; }
+  .fee-classes td:nth-child(3) > div { min-width: 102px; }
+  .fee-dues .record-head { padding: 18px var(--space) 0; }
+  .fee-dues h2 small { font-size: 14px; color: var(--portal-muted); margin-left: 6px; }
+  .fee-dues .record-tools { margin: 16px var(--space); }
+  .fee-dues .record-tools input { background-color: var(--portal-bg); }
+  .fee-dues { scroll-margin-top: 14px; }
+  @media (max-width: 1220px) {
+    .workspace main .records .record-table table :is(td,th) { padding-inline: 10px; }
+    .register-filters, .register-batch { gap: 6px; }
+    .register-batch button { padding-inline: 8px; }
+    .fee-totals > dl > div { padding-inline: 16px; }
+  }
+  @media (max-width: 1023px) {
+    .records > .record-cards {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 305px), 1fr)); gap: 12px;
+    }
+    .record-cards > div { min-width: 0; overflow-wrap: anywhere; }
+    .record-cards > div > div:last-child { flex-wrap: wrap; }
+  }
+  @media (max-width: 1030px) {
+    .record-person > span { display: none; }
+    .record-icons { gap: 0; }
+    .record-icons button { padding: 6px; }
+    .register-filters { width: 100%; }
+    .register-filters label { flex: 1; }
+    .register-filters label:first-child { max-width: none; }
+    .register-batch button { flex: auto; }
+    .register-batch { width: 100%; }
+  }
+  @media (max-width: 940px) {
+    .fee-totals > dl { grid-template-columns: 1fr 1fr; gap: 20px 0; }
+    .fee-totals > dl > div:nth-child(3) { border-left: none; }
+    .student-tools > .relative { flex-basis: 100%; max-width: none; }
+    .register .record-table [aria-pressed] { padding-inline: 6px; }
+    .register .record-table [aria-pressed] svg { display: none; }
+  }
+  @media (max-width: 767px) {
+    .records { --space: 16px; }
+    .records > .workspace-heading, .records > .record-head { align-items: flex-start; flex-direction: column; gap: 12px; margin-bottom: 14px; }
+    .records > :is(.workspace-heading,.record-head) button { font-size: 12px; padding-inline: 10px; gap: 5px; }
+    .records > * + * { margin-top: 14px; }
+    .records .record-tools > .relative { max-width: none; width: 100%; }
+    .record-selects, .record-tools > select, .record-selects select { width: 100%; }
+    .record-tabs { gap: 16px; }
+    .record-tabs button { font-size: 12px; gap: 5px; padding-bottom: 10px; }
+    .record-tabs button span { font-size: 11px; padding: 1px 5px; }
+    .records > :is(.block,.record-cards) h3, .records > :is(.block,.record-cards) h4 { font-size: 14px; }
+    .records > :is(.block,.record-cards) .font-mono { font-family: var(--ui); font-size: 12px; }
+    .register-filters { display: grid; grid-template-columns: .9fr 1fr 1.35fr; }
+    .register-filters label { min-width: 0; }
+    .register .register-filters :is(input,select) { font-size: 12px; padding-inline: 5px; }
+    .register-batch button { font-size: 11px; padding: 5px; }
+    .register-batch svg { display: none; }
+    .register-save { padding: 10px 12px; }
+    .register-save button { padding-inline: 12px; }
+    .register [aria-pressed] { min-width: 33px; min-height: 34px; }
+  }
+  @media (max-width: 940px) {
+    .structure-directory .record-table { background: none; border: none; box-shadow: none; }
+    .structure-directory .record-table thead { display: none; }
+    .structure-directory .record-table tbody { display: grid; gap: 12px; background: var(--portal-bg); }
+    .structure-directory .record-table tr { background: var(--portal-surface); border: 1px solid var(--portal-border); border-radius: 14px; padding: 12px 14px; }
+    .workspace main .structure-directory .record-table td[data-label] { display: flex; justify-content: space-between; align-items: center; padding: 5px 0; border: none; }
+    .structure-directory td[data-label]:not(:first-child)::before { content: attr(data-label); color: var(--portal-muted); font-weight: 400; }
+    .structure-directory td:first-child { font-size: 16px; }
+    .structure-directory td[data-label=""] button { min-height: 34px; padding-inline: 16px; }
+    .fee-totals summary { gap: 6px; font-size: 13px; }
+    .fee-totals summary span { text-align: right; }
+    .fee-totals summary span, .fee-totals > dl dd:last-child { font-size: 11px; }
+    .fee-totals > dl > div { padding-inline: 12px; }
+    .fee-totals > dl dd:first-of-type { font-size: 18px; }
+  }
+  @media (max-width: 940px) {
+    .fee-overview .record-table table, .fee-overview .record-table tbody { display: block; }
+    .fee-overview .record-table thead { display: none; }
+    .fee-overview .record-table tr {
+      display: grid; grid-template-columns: repeat(2, minmax(0,1fr));
+      gap: 10px; padding: 16px var(--space); border-top: 1px solid var(--portal-border);
+      background: var(--portal-surface);
+    }
+    .workspace main .fee-overview .record-table td[data-label] {
+      display: block; padding: 0; text-align: left; white-space: normal; overflow-wrap: anywhere;
+    }
+    .fee-overview td[data-label]::before {
+      content: attr(data-label); display: block; font-size: 11px; color: var(--portal-muted); margin-bottom: 3px;
+    }
+    .fee-overview td[colspan] { grid-column: 1 / -1; }
+    .fee-overview .fee-classes td:first-child, .fee-overview .fee-dues td:first-child {
+      font-weight: 600; font-size: 15px;
+    }
+    .fee-overview .fee-classes td:first-child::before, .fee-overview .fee-dues td:first-child::before,
+    .fee-overview td[data-label="Pending"]::before, .fee-overview td[data-label="Reminder"]::before { display: none; }
+    .fee-overview .fee-classes td:nth-child(2)::before { content: 'Students · '; display: inline; }
+    .fee-overview .fee-classes td[data-label="Pending"] { grid-column: 2; grid-row: 1; justify-self: end; }
+    .fee-overview .fee-classes td[data-label="Students"] { grid-column: 1; grid-row: 2; }
+    .fee-overview .fee-classes td[data-label="Progress"]::before { display: none; }
+    .fee-overview .fee-classes td[data-label="Progress"] { grid-column: 2; grid-row: 2; }
+    .fee-overview .fee-dues td[data-label="Reminder"] { grid-column: 2; grid-row: 1; justify-self: end; }
+    .fee-dues .record-tools select { width: 100%; }
+    .fee-dues td[data-label="Class"] { grid-column: 1; }
+    .fee-overview .fee-totals tr { padding: 12px; }
+    .fee-overview .fee-totals td[data-label="Student"] { grid-row: 1; grid-column: 1; }
+    .fee-overview .fee-totals td[data-label="Amount"] { grid-row: 1; grid-column: 2; }
+  }
+  @media (max-width: 390px) {
+    .student-directory > .record-head button:not([aria-label]) svg { display: none; }
+    .staff-directory .block button { padding-inline: 6px; }
+    .staff-directory .block button span { font-size: 11px; }
+    .register-batch button { line-height: 1.25; }
+    .records .record-tabs { justify-content: space-between; gap: 4px; }
+    .register-filters { grid-template-columns: 1fr 1fr; }
+    .register-filters label:last-child { grid-column: 1 / -1; }
+    .record-tabs button { gap: 3px; }
+    .register-counts { gap: 12px; }
+  }
+}

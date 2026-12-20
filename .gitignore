@@ -46,3 +46,6 @@ Thumbs.db
 coverage/
 
 agent_auth.json
+
+# Local database inspection notes may identify real schools and accounts
+/DB_SECURITY_AUDIT.md

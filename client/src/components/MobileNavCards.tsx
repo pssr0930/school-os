@@ -1,7 +1,8 @@
+import { inPreview } from '../demo/session';
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import { 
-  LayoutDashboard,
+  Settings, PieChart,
   GraduationCap, 
   UserCheck, 
   CreditCard, 
@@ -18,17 +19,14 @@ export const MobileNavCards: React.FC = () => {
   const isAdmin = user?.role === 'admin';
 
   const allCards = [
-    {
-      id: 'analytics',
-      label: 'Dashboard Analytics',
-      description: 'KPI stats, financial & reports',
-      path: isAdmin ? '/admin/analytics' : '/staff/fee-dashboard',
-      icon: LayoutDashboard,
-      color: 'from-blue-600 to-indigo-600',
-      shadow: 'shadow-blue-500/20',
-      bgLight: 'bg-blue-50/80 border-blue-200 text-blue-900',
-      perm: null
-    },
+    ...(inPreview ? [
+      { id: 'collections', label: 'Fee Dashboard', description: 'Collections & dues', path: '/admin/fee-dashboard', icon: PieChart, perm: null },
+      { id: 'settings', label: 'School Settings', description: 'Branding & contacts', path: '/admin/settings', icon: Settings, perm: null },
+    ] : []),
+    ...(!isAdmin ? [{
+      id: 'staff-fees', label: 'Fee overview', description: 'Collections & dues',
+      path: '/staff/fee-dashboard', icon: PieChart, perm: null
+    }] : []),
     {
       id: 'students',
       label: 'Students',
@@ -111,7 +109,7 @@ export const MobileNavCards: React.FC = () => {
         </h2>
       </div>
 
-      <div className="grid grid-cols-2 gap-2.5">
+      <div className="workspace-launcher grid grid-cols-2 gap-2.5">
         {visibleCards.map((card) => {
           const Icon = card.icon;
           return (
@@ -129,7 +127,7 @@ export const MobileNavCards: React.FC = () => {
 
               <div className="mt-2">
                 <h3 className="font-medium text-xs text-[#F3F4F6]">{card.label}</h3>
-                <p className="text-[10px] text-[#9CA3AF] truncate mt-0.5">{card.description}</p>
+                <p className="text-[11px] text-[#9CA3AF] mt-0.5">{card.description}</p>
               </div>
             </button>
           );

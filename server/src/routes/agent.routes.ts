@@ -73,13 +73,15 @@ const requireAgentAuth = (req: Request, res: Response, next: NextFunction) => {
 };
 
 // POST /api/agent/login (Agent Sign In)
-router.post('/login', async (req, res) => {
+export const isAgentLogin = (id: string) => ['agent@pssr.com', 'agent@schoolos.com', 'agent'].includes(id.trim().toLowerCase());
+
+export async function loginAgent(req: Request, res: Response) {
   const { email, password } = req.body;
   const target = (email || '').trim().toLowerCase();
   const storedSecret = await loadAgentPasswordHash();
 
   if (
-    (target === 'agent@pssr.com' || target === 'agent@schoolos.com' || target === 'agent') && 
+    isAgentLogin(target) &&
     typeof password === 'string' &&
     verifyPassword(password, storedSecret)
   ) {
@@ -103,7 +105,9 @@ router.post('/login', async (req, res) => {
 
   // Reject all other user credentials or outdated passwords with generic message
   res.status(401).json({ success: false, message: 'Invalid Email or Password.' });
-});
+}
+
+router.post('/login', loginAgent);
 
 // POST /api/agent/change-password (Edit Agent Password)
 router.post('/change-password', requireAgentAuth, async (req, res) => {
@@ -123,7 +127,7 @@ router.post('/change-password', requireAgentAuth, async (req, res) => {
 });
 
 // GET /api/agent/schools (List all provisioned tenant schools)
-router.get('/schools', (req, res) => {
+router.get('/schools', requireAgentAuth, (req, res) => {
   const schools = dbStore.schools.map(s => {
     const adminMember = dbStore.schoolMembers.find(sm => sm.school_id === s.id && sm.role === 'admin');
     const adminProfile = dbStore.profiles.find(p => p.id === adminMember?.user_id);
@@ -293,7 +297,7 @@ router.post('/schools/:schoolId/users', requireAgentAuth, async (req, res) => {
 
   const fullName = String(req.body.fullName || '').trim();
   const email = String(req.body.email || '').trim();
-  const phone = String(req.body.phone || '9121454554').trim();
+  const phone = String(req.body.phone || '').trim();
   const password = String(req.body.password || '').trim();
   const rawRole = String(req.body.role || 'staff').trim().toLowerCase();
   const role: 'admin' | 'staff' = rawRole === 'admin' ? 'admin' : 'staff';
@@ -648,7 +652,7 @@ router.delete('/schools/:schoolId/users/:userId', requireAgentAuth, async (req, 
 });
 
 // POST /api/agent/schools/register (Provision new buyer school)
-router.post('/schools/register', async (req, res, next) => {
+router.post('/schools/register', requireAgentAuth, async (req, res, next) => {
   try {
     const result = await AuthService.registerSchool(req.body);
     res.status(201).json({

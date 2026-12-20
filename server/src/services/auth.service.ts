@@ -43,6 +43,31 @@ export interface RegisterSchoolDTO {
 
 export class AuthService {
   static async registerSchool(data: RegisterSchoolDTO) {
+    const normalizedCode = (data.schoolCode || '').trim().toUpperCase();
+    const normalizedAdminEmail = (data.adminEmail || '').trim().toLowerCase();
+
+    if (
+      normalizedCode &&
+      dbStore.schools.some(
+        s => ((s.schoolCode || s.school_code || '').trim().toUpperCase() === normalizedCode)
+      )
+    ) {
+      const err: any = new Error(`School code "${normalizedCode}" is already registered.`);
+      err.statusCode = 409;
+      throw err;
+    }
+
+    if (
+      normalizedAdminEmail &&
+      dbStore.profiles.some(
+        p => (p.email || '').trim().toLowerCase() === normalizedAdminEmail
+      )
+    ) {
+      const err: any = new Error(`Administrator account "${data.adminEmail}" already exists.`);
+      err.statusCode = 409;
+      throw err;
+    }
+
     const schoolId = crypto.randomUUID();
     const adminUserId = crypto.randomUUID();
     const authUserId = crypto.randomUUID();
@@ -225,31 +250,34 @@ export class AuthService {
       return null;
     }
 
-    let school = dbStore.schools[dbStore.schools.length - 1] || dbStore.schools[0] || {
-      id: 'ec18034a-1640-4e97-a5c2-097a36152a8b',
-      name: 'Murthy High School'
-    };
-
-    let member: any = dbStore.schoolMembers.find(sm => sm.user_id === profile.id);
-    if (member) {
-      const foundSchool = dbStore.schools.find(s => s.id === member.school_id);
-      if (foundSchool) school = foundSchool;
-    }
-
-    if (member?.status && member.status !== 'active') {
+    const member: any = dbStore.schoolMembers.find(
+      sm => (sm.user_id === profile.id || sm.userId === profile.id) && (!sm.status || sm.status === 'active')
+    );
+    if (!member) {
       return null;
     }
 
+    const school = dbStore.schools.find(s => s.id === (member.school_id || member.schoolId));
+    if (!school) {
+      return null;
+    }
+
+    const memberSchoolId = school.id;
+
     // Standardize user role and enforce Admin Portal vs Staff Portal role separation
-    const resolvedMemberRole = member?.role || (staffDetail ? 'staff' : 'admin');
+    const resolvedMemberRole = member.role || (staffDetail ? 'staff' : 'admin');
     if (role === 'admin' && resolvedMemberRole !== 'admin') {
       return null;
     }
 
-    // Fetch permissions assigned to this staff member
+    // Fetch permissions assigned to this staff member strictly within their school
     let staffPerms: string[] = [];
     staffPerms = dbStore.staffPermissions
-      .filter(sp => sp.user_id === profile.id || (staffDetail && sp.user_id === staffDetail.user_id))
+      .filter(
+        sp =>
+          (sp.user_id === profile.id || sp.userId === profile.id) &&
+          (sp.school_id === memberSchoolId || sp.schoolId === memberSchoolId)
+      )
       .map(sp => sp.permission_key || sp.permissionKey);
 
     // Default permissions for staff if none explicitly allocated

@@ -141,7 +141,7 @@ export const RegisterSchoolPage: React.FC = () => {
                     required
                     value={formData.name}
                     onChange={handleChange}
-                    placeholder="e.g. Murthy High School"
+                    placeholder="e.g. Example School"
                     className="w-full h-9 bg-[#243244] border border-[#303B4D] rounded-lg px-3 text-xs text-[#F3F4F6] focus:outline-none focus:border-blue-500"
                   />
                 </div>
@@ -154,7 +154,7 @@ export const RegisterSchoolPage: React.FC = () => {
                     required
                     value={formData.schoolCode}
                     onChange={handleChange}
-                    placeholder="e.g. MHS"
+                    placeholder="e.g. DEMO"
                     className="w-full h-9 bg-[#243244] border border-[#303B4D] rounded-lg px-3 text-xs text-[#F3F4F6] uppercase font-mono focus:outline-none focus:border-blue-500"
                   />
                 </div>

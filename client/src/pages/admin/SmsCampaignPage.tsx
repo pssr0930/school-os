@@ -1,3 +1,4 @@
+import { inPreview } from '../../demo/session';
 import React, { useState, useEffect } from 'react';
 import { PageHeader } from '../../components/PageHeader';
 import { Modal } from '../../components/Modal';
@@ -40,6 +41,7 @@ const PRESET_ICON_MAP: Record<string, React.ComponentType<{ className?: string }
   p8: Award
 };
 
+let demoPresets: string | null = null;
 const DEFAULT_SMS_PRESETS: SmsPreset[] = [
   {
     id: 'p1',
@@ -113,8 +115,8 @@ export const SmsCampaignPage: React.FC = () => {
   const [isLogsLoading, setIsLogsLoading] = useState(false);
 
   // Quick Test SMS State
-  const [testPhone, setTestPhone] = useState('9121454554');
-  const [testMessage, setTestMessage] = useState('Test SMS from Murthy High School via Twilio Gateway.');
+  const [testPhone, setTestPhone] = useState(inPreview ? '9000000000' : '');
+  const [testMessage, setTestMessage] = useState(inPreview ? `Test SMS from ${school?.name}` : 'Test SMS from your school.');
   const [isSendingTest, setIsSendingTest] = useState(false);
   const [testStatus, setTestStatus] = useState<{ success: boolean; msg: string } | null>(null);
 
@@ -122,7 +124,7 @@ export const SmsCampaignPage: React.FC = () => {
   const presetsStorageKey = `school_os_sms_presets_${school?.schoolCode || 'default'}`;
   const [smsPresets, setSmsPresets] = useState<SmsPreset[]>(() => {
     try {
-      const saved = localStorage.getItem(presetsStorageKey);
+      const saved = inPreview ? demoPresets : localStorage.getItem(presetsStorageKey);
       if (saved) {
         const parsed = JSON.parse(saved);
         if (Array.isArray(parsed) && parsed.length > 0) return parsed;
@@ -140,7 +142,7 @@ export const SmsCampaignPage: React.FC = () => {
 
   useEffect(() => {
     try {
-      const saved = localStorage.getItem(presetsStorageKey);
+      const saved = inPreview ? demoPresets : localStorage.getItem(presetsStorageKey);
       if (saved) {
         const parsed = JSON.parse(saved);
         if (Array.isArray(parsed) && parsed.length > 0) {
@@ -179,7 +181,8 @@ export const SmsCampaignPage: React.FC = () => {
 
     setSmsPresets(updated);
     try {
-      localStorage.setItem(presetsStorageKey, JSON.stringify(updated));
+      if (inPreview) demoPresets = JSON.stringify(updated);
+      else localStorage.setItem(presetsStorageKey, JSON.stringify(updated));
     } catch {
       // Ignore storage errors
     }
@@ -280,7 +283,7 @@ export const SmsCampaignPage: React.FC = () => {
         category: 'test'
       });
       if (res.data.success) {
-        setTestStatus({ success: true, msg: `Live SMS delivered! Twilio SID: ${res.data.data?.twilioMessageId || 'Success'}` });
+        setTestStatus({ success: true, msg: inPreview ? 'Test message added to sample logs. No SMS sent.' : `Live SMS delivered! Twilio SID: ${res.data.data?.twilioMessageId || 'Success'}` });
         fetchSmsLogs();
       } else {
         setTestStatus({ success: false, msg: res.data.message || 'SMS dispatch failed' });
@@ -320,7 +323,7 @@ export const SmsCampaignPage: React.FC = () => {
         const total = res.data.total || 0;
         const delivered = res.data.successCount || 0;
         const failed = res.data.failedCount || 0;
-        let msg = `Bulk SMS Campaign Dispatched! Total Recipients: ${total}, Delivered: ${delivered}`;
+        let msg = inPreview ? `Simulated ${total} messages. No SMS sent.` : `Bulk SMS Campaign Dispatched! Total Recipients: ${total}, Delivered: ${delivered}`;
         if (failed > 0) {
           msg += ` (${failed} unverified/failed - Twilio Trial accounts only deliver to verified numbers)`;
         }
@@ -339,8 +342,7 @@ export const SmsCampaignPage: React.FC = () => {
   return (
     <div className="space-y-5 max-w-6xl mx-auto text-[#F3F4F6]">
       <PageHeader
-        title="Bulk SMS Broadcast & Presets Portal"
-        subtitle="Dispatch automated parent SMS alerts, fee reminders, holiday circulars, and event invitations."
+        title="Messages"
       />
 
       {statusMsg && (
@@ -359,18 +361,18 @@ export const SmsCampaignPage: React.FC = () => {
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <h3 className="font-semibold text-sm text-[#F3F4F6]">Twilio Outbound SMS Gateway</h3>
+                <h3 className="font-semibold text-sm text-[#F3F4F6]">{inPreview ? 'SMS simulator' : 'Twilio Outbound SMS Gateway'}</h3>
                 <span className="px-2 py-0.5 rounded text-[10px] font-medium bg-emerald-950/40 text-emerald-400 border border-emerald-800/50">
-                  LIVE & CONNECTED
+                  {inPreview ? 'PREVIEW' : 'LIVE & CONNECTED'}
                 </span>
               </div>
               <p className="text-xs text-[#9CA3AF] mt-0.5">
-                Outbound Sender: <span className="font-mono text-[#F3F4F6] font-medium">+1 (447) 284-1082</span> • Verified Number: <span className="font-mono text-emerald-400 font-medium">+91 9121454554</span>
+                {inPreview ? 'Try a message with a fictional number.' : 'Enter an authorized test number.'}
               </p>
             </div>
           </div>
           <span className="text-[11px] bg-[#243244] text-[#9CA3AF] px-2.5 py-1 rounded border border-[#303B4D] self-start sm:self-auto">
-            Trial Mode: Delivers to Verified Numbers
+            {inPreview ? 'Local simulation only' : 'Trial Mode: Delivers to Verified Numbers'}
           </span>
         </div>
 
@@ -383,7 +385,7 @@ export const SmsCampaignPage: React.FC = () => {
               required
               value={testPhone}
               onChange={(e) => setTestPhone(e.target.value)}
-              placeholder="+919121454554"
+              placeholder="Enter recipient number"
               className="w-full h-9 bg-[#243244] border border-[#303B4D] rounded-lg px-3 text-xs text-[#F3F4F6] placeholder-[#9CA3AF] font-mono focus:outline-none focus:border-blue-500"
             />
           </div>
@@ -394,7 +396,7 @@ export const SmsCampaignPage: React.FC = () => {
               required
               value={testMessage}
               onChange={(e) => setTestMessage(e.target.value)}
-              placeholder="Test SMS from Murthy High School"
+              placeholder="Test SMS from your school"
               className="w-full h-9 bg-[#243244] border border-[#303B4D] rounded-lg px-3 text-xs text-[#F3F4F6] placeholder-[#9CA3AF] focus:outline-none focus:border-blue-500"
             />
           </div>
@@ -405,7 +407,7 @@ export const SmsCampaignPage: React.FC = () => {
               className="w-full h-9 bg-blue-600 hover:bg-blue-500 text-white font-medium text-xs rounded-lg transition-colors flex items-center justify-center gap-1.5"
             >
               <Send className="w-3.5 h-3.5" />
-              <span>{isSendingTest ? 'Sending...' : 'Send Test SMS Now'}</span>
+              <span>{isSendingTest ? 'Sending...' : inPreview ? 'Simulate test SMS' : 'Send Test SMS Now'}</span>
             </button>
           </div>
         </form>
@@ -426,10 +428,10 @@ export const SmsCampaignPage: React.FC = () => {
         <div className="flex items-center justify-between border-b border-[#303B4D] pb-3">
           <div className="flex items-center gap-2">
             <Bookmark className="w-4 h-4 text-blue-400" />
-            <h3 className="font-semibold text-[#F3F4F6] text-sm">Quick Bulk SMS Presets</h3>
+            <h3 className="font-semibold text-[#F3F4F6] text-sm">Message templates</h3>
           </div>
           <span className="text-[10px] font-medium uppercase tracking-wider px-2 py-0.5 rounded bg-[#243244] text-[#9CA3AF] border border-[#303B4D]">
-            Click Preset to Load Template Placeholders into Composer
+            Select a template to start
           </span>
         </div>
 
@@ -473,7 +475,7 @@ export const SmsCampaignPage: React.FC = () => {
           <div className="flex items-center justify-between border-b border-[#303B4D] pb-3">
             <div className="flex items-center gap-2">
               <Send className="w-4 h-4 text-blue-400" />
-              <h3 className="font-semibold text-[#F3F4F6] text-sm">Bulk SMS Composer</h3>
+              <h3 className="font-semibold text-[#F3F4F6] text-sm">Bulk SMS</h3>
             </div>
             <div className="text-xs text-[#9CA3AF]">
               Placeholders evaluate per student on send
@@ -603,7 +605,7 @@ export const SmsCampaignPage: React.FC = () => {
                   rows={2}
                   value={customPhones}
                   onChange={(e) => setCustomPhones(e.target.value)}
-                  placeholder="+919876543210, +919876543211, +919876543212"
+                  placeholder="Enter phone numbers separated by commas"
                   className="w-full bg-[#1F2937] border border-[#303B4D] rounded-lg p-2.5 text-xs text-[#F3F4F6] placeholder-[#9CA3AF] focus:outline-none focus:border-blue-500 font-mono"
                 />
               </div>
@@ -635,7 +637,7 @@ export const SmsCampaignPage: React.FC = () => {
               className="w-full py-2.5 bg-blue-600 hover:bg-blue-500 text-white font-medium text-xs rounded-lg transition-colors flex items-center justify-center gap-2"
             >
               <Send className="w-4 h-4" />
-              <span>{isLoading ? 'Dispatching SMS Broadcast...' : 'Broadcast Bulk SMS Campaign'}</span>
+              <span>{inPreview ? 'Simulate bulk SMS' : isLoading ? 'Dispatching SMS Broadcast...' : 'Broadcast Bulk SMS Campaign'}</span>
             </button>
           </form>
         </div>
@@ -644,11 +646,13 @@ export const SmsCampaignPage: React.FC = () => {
         <div className="bg-[#1F2937] border border-[#303B4D] rounded-lg p-5 sm:p-6 space-y-4">
           <div className="flex items-center gap-2 border-b border-[#303B4D] pb-3">
             <Sparkles className="w-4 h-4 text-purple-400" />
-            <h3 className="font-semibold text-sm text-[#F3F4F6]">Gemini AI Message Generator</h3>
+            <h3 className="font-semibold text-sm text-[#F3F4F6]">{inPreview ? 'Sample SMS draft' : 'Gemini AI Message Generator'}</h3>
           </div>
 
           <p className="text-xs text-[#9CA3AF] leading-relaxed">
-            Describe the notice or announcement in natural language. Gemini AI will generate a professional, concise SMS template with dynamic tag placeholders.
+            {inPreview
+              ? 'Enter a short notice to preview it with a greeting and your school name. AI generation is simulated.'
+              : 'Describe the notice or announcement in natural language. Gemini AI will generate a professional, concise SMS template with dynamic tag placeholders.'}
           </p>
 
           <div className="space-y-3 pt-1">
@@ -656,7 +660,7 @@ export const SmsCampaignPage: React.FC = () => {
               rows={4}
               value={aiPrompt}
               onChange={(e) => setAiPrompt(e.target.value)}
-              placeholder="e.g. Write a polite SMS reminding parents that Second Term exams begin next Monday and hall tickets are available."
+              placeholder={inPreview ? 'e.g. Term exams begin on Monday.' : 'e.g. Write a polite SMS reminding parents that Second Term exams begin next Monday and hall tickets are available.'}
               className="w-full bg-[#243244] border border-[#303B4D] rounded-lg p-3 text-xs text-[#F3F4F6] placeholder-[#9CA3AF] focus:outline-none focus:border-blue-500"
             />
 
@@ -667,7 +671,7 @@ export const SmsCampaignPage: React.FC = () => {
               className="w-full py-2 bg-blue-600 hover:bg-blue-500 text-white font-medium text-xs rounded-lg transition-colors flex items-center justify-center gap-2 disabled:opacity-50"
             >
               <Sparkles className="w-3.5 h-3.5" />
-              <span>{isAiLoading ? 'Drafting SMS with Gemini...' : 'Draft SMS with AI'}</span>
+              <span>{inPreview ? 'Preview draft' : isAiLoading ? 'Drafting SMS with Gemini...' : 'Draft SMS with AI'}</span>
             </button>
           </div>
 
@@ -677,7 +681,7 @@ export const SmsCampaignPage: React.FC = () => {
             <p className="font-mono text-blue-400">{'{parent_name}'} → Parent Full Name</p>
             <p className="font-mono text-blue-400">{'{class_name}'} → Student Class & Section</p>
             <p className="font-mono text-blue-400">{'{due_amount}'} → Individual Outstanding Fee</p>
-            <p className="font-mono text-blue-400">{'{school_name}'} → {school?.name || 'Murthy High School'}</p>
+            <p className="font-mono text-blue-400">{'{school_name}'} → {school?.name || 'your school'}</p>
           </div>
         </div>
       </div>
@@ -687,7 +691,7 @@ export const SmsCampaignPage: React.FC = () => {
         <div className="p-4 border-b border-[#303B4D] flex items-center justify-between">
           <div className="flex items-center gap-2">
             <Clock className="w-4 h-4 text-blue-400" />
-            <h3 className="font-semibold text-sm text-[#F3F4F6]">Recent SMS Broadcasts & Delivery Audit Logs</h3>
+            <h3 className="font-semibold text-sm text-[#F3F4F6]">Delivery history</h3>
           </div>
           <button
             type="button"

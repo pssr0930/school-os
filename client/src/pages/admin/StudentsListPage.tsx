@@ -8,13 +8,10 @@ import {
   Edit, 
   Archive, 
   TrendingUp, 
-  Check, 
   ArrowRight, 
-  UserPlus, 
-  Layers, 
-  Phone, 
+  UserPlus, IndianRupee,
+  Check, Phone,
   X,
-  Filter,
   Users
 } from 'lucide-react';
 import { Modal } from '../../components/Modal';
@@ -161,98 +158,59 @@ export const StudentsListPage: React.FC = () => {
   const paidCount = students.filter(s => (s.feeSummary?.balance || 0) === 0).length;
   const dueCount = students.filter(s => (s.feeSummary?.balance || 0) > 0).length;
 
+  const canRecord = user?.role === 'admin' || hasPermission('payments.record');
+  const paymentButton = (student: { id: string; fullName: string }, balance: number) =>
+    canRecord && balance > 0 ? (
+      <button className="student-pay" aria-label={'Record payment for ' + student.fullName}
+        onClick={() => navigate(`${basePath}/payments?studentId=${encodeURIComponent(student.id)}`)}>
+        <IndianRupee size={13} />Record payment
+      </button>
+    ) : null;
+
   const canCreate = hasPermission('students.create') || hasPermission('students.manage') || user?.role === 'admin';
 
   return (
-    <div className="w-full max-w-7xl mx-auto space-y-6 text-[#F3F4F6]">
-      {/* 1. Page Header & Actions */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-        <div>
-          <h1 className="text-xl sm:text-2xl font-semibold text-[#F3F4F6] tracking-tight">Students</h1>
-          <p className="text-xs text-[#9CA3AF] mt-0.5">Manage student directory, class assignments, attendance, and fee status.</p>
-        </div>
-
+    <div className="records student-directory">
+      <header className="record-head">
+        <h1>Students</h1>
         <div className="flex flex-wrap items-center gap-2.5">
           {user?.role === 'admin' && (
             <button
+              aria-label="Promote class" title="Promote class"
               onClick={() => setIsPromoteModalOpen(true)}
               className="flex items-center gap-2 px-3.5 py-2 bg-[#1F2937] hover:bg-gray-700 text-[#F3F4F6] text-xs font-medium rounded-lg border border-[#303B4D] transition-colors"
             >
               <TrendingUp className="w-3.5 h-3.5 text-emerald-400" />
-              <span>Promote Class</span>
+              <span>Promote class</span>
             </button>
           )}
 
+          {canRecord && (
+            <button className="record-secondary" onClick={() => navigate(basePath + '/payments?record=1')}>
+              <IndianRupee size={15} />Record payment
+            </button>
+          )}
           {canCreate && (
             <button
               onClick={() => navigate(selectedClass ? `${basePath}/students/new?classId=${selectedClass}` : `${basePath}/students/new`)}
               className="flex items-center gap-2 px-3.5 py-2 bg-blue-600 hover:bg-blue-500 text-white text-xs font-medium rounded-lg transition-colors"
             >
               <UserPlus className="w-3.5 h-3.5" />
-              <span>+ Add Student</span>
+              <span>Add student</span>
             </button>
           )}
         </div>
-      </div>
+      </header>
 
-      {/* 2. Summary Cards */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-        {/* Total Students Card */}
-        <div className="bg-[#1F2937] border border-[#303B4D] rounded-lg p-5 flex items-center justify-between">
-          <div>
-            <p className="text-xs font-medium text-[#9CA3AF]">Total Students</p>
-            <p className="text-2xl font-semibold text-[#F3F4F6] font-mono tabular-nums mt-1">{totalCount}</p>
-          </div>
-          <div className="w-9 h-9 rounded-lg bg-blue-500/10 text-blue-400 flex items-center justify-center shrink-0 border border-blue-500/20">
-            <Users className="w-4 h-4" />
-          </div>
-        </div>
-
-        {/* Paid in Full Card */}
-        <div className="bg-[#1F2937] border border-[#303B4D] rounded-lg p-5 flex items-center justify-between">
-          <div>
-            <p className="text-xs font-medium text-[#9CA3AF]">Paid in Full</p>
-            <p className="text-2xl font-semibold text-[#F3F4F6] font-mono tabular-nums mt-1">{paidCount}</p>
-          </div>
-          <div className="w-9 h-9 rounded-lg bg-emerald-500/10 text-[#22C55E] flex items-center justify-center shrink-0 border border-emerald-500/20">
-            <Check className="w-4 h-4" />
-          </div>
-        </div>
-
-        {/* Pending Dues Card */}
-        <div className="bg-[#1F2937] border border-[#303B4D] rounded-lg p-5 flex items-center justify-between">
-          <div>
-            <p className="text-xs font-medium text-[#9CA3AF]">Pending Dues</p>
-            <p className="text-2xl font-semibold text-[#F3F4F6] font-mono tabular-nums mt-1">{dueCount}</p>
-          </div>
-          <div className="w-9 h-9 rounded-lg bg-amber-500/10 text-[#F59E0B] flex items-center justify-center shrink-0 border border-amber-500/20">
-            <Filter className="w-4 h-4" />
-          </div>
-        </div>
-
-        {/* Classes Card */}
-        <div className="bg-[#1F2937] border border-[#303B4D] rounded-lg p-5 flex items-center justify-between">
-          <div>
-            <p className="text-xs font-medium text-[#9CA3AF]">Classes</p>
-            <p className="text-2xl font-semibold text-[#F3F4F6] font-mono tabular-nums mt-1">{classes.length}</p>
-          </div>
-          <div className="w-9 h-9 rounded-lg bg-purple-500/10 text-purple-400 flex items-center justify-center shrink-0 border border-purple-500/20">
-            <Layers className="w-4 h-4" />
-          </div>
-        </div>
-      </div>
-
-      {/* 3. Search & Filter Controls */}
-      <div className="bg-[#1F2937] rounded-lg border border-[#303B4D] p-4 space-y-3">
-        {/* Search Bar & Dropdowns (Baseline Aligned, Uniform h-9) */}
-        <div className="flex flex-col md:flex-row items-center justify-between gap-3">
+      <div className="record-tools student-tools">
           <div className="relative flex-1 w-full">
             <Search className="w-3.5 h-3.5 text-[#9CA3AF] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
             <input
               type="text"
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              placeholder="Search student name, reg no, or parent details..."
+            aria-label="Search students"
+            placeholder="Name, registration or parent"
               className="w-full h-9 bg-[#243244] border border-[#303B4D] rounded-lg pl-10 pr-9 text-xs font-normal text-[#F3F4F6] placeholder-[#9CA3AF] focus:outline-none focus:border-blue-500 transition-colors"
             />
             {searchTerm && (
@@ -266,82 +224,38 @@ export const StudentsListPage: React.FC = () => {
             )}
           </div>
 
-          <div className="flex items-center gap-2 w-full md:w-auto shrink-0 justify-between md:justify-end">
-            {/* Fee Status Dropdown */}
-            <div className="h-9 flex items-center gap-2 bg-[#243244] border border-[#303B4D] rounded-lg px-3 text-xs text-[#F3F4F6]">
-              <Filter className="w-3.5 h-3.5 text-[#9CA3AF] shrink-0" />
-              <select
-                value={feeStatusFilter}
-                onChange={(e) => setFeeStatusFilter(e.target.value as any)}
-                aria-label="Filter by fee status"
-                className="bg-transparent text-xs text-[#F3F4F6] focus:outline-none cursor-pointer pl-1 pr-8"
-              >
-                <option value="all" className="bg-[#1F2937] text-[#F3F4F6]">All Fee Status</option>
-                <option value="paid" className="bg-[#1F2937] text-[#F3F4F6]">Paid in Full ✓</option>
-                <option value="due" className="bg-[#1F2937] text-[#F3F4F6]">Pending Dues Only</option>
-              </select>
-            </div>
-
-            {/* Section Dropdown */}
+        <div className="record-selects">
+          <select aria-label="Filter by class" value={selectedClass}
+            onChange={e => { setSelectedClass(e.target.value); setSelectedSection(''); }}>
+            <option value="">All classes</option>
+            {classes.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
+          </select>
             {selectedClass && sections.length > 0 && (
-              <div className="h-9 flex items-center gap-1.5 bg-[#243244] border border-[#303B4D] rounded-lg px-3 text-xs text-[#F3F4F6]">
-                <span className="text-[11px] font-medium text-[#9CA3AF]">Sec:</span>
                 <select
                   value={selectedSection}
                   onChange={(e) => setSelectedSection(e.target.value)}
                   aria-label="Filter by section"
-                  className="bg-transparent text-xs text-[#F3F4F6] focus:outline-none cursor-pointer pl-1 pr-8"
                 >
-                  <option value="" className="bg-[#1F2937] text-[#F3F4F6]">All Sec</option>
+                <option value="">All sections</option>
                   {sections.map(s => (
                     <option key={s.id} value={s.id} className="bg-[#1F2937] text-[#F3F4F6]">Sec {s.name}</option>
                   ))}
                 </select>
-              </div>
             )}
           </div>
-        </div>
-
-        {/* Class Filter Tabs */}
-        <div className="flex items-center gap-1.5 overflow-x-auto pb-1 scrollbar-none border-t border-[#303B4D] pt-3">
-          <button
-            onClick={() => { setSelectedClass(''); setSelectedSection(''); }}
-            className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors flex items-center gap-1.5 shrink-0 ${
-              selectedClass === '' 
-                ? 'bg-blue-600 text-white' 
-                : 'bg-[#243244] hover:bg-gray-700/60 text-[#9CA3AF] hover:text-[#F3F4F6] border border-[#303B4D]'
-            }`}
-          >
-            <Layers className="w-3.5 h-3.5" />
-            <span>All Classes</span>
-            <span className={`px-1.5 py-0.5 rounded-full text-[10px] font-mono ${
-              selectedClass === '' ? 'bg-blue-700/80 text-white' : 'bg-[#1F2937] text-[#9CA3AF]'
-            }`}>
-              {students.length}
-            </span>
+      </div>
+      <div className="record-tabs" role="group" aria-label="Filter by fee status">
+        {([
+          ['all', 'All students', totalCount], ['paid', 'Paid', paidCount], ['due', 'Fees due', dueCount],
+        ] as const).map(([key, label, count]) => (
+          <button key={key} aria-pressed={feeStatusFilter === key} onClick={() => setFeeStatusFilter(key)}>
+            {label} <span>{count}</span>
           </button>
-
-          {classes.map(c => {
-            const isSelected = selectedClass === c.id;
-            return (
-              <button
-                key={c.id}
-                onClick={() => { setSelectedClass(c.id); setSelectedSection(''); }}
-                className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors shrink-0 ${
-                  isSelected 
-                    ? 'bg-blue-600 text-white' 
-                    : 'bg-[#243244] hover:bg-gray-700/60 text-[#9CA3AF] hover:text-[#F3F4F6] border border-[#303B4D]'
-                }`}
-              >
-                <span>{c.name}</span>
-              </button>
-            );
-          })}
-        </div>
+        ))}
       </div>
 
       {/* 4. MOBILE CARDS VIEW (< 768px) */}
-      <div className="block md:hidden space-y-2.5">
+      <div className="record-cards lg:hidden">
         {isLoading ? (
           <div className="p-6 text-center text-[#9CA3AF] bg-[#1F2937] rounded-lg border border-[#303B4D] text-xs">
             Loading students...
@@ -364,15 +278,14 @@ export const StudentsListPage: React.FC = () => {
 
             return (
               <div key={st.id} className="p-3.5 bg-[#1F2937] hover:bg-[#243244]/60 rounded-lg border border-[#303B4D] space-y-2.5 transition-colors">
-                <div className="flex items-center justify-between">
-                  <div>
-                    <h3 className="font-medium text-xs text-[#F3F4F6]">{st.fullName}</h3>
-                    <p className="text-[10px] font-mono text-blue-400">REG: {st.registrationNumber}</p>
-                  </div>
-
-                  <span className="px-2 py-0.5 bg-[#243244] text-[#F3F4F6] font-medium text-[10px] rounded border border-[#303B4D]">
-                    {st.className} {st.sectionName ? `- ${st.sectionName}` : ''}
-                  </span>
+                <div className="student-name-line">
+                  <h3>{st.fullName}</h3>
+                  {paymentButton(st, balance)}
+                </div>
+                <div className="student-meta">
+                  <p className="text-[10px] font-mono text-blue-400">{st.registrationNumber}{st.admissionNumber && st.admissionNumber !== st.registrationNumber ? ' · ' + st.admissionNumber : ''}</p>
+                  <span>{st.className}{st.sectionName ? ' · ' + st.sectionName : ''}</span>
+                  <span>{st.attendancePercentage ?? 100}% attendance</span>
                 </div>
 
                 <div className="grid grid-cols-2 gap-2 text-xs pt-2 border-t border-[#303B4D]">
@@ -389,11 +302,11 @@ export const StudentsListPage: React.FC = () => {
                     <p className="text-[9px] text-[#9CA3AF] uppercase font-medium">Fee Status</p>
                     {balance === 0 ? (
                       <span className="text-[10px] font-medium text-[#22C55E] bg-emerald-950/40 px-2 py-0.5 rounded border border-emerald-800/40 inline-block mt-0.5">
-                        PAID IN FULL ✓
+                        Paid
                       </span>
                     ) : (
                       <span className="text-[10px] font-mono font-medium text-[#F59E0B] bg-amber-950/40 px-2 py-0.5 rounded border border-amber-800/40 inline-block mt-0.5 tabular-nums">
-                        ₹{balance.toLocaleString('en-IN')} DUE
+                        ₹{balance.toLocaleString('en-IN')} due
                       </span>
                     )}
                   </div>
@@ -446,30 +359,29 @@ export const StudentsListPage: React.FC = () => {
       </div>
 
       {/* 5. DESKTOP DATA TABLE (>= 768px) */}
-      <div className="hidden md:block bg-[#1F2937] rounded-lg border border-[#303B4D] overflow-hidden">
+      <div className="record-table hidden lg:block">
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse text-xs">
             <thead>
               <tr className="bg-[#243244] border-b border-[#303B4D] text-[#9CA3AF] font-medium text-xs">
-                <th className="py-2.5 px-4 w-32">Reg No</th>
-                <th className="py-2.5 px-4 min-w-[180px]">Student Name</th>
-                <th className="py-2.5 px-4 w-36">Class & Section</th>
-                <th className="py-2.5 px-4 w-48">Parent Details</th>
-                <th className="py-2.5 px-4 text-center w-28">Attendance</th>
-                <th className="py-2.5 px-4 text-right w-36">Fee Status</th>
-                <th className="py-2.5 px-4 text-center w-32">Actions</th>
+                <th>Student</th>
+                <th>Class</th>
+                <th>Parent</th>
+                <th className="text-right">Attendance</th>
+                <th className="text-right">Fees</th>
+                <th className="text-right">Actions</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-[#303B4D] bg-[#1F2937]">
               {isLoading ? (
                 <tr>
-                  <td colSpan={7} className="py-10 text-center text-xs text-[#9CA3AF]">
+                  <td colSpan={6} className="py-10 text-center text-xs text-[#9CA3AF]">
                     Loading student list...
                   </td>
                 </tr>
               ) : filteredStudents.length === 0 ? (
                 <tr>
-                  <td colSpan={7} className="py-12 text-center">
+                  <td colSpan={6} className="py-12 text-center">
                     <Users className="w-6 h-6 mx-auto text-[#9CA3AF] mb-2" />
                     <p className="text-xs font-medium text-[#F3F4F6]">No student records found.</p>
                     <p className="text-[11px] text-[#9CA3AF] mt-0.5">
@@ -487,70 +399,25 @@ export const StudentsListPage: React.FC = () => {
 
                   return (
                     <tr key={st.id} className="hover:bg-[#243244]/60 transition-colors">
-                      {/* Reg No */}
-                      <td className="py-2.5 px-4 font-mono font-medium text-blue-400 tabular-nums w-32 whitespace-nowrap">
-                        {st.registrationNumber}
-                      </td>
-                      
-                      {/* Student Name */}
-                      <td className="py-2.5 px-4 min-w-[180px]">
-                        <span className="font-medium text-[#F3F4F6] block leading-tight text-xs">{st.fullName}</span>
-                        <span className="text-[10px] text-[#9CA3AF] font-mono">ADM: {st.admissionNumber || st.registrationNumber}</span>
-                      </td>
-
-                      {/* Class & Section */}
-                      <td className="py-2.5 px-4 w-36 whitespace-nowrap">
-                        <span className="inline-block px-2 py-0.5 rounded text-[11px] font-medium bg-[#243244] text-[#F3F4F6] border border-[#303B4D]">
-                          {st.className} {st.sectionName ? `• Sec ${st.sectionName}` : ''}
-                        </span>
-                      </td>
-
-                      {/* Parent Details */}
-                      <td className="py-2.5 px-4 w-48">
-                        <div className="text-[#F3F4F6] font-medium text-xs truncate max-w-[160px]">{parentName}</div>
-                        <div className="font-mono text-[10px] text-[#9CA3AF] flex items-center gap-1 mt-0.5 tabular-nums">
-                          <Phone className="w-3 h-3 text-[#9CA3AF] shrink-0" />
-                          <span>{parentPhone}</span>
+                    <td>
+                      <div className="student-name-line">
+                        <div>
+                          <button className="record-name" title="View Profile"
+                            onClick={() => navigate(`${basePath}/students/${st.id}`)}>{st.fullName}</button>
+                          <small>{st.registrationNumber}{st.admissionNumber && st.admissionNumber !== st.registrationNumber ? ' · ' + st.admissionNumber : ''}</small>
                         </div>
-                      </td>
-
-                      {/* Attendance */}
-                      <td className="py-2.5 px-4 text-center w-28 whitespace-nowrap">
-                        <span className={`inline-block px-2 py-0.5 rounded text-[11px] font-mono font-medium border ${
-                          (st.attendancePercentage || 100) >= 90 
-                            ? 'bg-emerald-950/40 text-[#22C55E] border-emerald-800/40' 
-                            : (st.attendancePercentage || 100) >= 75 
-                            ? 'bg-amber-950/40 text-[#F59E0B] border-amber-800/40' 
-                            : 'bg-red-950/40 text-[#EF4444] border-red-800/40'
-                        }`}>
-                          {st.attendancePercentage || 100}%
-                        </span>
-                      </td>
-
-                      {/* Fee Status */}
-                      <td className="py-2.5 px-4 text-right w-36 whitespace-nowrap">
-                        {balance === 0 ? (
-                          <span className="inline-block px-2 py-0.5 rounded text-[10px] font-medium bg-emerald-950/40 text-[#22C55E] border border-emerald-800/40">
-                            PAID IN FULL ✓
-                          </span>
-                        ) : (
-                          <span className="inline-block px-2 py-0.5 rounded text-[10px] font-mono font-medium bg-amber-950/40 text-[#F59E0B] border border-amber-800/40 tabular-nums">
-                            ₹{balance.toLocaleString('en-IN')} DUE
-                          </span>
-                        )}
-                      </td>
-
-                      {/* Action Icons */}
-                      <td className="py-2.5 px-4 text-center w-32 whitespace-nowrap">
-                        <div className="flex items-center justify-center gap-1">
-                          <button
-                            onClick={() => navigate(`${basePath}/students/${st.id}`)}
-                            title="View Profile"
-                            aria-label="View Profile"
-                            className="p-1.5 hover:bg-[#243244] rounded-md text-[#9CA3AF] hover:text-[#F3F4F6] transition-colors"
-                          >
-                            <Eye className="w-3.5 h-3.5" />
-                          </button>
+                        {paymentButton(st, balance)}
+                      </div>
+                    </td>
+                    <td>{st.className}{st.sectionName ? ' · ' + st.sectionName : ''}</td>
+                    <td>{parentName}<small>{parentPhone}</small></td>
+                    <td className="text-right">{st.attendancePercentage ?? 100}%</td>
+                    <td className="text-right whitespace-nowrap">
+                      {balance === 0 ? <span className="record-paid">Paid</span> :
+                        <span className="record-due">₹{balance.toLocaleString('en-IN')} due</span>}
+                    </td>
+                    <td>
+                      <div className="record-icons">
                           
                           <button
                             onClick={() => navigate(`${basePath}/students/${st.id}/edit`)}
@@ -590,15 +457,6 @@ export const StudentsListPage: React.FC = () => {
               )}
             </tbody>
           </table>
-
-          {/* Table Footer with Pluralization */}
-          <div className="p-3.5 bg-[#1F2937] border-t border-[#303B4D] flex items-center justify-between text-xs text-[#9CA3AF]">
-            <span>
-              Showing <strong className="text-[#F3F4F6] font-medium">{filteredStudents.length}</strong> of{' '}
-              <strong className="text-[#F3F4F6] font-medium">{totalCount}</strong>{' '}
-              {totalCount === 1 ? 'student' : 'students'}
-            </span>
-          </div>
         </div>
       </div>
 

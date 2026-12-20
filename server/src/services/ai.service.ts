@@ -1,9 +1,9 @@
 import { GoogleGenAI } from '@google/genai';
-import { env } from '../config/env';
+import { env, localOnly } from '../config/env';
 import { dbStore } from '../config/supabase';
 
 let aiClient: GoogleGenAI | null = null;
-if (env.GEMINI_API_KEY) {
+if (!localOnly && env.GEMINI_API_KEY) {
   try {
     aiClient = new GoogleGenAI({ apiKey: env.GEMINI_API_KEY });
   } catch (err) {
@@ -31,7 +31,14 @@ You must:
     const totalTeachers = dbStore.staffProfiles.filter(sp => (sp.school_id === schoolId || sp.schoolId === schoolId) && sp.status === 'active').length;
     
     const today = new Date().toISOString().split('T')[0];
-    const todayAttendance = dbStore.attendance.filter(a => (a.schoolId === schoolId || a.school_id === schoolId) && (a.attendanceDate === today || a.attendance_date === today));
+    const dailyMarks = dbStore.attendance.filter(a => (a.schoolId || a.school_id) === schoolId &&
+      (a.attendanceDate || a.attendance_date || a.date) === today);
+    const latest = new Map<string, any>();
+    for (const mark of dailyMarks) {
+      const id = mark.studentId || mark.student_id;
+      if (!latest.has(id) || mark.session === 'afternoon') latest.set(id, mark);
+    }
+    const todayAttendance = [...latest.values()];
     const presentCount = todayAttendance.filter(a => a.status === 'present' || a.status === 'late').length;
     const absentCount = todayAttendance.filter(a => a.status === 'absent').length;
 

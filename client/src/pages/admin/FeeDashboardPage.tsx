@@ -1,23 +1,11 @@
+import { inPreview } from '../../demo/session';
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { AnimatedNumber } from '../../components/AnimatedNumber';
 import api from '../../services/api';
 import { 
-  TrendingUp, 
-  AlertCircle, 
-  CreditCard, 
-  Receipt, 
-  Users, 
-  PieChart, 
-  CheckCircle2, 
-  Search, 
-  ArrowUpRight,
-  Layers,
-  Send,
-  MessageSquare,
-  Calendar,
-  Wallet
+  CreditCard, Receipt, CheckCircle2, Search, ArrowUpRight, Send, MessageSquare, ChevronDown,
 } from 'lucide-react';
 
 export const FeeDashboardPage: React.FC = () => {
@@ -65,7 +53,7 @@ export const FeeDashboardPage: React.FC = () => {
     setSendingSmsId(student.id);
     setStatusMsg('');
     try {
-      const message = `Dear ${student.fatherName || 'Parent'}, this is a reminder from School Administration regarding pending fee balance of Rs. ${student.balance.toLocaleString()} for ${student.fullName} (${student.className}-${student.sectionName}). Please clear the dues at your earliest convenience. Thank you.`;
+      const message = `Dear ${student.fatherName || 'Parent'}, this is a reminder from School Administration regarding pending fee balance of Rs. ${student.balance.toLocaleString('en-IN')} for ${student.fullName} (${student.className}-${student.sectionName}). Please clear the dues at your earliest convenience. Thank you.`;
       const res = await api.post('/sms/send', {
         recipient: student.fatherPhone,
         message,
@@ -74,7 +62,7 @@ export const FeeDashboardPage: React.FC = () => {
         category: 'fee_reminder'
       });
       if (res.data.success) {
-        setStatusMsg(`SMS fee reminder sent to ${student.fatherName} (${student.fatherPhone})`);
+        setStatusMsg(inPreview ? 'Fee reminder simulated. No SMS sent.' : `SMS fee reminder sent to ${student.fatherName} (${student.fatherPhone})`);
         setTimeout(() => setStatusMsg(''), 4000);
       }
     } catch (err: any) {
@@ -94,7 +82,7 @@ export const FeeDashboardPage: React.FC = () => {
       let sentCount = 0;
       for (const st of defaulters) {
         if (st.fatherPhone && st.fatherPhone !== 'N/A') {
-          const message = `Dear ${st.fatherName || 'Parent'}, fee reminder: Pending balance for ${st.fullName} (${st.className}) is Rs. ${st.balance.toLocaleString()}. Please remit payment at school office. Thank you.`;
+          const message = `Dear ${st.fatherName || 'Parent'}, fee reminder: Pending balance for ${st.fullName} (${st.className}) is Rs. ${st.balance.toLocaleString('en-IN')}. Please remit payment at school office. Thank you.`;
           await api.post('/sms/send', {
             recipient: st.fatherPhone,
             message,
@@ -105,7 +93,7 @@ export const FeeDashboardPage: React.FC = () => {
           sentCount++;
         }
       }
-      setStatusMsg(`Successfully dispatched ${sentCount} fee reminder SMS notifications to parents.`);
+      setStatusMsg(inPreview ? `Simulated ${sentCount} reminders. No SMS sent.` : `Successfully dispatched ${sentCount} fee reminder SMS notifications to parents.`);
       setTimeout(() => setStatusMsg(''), 5000);
     } catch (err) {
       console.error(err);
@@ -121,11 +109,6 @@ export const FeeDashboardPage: React.FC = () => {
     const matchesClass = selectedClassFilter ? st.className === selectedClassFilter : true;
     return matchesSearch && matchesClass;
   });
-
-  const getClassBadgeLabel = (name: string) => {
-    if (!name) return 'C';
-    return name.replace(/^Class\s+/i, '').trim() || name;
-  };
 
   const formatMethodName = (key: string) => {
     switch (key.toLowerCase()) {
@@ -150,21 +133,16 @@ export const FeeDashboardPage: React.FC = () => {
   const totalMethodAmount = methodEntries.reduce((sum, [_, data]: any) => sum + (data?.amount || 0), 0);
 
   return (
-    <div className="w-full max-w-7xl mx-auto space-y-6 text-[#F3F4F6]">
-      {/* 1. Page Header & Actions */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-        <div>
-          <h1 className="text-xl font-semibold text-[#F3F4F6] tracking-tight v-text-rise">Fee Dashboard</h1>
-          <p className="text-xs text-[#9CA3AF] mt-0.5 v-text-rise v-delay-1">Fee collection, outstanding balances and revenue analytics.</p>
-        </div>
-
+    <div className="records fee-overview">
+      <header className="record-head">
+        <h1>Fee <em>overview</em></h1>
         <div className="flex flex-wrap items-center gap-2.5 v-text-rise v-delay-2">
           <button
             onClick={() => navigate(`${basePath}/fees/structure`)}
             className="flex items-center gap-2 px-3.5 py-2 bg-[#1F2937] hover:bg-gray-700 text-[#F3F4F6] text-xs font-medium rounded-lg border border-[#303B4D] v-press"
           >
             <CreditCard className="w-3.5 h-3.5 text-[#9CA3AF]" />
-            <span>Fee Structures</span>
+            <span>Fee structure</span>
           </button>
 
           <button
@@ -172,10 +150,10 @@ export const FeeDashboardPage: React.FC = () => {
             className="flex items-center gap-2 px-3.5 py-2 bg-blue-600 hover:bg-blue-500 text-white text-xs font-medium rounded-lg v-press"
           >
             <Receipt className="w-3.5 h-3.5" />
-            <span>Record Fee Payment</span>
+            <span>Record payment</span>
           </button>
         </div>
-      </div>
+      </header>
 
       {statusMsg && (
         <div className="p-3 rounded-lg bg-[#1F2937] border border-[#303B4D] text-xs text-[#F3F4F6] flex items-center gap-2.5 v-alert-in">
@@ -184,138 +162,46 @@ export const FeeDashboardPage: React.FC = () => {
         </div>
       )}
 
-      {/* 2. Four Financial Summary Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        {/* Card 1: Total Revenue Collected */}
-        <div className="bg-[#1F2937] border border-[#303B4D] rounded-lg p-5 flex flex-col justify-between v-card-rise v-delay-1 v-card-hover">
-          <div>
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-medium text-[#9CA3AF]">Total Revenue Collected</span>
-              <Receipt className="w-4 h-4 text-[#9CA3AF]" />
+      <section className="fee-totals">
+        <dl>
+          {[
+            ['Collected', metrics?.totalCollected, `${metrics?.overallCollectionPercentage || 0}% of target`],
+            ['Outstanding', metrics?.totalOutstanding, `${metrics?.defaultersCount || 0} students`],
+            ['Fee target', metrics?.totalPackageDue, 'Net annual fees'],
+            ['Concessions', metrics?.totalConcessions, 'Discounts granted'],
+          ].map(([label, value, detail]) => (
+            <div key={label}>
+              <dt>{label}</dt>
+              <dd>{isLoading ? '…' : <AnimatedNumber value={value || 0} prefix="₹" />}</dd>
+              <dd>{detail}</dd>
             </div>
-            <div className="text-2xl font-semibold text-[#F3F4F6] tabular-nums mt-2">
-              {isLoading ? '...' : <AnimatedNumber value={metrics?.totalCollected || 0} prefix="₹ " />}
-            </div>
-          </div>
-          <div className="mt-3 text-xs text-[#9CA3AF] flex items-center justify-between">
-            <span className="text-[#22C55E] flex items-center gap-1 font-medium">
-              <TrendingUp className="w-3.5 h-3.5" />
-              {metrics?.overallCollectionPercentage || 0}% collected
-            </span>
-            <span>{metrics?.totalPaymentsCount || 0} transactions</span>
-          </div>
-        </div>
-
-        {/* Card 2: Outstanding Dues */}
-        <div className="bg-[#1F2937] border border-[#303B4D] rounded-lg p-5 flex flex-col justify-between v-card-rise v-delay-2 v-card-hover">
-          <div>
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-medium text-[#9CA3AF]">Outstanding Dues</span>
-              <AlertCircle className="w-4 h-4 text-[#EF4444]" />
-            </div>
-            <div className="text-2xl font-semibold text-[#EF4444] tabular-nums mt-2">
-              {isLoading ? '...' : <AnimatedNumber value={metrics?.totalOutstanding || 0} prefix="₹ " />}
-            </div>
-          </div>
-          <div className="mt-3 text-xs text-[#9CA3AF]">
-            {metrics?.defaultersCount || 0} students with pending fees
-          </div>
-        </div>
-
-        {/* Card 3: Total School Fee Target */}
-        <div className="bg-[#1F2937] border border-[#303B4D] rounded-lg p-5 flex flex-col justify-between v-card-rise v-delay-3 v-card-hover">
-          <div>
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-medium text-[#9CA3AF]">Total School Fee Target</span>
-              <PieChart className="w-4 h-4 text-[#9CA3AF]" />
-            </div>
-            <div className="text-2xl font-semibold text-[#F3F4F6] tabular-nums mt-2">
-              {isLoading ? '...' : <AnimatedNumber value={metrics?.totalPackageDue || 0} prefix="₹ " />}
-            </div>
-          </div>
-          <div className="mt-3 text-xs text-[#9CA3AF] flex items-center justify-between">
-            <span>Base: ₹ {(metrics?.totalBaseFee || 0).toLocaleString()}</span>
-            <span>Prev: ₹ {(metrics?.totalPreviousYearDue || 0).toLocaleString()}</span>
-          </div>
-        </div>
-
-        {/* Card 4: Fee Concessions Granted */}
-        <div className="bg-[#1F2937] border border-[#303B4D] rounded-lg p-5 flex flex-col justify-between v-card-rise v-delay-4 v-card-hover">
-          <div>
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-medium text-[#9CA3AF]">Total Concessions</span>
-              <Users className="w-4 h-4 text-[#9CA3AF]" />
-            </div>
-            <div className="text-2xl font-semibold text-[#F3F4F6] tabular-nums mt-2">
-              {isLoading ? '...' : <AnimatedNumber value={metrics?.totalConcessions || 0} prefix="₹ " />}
-            </div>
-          </div>
-          <div className="mt-3 text-xs text-[#9CA3AF]">
-            Approved scholarships & discounts
-          </div>
-        </div>
-      </div>
-
-      {/* 3. Today's Fee Collection Analysis */}
-      <div className="bg-[#1F2937] border border-[#303B4D] rounded-lg p-5 space-y-4">
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-[#303B4D] pb-3">
-          <div>
-            <h2 className="text-sm font-semibold text-[#F3F4F6] flex items-center gap-2">
-              <Calendar className="w-4 h-4 text-blue-400" />
-              <span>Today&apos;s Fee Collection Analysis</span>
-            </h2>
-            <p className="text-xs text-[#9CA3AF] mt-0.5">{todayFormattedDate}</p>
-          </div>
-
-          <button
-            onClick={() => navigate(`${basePath}/payments`)}
-            className="flex items-center gap-1.5 px-3 py-1.5 bg-blue-600 hover:bg-blue-500 text-white font-medium text-xs rounded-md transition-colors self-start sm:self-auto"
-          >
-            <Receipt className="w-3.5 h-3.5" />
-            <span>Record New Payment Today</span>
-          </button>
-        </div>
-
-        {/* 3 Today's Key Metrics */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-          <div className="p-3.5 rounded-lg bg-[#111827] border border-[#303B4D]">
-            <span className="text-xs font-medium text-[#9CA3AF] block">Today&apos;s Collection Total</span>
-            <div className="text-xl font-semibold text-[#22C55E] tabular-nums mt-1">
-              ₹ {(todaysAnalysis?.todaysTotal || 0).toLocaleString()}
-            </div>
-            <span className="text-[11px] text-[#9CA3AF] block mt-0.5">Sum of all receipts recorded today</span>
-          </div>
-
-          <div className="p-3.5 rounded-lg bg-[#111827] border border-[#303B4D]">
-            <span className="text-xs font-medium text-[#9CA3AF] block">Today&apos;s Receipts Issued</span>
-            <div className="text-xl font-semibold text-[#F3F4F6] tabular-nums mt-1">
-              {todaysAnalysis?.todaysCount || 0} Receipts
-            </div>
-            <span className="text-[11px] text-[#9CA3AF] block mt-0.5">Completed payment transactions</span>
-          </div>
-
-          <div className="p-3.5 rounded-lg bg-[#111827] border border-[#303B4D]">
-            <span className="text-xs font-medium text-[#9CA3AF] block">Today&apos;s Average Receipt</span>
-            <div className="text-xl font-semibold text-[#F3F4F6] tabular-nums mt-1">
-              ₹ {(todaysAnalysis?.todaysAvg || 0).toLocaleString()}
-            </div>
-            <span className="text-[11px] text-[#9CA3AF] block mt-0.5">Average transaction value</span>
-          </div>
-        </div>
-
-        {/* Today's Payment Activity Ledger */}
-        <div className="space-y-2 pt-2 border-t border-[#303B4D]">
-          <h3 className="text-xs font-medium text-[#9CA3AF] flex items-center gap-1.5">
-            <Wallet className="w-3.5 h-3.5 text-[#9CA3AF]" />
-            <span>Today&apos;s Payment Activity Ledger</span>
-          </h3>
-
+          ))}
+        </dl>
+        <details>
+          <summary>
+            <strong>Fee calculation</strong>
+            <span>Base fees, dues and concessions</span>
+            <ChevronDown size={16} />
+          </summary>
+          <dl className="fee-breakdown">
+            <div><dt>Base fees</dt><dd>₹{(metrics?.totalBaseFee || 0).toLocaleString('en-IN')}</dd></div>
+            <div><dt>Previous dues</dt><dd>₹{(metrics?.totalPreviousYearDue || 0).toLocaleString('en-IN')}</dd></div>
+            <div><dt>Concessions</dt><dd>−₹{(metrics?.totalConcessions || 0).toLocaleString('en-IN')}</dd></div>
+          </dl>
+        </details>
+        <details>
+          <summary>
+            <strong>Today’s receipts</strong>
+            <span>{todaysAnalysis?.todaysCount || 0} receipts · ₹{(todaysAnalysis?.todaysTotal || 0).toLocaleString('en-IN')}</span>
+            <ChevronDown size={16} />
+          </summary>
+          <p>{todayFormattedDate} · Average receipt ₹{(todaysAnalysis?.todaysAvg || 0).toLocaleString('en-IN')}</p>
           {!todaysAnalysis?.todaysTransactionsList || todaysAnalysis.todaysTransactionsList.length === 0 ? (
             <div className="p-4 bg-[#111827] border border-[#303B4D] rounded-lg text-center text-xs text-[#9CA3AF]">
-              No payments recorded today yet. Click &quot;Record New Payment Today&quot; to issue a receipt.
+              No payments recorded today.
             </div>
           ) : (
-            <div className="overflow-x-auto border border-[#303B4D] rounded-lg">
+            <div className="record-table overflow-x-auto">
               <table className="w-full text-left border-collapse text-xs">
                 <thead className="bg-[#243244] border-b border-[#303B4D] text-[#9CA3AF] text-xs font-medium">
                   <tr>
@@ -329,16 +215,16 @@ export const FeeDashboardPage: React.FC = () => {
                 <tbody className="divide-y divide-[#303B4D] bg-[#111827]">
                   {todaysAnalysis.todaysTransactionsList.map((tx: any) => (
                     <tr key={tx.id} className="hover:bg-gray-800/40 transition-colors">
-                      <td className="py-2.5 px-3 font-mono font-medium text-blue-400">{tx.receiptNumber}</td>
-                      <td className="py-2.5 px-3 font-medium text-[#F3F4F6]">{tx.studentName}</td>
-                      <td className="py-2.5 px-3 text-[#9CA3AF]">{tx.className}</td>
-                      <td className="py-2.5 px-3">
+                      <td data-label="Receipt" className="py-2.5 px-3 font-mono font-medium text-blue-400">{tx.receiptNumber}</td>
+                      <td data-label="Student" className="py-2.5 px-3 font-medium text-[#F3F4F6]">{tx.studentName}</td>
+                      <td data-label="Class" className="py-2.5 px-3 text-[#9CA3AF]">{tx.className}</td>
+                      <td data-label="Method" className="py-2.5 px-3">
                         <span className="inline-block px-2 py-0.5 bg-[#1F2937] text-[#9CA3AF] border border-[#303B4D] rounded text-[11px] font-medium capitalize">
                           {formatMethodName(tx.paymentMethod || 'cash')}
                         </span>
                       </td>
-                      <td className="py-2.5 px-3 text-right font-mono font-semibold text-[#22C55E]">
-                        ₹ {tx.amount.toLocaleString()}
+                      <td data-label="Amount" className="py-2.5 px-3 text-right font-mono font-semibold text-[#22C55E]">
+                        ₹ {tx.amount.toLocaleString('en-IN')}
                       </td>
                     </tr>
                   ))}
@@ -346,98 +232,61 @@ export const FeeDashboardPage: React.FC = () => {
               </table>
             </div>
           )}
-        </div>
-      </div>
-
-      {/* 4. Payment Method Distribution */}
-      <div className="bg-[#1F2937] border border-[#303B4D] rounded-lg p-5 space-y-4">
-        <div className="flex items-center justify-between border-b border-[#303B4D] pb-3">
-          <div className="flex items-center gap-2">
-            <Receipt className="w-4 h-4 text-blue-400" />
-            <h3 className="font-semibold text-sm text-[#F3F4F6]">Payment Method Distribution</h3>
-          </div>
-          {totalMethodAmount > 0 && (
-            <span className="text-xs text-[#9CA3AF]">Total Collection: ₹ {totalMethodAmount.toLocaleString()}</span>
-          )}
-        </div>
-
-        {methodEntries.length === 0 || totalMethodAmount === 0 ? (
-          <div className="p-8 text-center bg-[#111827] border border-[#303B4D] rounded-lg">
-            <Receipt className="w-6 h-6 mx-auto text-[#9CA3AF] mb-2" />
-            <p className="text-xs font-medium text-[#F3F4F6]">No payment method distribution data available</p>
-            <p className="text-[11px] text-[#9CA3AF] mt-0.5">Recorded transaction channels will automatically appear here.</p>
-          </div>
-        ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-            {methodEntries.map(([method, data]: any) => {
-              const amount = data?.amount || 0;
-              const count = data?.count || 0;
-              const pct = totalMethodAmount > 0 ? Math.round((amount / totalMethodAmount) * 100) : 0;
-
-              return (
-                <div key={method} className="p-3.5 rounded-lg bg-[#111827] border border-[#303B4D] flex flex-col justify-between">
-                  <div className="flex items-center justify-between">
-                    <span className="text-xs font-medium text-[#9CA3AF]">{formatMethodName(method)}</span>
-                    <span className="text-[11px] text-[#9CA3AF]">{count} transaction{count === 1 ? '' : 's'}</span>
-                  </div>
-                  <div className="mt-2 flex items-baseline justify-between">
-                    <span className="font-semibold text-lg text-[#F3F4F6] font-mono">₹ {amount.toLocaleString()}</span>
-                    <span className="text-xs font-medium text-blue-400">{pct}%</span>
-                  </div>
-                  <div className="w-full bg-[#1F2937] h-1.5 rounded-full overflow-hidden border border-[#303B4D] mt-2.5">
-                    <div className="bg-blue-600 h-full rounded-full transition-all duration-300" style={{ width: `${pct}%` }} />
-                  </div>
+        </details>
+        <details>
+          <summary>
+            <strong>Payment methods</strong><span>{metrics?.totalPaymentsCount || 0} transactions</span>
+            <ChevronDown size={16} />
+          </summary>
+          {totalMethodAmount ? (
+            <dl className="fee-methods">
+              {methodEntries.map(([method, data]: any) => (
+                <div key={method}>
+                  <dt>{formatMethodName(method)} · {data.count} payments</dt>
+                  <dd>₹{data.amount.toLocaleString('en-IN')}</dd>
+                  <dd>{Math.round(data.amount / totalMethodAmount * 100)}%</dd>
                 </div>
-              );
-            })}
-          </div>
-        )}
-      </div>
+              ))}
+            </dl>
+          ) : <p>No payments recorded yet.</p>}
+        </details>
+      </section>
 
-      {/* 5. Class-Wise Fee Collection */}
-      <div className="bg-[#1F2937] rounded-lg border border-[#303B4D] p-5 space-y-4">
-        <div className="border-b border-[#303B4D] pb-3">
-          <h3 className="font-semibold text-sm text-[#F3F4F6] flex items-center gap-2">
-            <Layers className="w-4 h-4 text-blue-400" />
-            <span>Class-Wise Fee Collection</span>
-          </h3>
-          <p className="text-xs text-[#9CA3AF] mt-0.5">Breakdown of fees collected versus outstanding balances per academic grade.</p>
-        </div>
-
-        <div className="overflow-x-auto border border-[#303B4D] rounded-lg">
+      <section className="record-table fee-classes">
+        <h2>Collections by class</h2>
+        <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse text-xs">
             <thead className="bg-[#243244] border-b border-[#303B4D] text-[#9CA3AF] font-medium text-xs">
               <tr>
                 <th className="py-2.5 px-3.5">Class</th>
                 <th className="py-2.5 px-3.5 text-center">Students</th>
-                <th className="py-2.5 px-3.5 w-48">Collection Progress</th>
+                <th className="w-48">Progress</th>
                 <th className="py-2.5 px-3.5 text-right">Collected</th>
                 <th className="py-2.5 px-3.5 text-right">Outstanding</th>
-                <th className="py-2.5 px-3.5 text-center">Pending</th>
-                <th className="py-2.5 px-3.5 text-right">Action</th>
+                <th className="text-right">Students with dues</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-[#303B4D] bg-[#111827]">
               {isLoading ? (
                 <tr>
-                  <td colSpan={7} className="py-8 text-center text-xs text-[#9CA3AF]">Loading class-wise breakdown...</td>
+                  <td colSpan={6} className="py-8 text-center text-xs text-[#9CA3AF]">Loading class-wise breakdown...</td>
                 </tr>
               ) : classBreakdown.length === 0 ? (
                 <tr>
-                  <td colSpan={7} className="py-8 text-center text-xs text-[#9CA3AF]">No class fee data available.</td>
+                  <td colSpan={6} className="py-8 text-center text-xs text-[#9CA3AF]">No class fee data available.</td>
                 </tr>
               ) : (
                 classBreakdown.map((cb) => (
                   <tr key={cb.classId} className="hover:bg-gray-800/40 transition-colors">
-                    <td className="py-2.5 px-3.5 font-medium text-[#F3F4F6]">
+                    <td data-label="Class" className="py-2.5 px-3.5 font-medium text-[#F3F4F6]">
                       {cb.className}
                     </td>
 
-                    <td className="py-2.5 px-3.5 text-center text-[#9CA3AF] tabular-nums">
+                    <td data-label="Students" className="py-2.5 px-3.5 text-center text-[#9CA3AF] tabular-nums">
                       {cb.studentCount}
                     </td>
 
-                    <td className="py-2.5 px-3.5">
+                    <td data-label="Progress" className="py-2.5 px-3.5">
                       <div className="flex items-center gap-2.5">
                         <div className="flex-1 h-1.5 bg-[#1F2937] rounded-full overflow-hidden border border-[#303B4D]">
                           <div
@@ -445,31 +294,21 @@ export const FeeDashboardPage: React.FC = () => {
                             style={{ width: `${Math.min(100, cb.collectionPercentage)}%` }}
                           />
                         </div>
-                        <span className={`px-2 py-0.5 rounded text-[11px] font-medium tabular-nums shrink-0 ${
-                          cb.collectionPercentage >= 80
-                            ? 'bg-emerald-950/40 text-[#22C55E] border border-emerald-800/40'
-                            : cb.collectionPercentage >= 50
-                            ? 'bg-amber-950/40 text-[#F59E0B] border border-amber-800/40'
-                            : 'bg-red-950/40 text-[#EF4444] border border-red-800/40'
-                        }`}>
+                        <span className="text-xs">
                           {cb.collectionPercentage}%
                         </span>
                       </div>
                     </td>
 
-                    <td className="py-2.5 px-3.5 text-right font-semibold text-[#22C55E] tabular-nums">
-                      ₹ {cb.totalPaid.toLocaleString()}
+                    <td data-label="Collected" className="text-right">
+                      ₹ {cb.totalPaid.toLocaleString('en-IN')}
                     </td>
 
-                    <td className="py-2.5 px-3.5 text-right font-semibold text-[#EF4444] tabular-nums">
-                      ₹ {cb.totalOutstanding.toLocaleString()}
+                    <td data-label="Outstanding" className="text-right">
+                      ₹ {cb.totalOutstanding.toLocaleString('en-IN')}
                     </td>
 
-                    <td className="py-2.5 px-3.5 text-center font-medium text-[#F3F4F6] tabular-nums">
-                      {cb.defaultersCount}
-                    </td>
-
-                    <td className="py-2.5 px-3.5 text-right">
+                    <td data-label="Pending" className="py-2.5 px-3.5 text-right">
                       <button
                         onClick={() => {
                           setSelectedClassFilter(cb.className);
@@ -478,7 +317,7 @@ export const FeeDashboardPage: React.FC = () => {
                         }}
                         className="text-xs font-medium text-blue-400 hover:text-blue-300 inline-flex items-center gap-1 transition-colors"
                       >
-                        <span>View Pending Fees</span>
+                        <span>{cb.defaultersCount} pending</span>
                         <ArrowUpRight className="w-3 h-3" />
                       </button>
                     </td>
@@ -488,50 +327,41 @@ export const FeeDashboardPage: React.FC = () => {
             </tbody>
           </table>
         </div>
-      </div>
+      </section>
 
-      {/* 6. Pending Fee Balances */}
-      <div id="defaulters-section" className="bg-[#1F2937] rounded-lg border border-[#303B4D] space-y-4 p-5">
-        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 border-b border-[#303B4D] pb-3">
-          <div>
-            <h3 className="font-semibold text-sm text-[#F3F4F6] flex items-center gap-2">
-              <AlertCircle className="w-4 h-4 text-amber-400" />
-              <span>Pending Fee Balances ({filteredDefaulters.length})</span>
-            </h3>
-            <p className="text-xs text-[#9CA3AF] mt-0.5">Students with outstanding fee balances requiring parent payment reminder notifications.</p>
-          </div>
-
+      <section id="defaulters-section" className="record-table fee-dues">
+        <div className="record-head">
+          <h2>Pending fees <small>{filteredDefaulters.length}</small></h2>
           <button
             onClick={handleSendBulkReminder}
             disabled={bulkSmsLoading || defaulters.length === 0}
             className="flex items-center gap-2 px-3.5 py-2 bg-blue-600 hover:bg-blue-500 disabled:opacity-50 text-white font-medium text-xs rounded-lg transition-colors shrink-0"
           >
             <Send className="w-3.5 h-3.5" />
-            <span>{bulkSmsLoading ? "Sending SMS Reminders..." : "Send Bulk Fee SMS"}</span>
+            <span>{bulkSmsLoading ? "Sending…" : `SMS all ${defaulters.length} parents`}</span>
           </button>
         </div>
 
         {/* Filter Controls */}
-        <div className="flex flex-col sm:flex-row items-center justify-between gap-3 bg-[#111827] p-2.5 rounded-lg border border-[#303B4D]">
+        <div className="record-tools">
           <div className="relative w-full sm:w-72">
             <Search className="w-3.5 h-3.5 text-[#9CA3AF] absolute left-3 top-2.5" />
             <input
               type="text"
               value={searchDefaulter}
               onChange={(e) => setSearchDefaulter(e.target.value)}
-              placeholder="Search student, Reg No, or parent..."
+              aria-label="Search pending fees" placeholder="Name, registration or parent"
               className="w-full bg-[#1F2937] border border-[#303B4D] rounded-md pl-8 pr-3 py-1.5 text-xs text-[#F3F4F6] placeholder-[#9CA3AF] focus:border-blue-500 focus:outline-none"
             />
           </div>
 
           <div className="flex items-center gap-2 w-full sm:w-auto">
-            <span className="text-xs text-[#9CA3AF]">Class:</span>
             <select
-              value={selectedClassFilter}
+              aria-label="Filter balances by class" value={selectedClassFilter}
               onChange={(e) => setSelectedClassFilter(e.target.value)}
               className="bg-[#1F2937] border border-[#303B4D] text-xs text-[#F3F4F6] rounded-md px-3 py-1.5 focus:border-blue-500 focus:outline-none cursor-pointer"
             >
-              <option value="">All Classes with Pending Fees</option>
+              <option value="">All classes</option>
               {classBreakdown.map(c => (
                 <option key={c.classId} value={c.className}>{c.className}</option>
               ))}
@@ -540,28 +370,27 @@ export const FeeDashboardPage: React.FC = () => {
         </div>
 
         {/* Defaulters Table */}
-        <div className="overflow-x-auto border border-[#303B4D] rounded-lg">
+        <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse text-xs">
             <thead className="bg-[#243244] border-b border-[#303B4D] text-[#9CA3AF] font-medium text-xs">
               <tr>
-                <th className="py-2.5 px-3">Reg No</th>
-                <th className="py-2.5 px-3">Student Name</th>
-                <th className="py-2.5 px-3">Class & Section</th>
-                <th className="py-2.5 px-3">Parent / Contact</th>
-                <th className="py-2.5 px-3 text-right">Total Package</th>
-                <th className="py-2.5 px-3 text-right">Amount Paid</th>
-                <th className="py-2.5 px-3 text-right">Pending Balance</th>
-                <th className="py-2.5 px-3 text-center">SMS Reminder Action</th>
+                <th>Student</th>
+                <th>Class</th>
+                <th>Parent</th>
+                <th className="text-right">Total</th>
+                <th className="text-right">Paid</th>
+                <th className="text-right">Due</th>
+                <th className="text-center">SMS</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-[#303B4D] bg-[#111827]">
               {isLoading ? (
                 <tr>
-                  <td colSpan={8} className="py-8 text-center text-xs text-[#9CA3AF]">Loading fee records...</td>
+                  <td colSpan={7} className="py-8 text-center text-xs text-[#9CA3AF]">Loading fee records...</td>
                 </tr>
               ) : filteredDefaulters.length === 0 ? (
                 <tr>
-                  <td colSpan={8} className="py-10 text-center">
+                  <td colSpan={7} className="py-10 text-center">
                     <CheckCircle2 className="w-6 h-6 mx-auto text-[#22C55E] mb-2" />
                     <p className="text-xs font-medium text-[#F3F4F6]">No pending fee records found.</p>
                     <p className="text-[11px] text-[#9CA3AF] mt-0.5">
@@ -574,26 +403,20 @@ export const FeeDashboardPage: React.FC = () => {
               ) : (
                 filteredDefaulters.map((st) => (
                   <tr key={st.id} className="hover:bg-gray-800/40 transition-colors">
-                    <td className="py-2.5 px-3 font-mono font-medium text-blue-400">{st.registrationNumber}</td>
-                    <td className="py-2.5 px-3 font-medium text-[#F3F4F6]">{st.fullName}</td>
-                    <td className="py-2.5 px-3 text-[#9CA3AF]">{st.className} - {st.sectionName}</td>
-                    <td className="py-2.5 px-3 text-[#9CA3AF]">
-                      <div>
-                        <p className="font-medium text-[#F3F4F6]">{st.fatherName}</p>
-                        <p className="text-[10px] font-mono text-[#9CA3AF]">{st.fatherPhone}</p>
-                      </div>
-                    </td>
-                    <td className="py-2.5 px-3 text-right font-mono text-[#9CA3AF]">₹ {st.totalDue.toLocaleString()}</td>
-                    <td className="py-2.5 px-3 text-right font-mono font-medium text-[#22C55E]">₹ {st.amountPaid.toLocaleString()}</td>
-                    <td className="py-2.5 px-3 text-right font-mono font-semibold text-[#EF4444]">₹ {st.balance.toLocaleString()}</td>
-                    <td className="py-2.5 px-3 text-center">
+                    <td data-label="Student"><strong>{st.fullName}</strong><small>{st.registrationNumber}</small></td>
+                    <td data-label="Class">{st.className} {st.sectionName}</td>
+                    <td data-label="Parent">{st.fatherName}<small>{st.fatherPhone}</small></td>
+                    <td data-label="Total" className="text-right">₹{st.totalDue.toLocaleString('en-IN')}</td>
+                    <td data-label="Paid" className="text-right">₹{st.amountPaid.toLocaleString('en-IN')}</td>
+                    <td data-label="Due" className="text-right record-due">₹{st.balance.toLocaleString('en-IN')}</td>
+                    <td data-label="Reminder" className="py-2.5 px-3 text-center">
                       <button
                         onClick={() => handleSendSingleReminder(st)}
                         disabled={sendingSmsId === st.id}
                         className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-[#1F2937] hover:bg-gray-700 text-blue-400 font-medium text-xs rounded-md border border-[#303B4D] transition-colors"
                       >
                         <MessageSquare className="w-3 h-3 text-blue-400" />
-                        <span>{sendingSmsId === st.id ? "Sending..." : "Send Reminder"}</span>
+                        <span>{sendingSmsId === st.id ? 'Sending…' : 'Remind'}</span>
                       </button>
                     </td>
                   </tr>
@@ -602,7 +425,7 @@ export const FeeDashboardPage: React.FC = () => {
             </tbody>
           </table>
         </div>
-      </div>
+      </section>
     </div>
   );
 };

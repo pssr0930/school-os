@@ -120,8 +120,7 @@ export const EditStudentPage: React.FC = () => {
   return (
     <div className="space-y-5 max-w-4xl mx-auto text-[#F3F4F6]">
       <PageHeader
-        title={`Edit Complete Profile: ${formData.fullName}`}
-        subtitle="Update student details, academic placement, parent contacts, and address records."
+        title={`Edit ${formData.fullName}`}
         action={
           <button
             onClick={() => navigate(`${basePath}/students/${studentId}`)}
@@ -151,7 +150,7 @@ export const EditStudentPage: React.FC = () => {
         <div className="bg-[#1F2937] rounded-lg border border-[#303B4D] p-5 space-y-4">
           <h3 className="text-xs font-semibold text-[#F3F4F6] uppercase tracking-wider flex items-center gap-2 border-b border-[#303B4D] pb-3">
             <User className="w-4 h-4 text-blue-400" />
-            <span>1. Student Personal Details</span>
+            <span>Student details</span>
           </h3>
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
@@ -224,7 +223,7 @@ export const EditStudentPage: React.FC = () => {
         <div className="bg-[#1F2937] rounded-lg border border-[#303B4D] p-5 space-y-4">
           <h3 className="text-xs font-semibold text-[#F3F4F6] uppercase tracking-wider flex items-center gap-2 border-b border-[#303B4D] pb-3">
             <GraduationCap className="w-4 h-4 text-purple-400" />
-            <span>2. Academic Placement & Enrolment Status</span>
+            <span>Class and enrolment</span>
           </h3>
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
@@ -276,7 +275,7 @@ export const EditStudentPage: React.FC = () => {
         <div className="bg-[#1F2937] rounded-lg border border-[#303B4D] p-5 space-y-4">
           <h3 className="text-xs font-semibold text-[#F3F4F6] uppercase tracking-wider flex items-center gap-2 border-b border-[#303B4D] pb-3">
             <Users className="w-4 h-4 text-emerald-400" />
-            <span>3. Parent & Guardian Profile</span>
+            <span>Parent or guardian</span>
           </h3>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
@@ -295,7 +294,7 @@ export const EditStudentPage: React.FC = () => {
               <input
                 value={formData.fatherPhone}
                 onChange={(e) => setFormData({ ...formData, fatherPhone: e.target.value })}
-                placeholder="+91 9876543210"
+                placeholder="10-digit phone number"
                 className="w-full h-9 bg-[#243244] border border-[#303B4D] rounded-lg px-3 text-xs font-mono text-[#F3F4F6] placeholder-[#9CA3AF] focus:border-blue-500 focus:outline-none"
               />
             </div>
@@ -315,7 +314,7 @@ export const EditStudentPage: React.FC = () => {
               <input
                 value={formData.motherPhone}
                 onChange={(e) => setFormData({ ...formData, motherPhone: e.target.value })}
-                placeholder="+91 9876543210"
+                placeholder="10-digit phone number"
                 className="w-full h-9 bg-[#243244] border border-[#303B4D] rounded-lg px-3 text-xs font-mono text-[#F3F4F6] placeholder-[#9CA3AF] focus:border-blue-500 focus:outline-none"
               />
             </div>
@@ -359,7 +358,7 @@ export const EditStudentPage: React.FC = () => {
         <div className="bg-[#1F2937] rounded-lg border border-[#303B4D] p-5 space-y-4">
           <h3 className="text-xs font-semibold text-[#F3F4F6] uppercase tracking-wider flex items-center gap-2 border-b border-[#303B4D] pb-3">
             <MapPin className="w-4 h-4 text-amber-400" />
-            <span>4. Residential Address</span>
+            <span>Home address</span>
           </h3>
 
           <div className="space-y-3.5">
@@ -419,7 +418,7 @@ export const EditStudentPage: React.FC = () => {
           className="w-full py-2.5 bg-blue-600 hover:bg-blue-500 text-white font-medium text-xs rounded-lg transition-colors flex items-center justify-center gap-2"
         >
           <Save className="w-4 h-4" />
-          <span>{isSaving ? 'Saving Complete Student Profile...' : 'Save Complete Student Profile'}</span>
+          <span>{isSaving ? 'Saving…' : 'Save changes'}</span>
         </button>
       </form>
     </div>

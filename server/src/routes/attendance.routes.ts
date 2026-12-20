@@ -18,22 +18,28 @@ router.get('/class', requireAuth, requirePermission('attendance.view'), (req, re
     return res.status(400).json({ success: false, message: 'classId query parameter is required' });
   }
 
-  const list = AttendanceService.getAttendanceByClass(schoolId, classId, sectionId, date);
+  const session = req.query.session ?? 'morning';
+  if (session !== 'morning' && session !== 'afternoon') {
+    return res.status(400).json({ success: false, message: 'Invalid attendance session' });
+  }
+  const list = AttendanceService.getAttendanceByClass(schoolId, classId, sectionId, date, session);
   res.json({ success: true, count: list.length, data: list });
 });
 
 // POST /api/attendance
-router.post('/', requireAuth, requirePermission('attendance.mark'), validateBody(markAttendanceSchema), async (req, res) => {
-  const { classId, sectionId, attendanceDate, records } = req.body;
-  const result = await AttendanceService.markAttendance(req.schoolId!, req.user!.userId, classId, sectionId, attendanceDate, records);
-  res.json({ success: true, message: 'Attendance marked successfully', data: result });
+router.post('/', requireAuth, requirePermission('attendance.mark'), validateBody(markAttendanceSchema), async (req, res, next) => {
+  try {
+    const { classId, sectionId, attendanceDate, records, session } = req.body;
+    const result = await AttendanceService.markAttendance(req.schoolId!, req.user!.userId, classId, sectionId, attendanceDate, records, session);
+    res.json({ success: true, message: 'Attendance marked successfully', data: result });
+  } catch (error) { next(error); }
 });
 
 // POST /api/attendance/send-absence-notifications
 router.post('/send-absence-notifications', requireAuth, requirePermission('sms.send'), validateBody(triggerAbsenceSmsSchema), async (req, res, next) => {
   try {
     const { attendanceDate } = req.body;
-    const result = await AttendanceService.sendAbsenceNotifications(req.schoolId!, attendanceDate);
+    const result = await AttendanceService.sendAbsenceNotifications(req.schoolId!, attendanceDate, req.body.session);
     res.json({ success: true, message: `Absence notification process completed (${result.count} SMS sent)`, data: result });
   } catch (err) {
     next(err);

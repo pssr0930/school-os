@@ -32,33 +32,24 @@ router.get('/public-info', (req, res) => {
       )
     : null;
 
-  if (!school) {
-    school = dbStore.schools[0] || {
-      name: 'Murthy High School',
-      schoolCode: 'MHS',
-      logoUrl: '/pssr-logo.png',
-      address: 'Sarpavaram police station road, near SRMT mall, Kakinada',
-      phone: '9121454554',
-      email: 'pssr0930@gmail.com'
-    };
-  }
+  if (!school && !code) school = dbStore.schools[0];
+  if (!school) return res.status(404).json({ success: false, message: 'School not found.' });
 
   const motto = (school as any).motto || 'Empowering Minds, Shaping Futures & Inspiring Leaders';
-  const rawLogo = school.logoUrl || (school as any).logo_url || '/pssr-logo.png';
-  const logo = rawLogo.includes('murthy-school-website.vercel.app') ? '/pssr-logo.png' : rawLogo;
+  const logo = school.logoUrl || (school as any).logo_url || '/pssr-logo.png';
 
   res.json({
     success: true,
     school: {
       id: school.id || 'default',
-      name: school.name || 'Murthy High School',
-      schoolCode: school.schoolCode || (school as any).school_code || 'MHS',
+      name: school.name || '',
+      schoolCode: school.schoolCode || (school as any).school_code || '',
       motto: motto,
       logoUrl: logo,
-      address: school.address || 'Sarpavaram police station road, near SRMT mall, Kakinada',
-      city: school.city || 'Kakinada',
-      phone: school.phone || '9121454554',
-      email: school.email || 'pssr0930@gmail.com'
+      address: school.address || '',
+      city: school.city || '',
+      phone: school.phone || '',
+      email: school.email || ''
     }
   });
 });
@@ -66,31 +57,10 @@ router.get('/public-info', (req, res) => {
 // GET /api/schools/lookup/:code (Validates and retrieves school by school code)
 router.get('/lookup/:code', (req, res) => {
   const code = (req.params.code || '').trim().toUpperCase();
-  let school = dbStore.schools.find(s => 
+  const school = dbStore.schools.find(s =>
     (s.schoolCode || (s as any).school_code || '').toUpperCase() === code ||
     (s.name || '').toUpperCase().includes(code)
   );
-
-  // Fallback for default demo school MHS when database is initializing or recovering
-  if (!school && (code === 'MHS' || code.includes('MURTHY') || dbStore.schools.length === 0)) {
-    console.warn(`⚠️ [School Routes Warning] School code "${code}" lookup fallback used for default institution.`);
-    school = dbStore.schools.find(s => (s.schoolCode || (s as any).school_code) === 'MHS') || {
-      id: 'ec18034a-1640-4e97-a5c2-097a36152a8b',
-      name: 'Murthy High School',
-      schoolCode: 'MHS',
-      school_code: 'MHS',
-      motto: 'Empowering Minds, Shaping Futures & Inspiring Leaders',
-      logoUrl: '/pssr-logo.png',
-      logo_url: '/pssr-logo.png',
-      address: 'Sarpavaram police station road, near SRMT mall',
-      city: 'kakinada',
-      phone: '9121454554',
-      email: 'pssr0930@gmail.com'
-    };
-    if (!dbStore.schools.some(s => (s.schoolCode || (s as any).school_code) === 'MHS')) {
-      dbStore.schools.push(school);
-    }
-  }
 
   if (!school) {
     return res.status(404).json({
@@ -100,8 +70,7 @@ router.get('/lookup/:code', (req, res) => {
   }
 
   const motto = (school as any).motto || 'Empowering Minds, Shaping Futures & Inspiring Leaders';
-  const rawLogo = school.logoUrl || (school as any).logo_url || '/pssr-logo.png';
-  const logo = rawLogo.includes('murthy-school-website.vercel.app') ? '/pssr-logo.png' : rawLogo;
+  const logo = school.logoUrl || (school as any).logo_url || '/pssr-logo.png';
 
   res.json({
     success: true,
@@ -121,20 +90,11 @@ router.get('/lookup/:code', (req, res) => {
 
 // GET /api/schools/public-list (Lightweight list of registered schools for portal discovery)
 router.get('/public-list', (req, res) => {
-  if (!dbStore.schools || dbStore.schools.length === 0) {
-    console.warn('⚠️ [School Routes Warning] dbStore.schools is empty. /api/schools/public-list returning fallback demo school MHS.');
-  }
-  const list = (dbStore.schools.length > 0 ? dbStore.schools : [{
-    id: '8f3b4c10-91a2-4d5e-8b1c-3f5a7b9c1d2e',
-    name: 'Murthy High School',
-    schoolCode: 'MHS',
-    city: 'Kakinada',
-    logoUrl: '/pssr-logo.png'
-  }]).map(s => ({
+  const list = dbStore.schools.map(s => ({
     id: s.id,
     name: s.name,
-    schoolCode: s.schoolCode || (s as any).school_code || 'MHS',
-    city: s.city || 'Kakinada',
+    schoolCode: s.schoolCode || (s as any).school_code || '',
+    city: s.city || '',
     logoUrl: s.logoUrl || (s as any).logo_url || '/pssr-logo.png'
   }));
 
@@ -143,14 +103,14 @@ router.get('/public-list', (req, res) => {
 
 // GET /api/schools/current
 router.get('/current', requireAuth, (req, res) => {
-  const school = dbStore.schools.find(s => s.id === req.schoolId) || dbStore.schools[0];
+  const school = dbStore.schools.find(s => s.id === req.schoolId);
   if (!school) {
     return res.status(404).json({ success: false, message: 'School not found' });
   }
 
   const normalizedSchool = {
     ...school,
-    schoolCode: school.schoolCode || school.school_code || 'MHS',
+    schoolCode: school.schoolCode || school.school_code || '',
     logoUrl: school.logoUrl || school.logo_url || '',
     logo_url: school.logoUrl || school.logo_url || '',
     attendanceCutoffTime: school.attendanceCutoffTime || school.attendance_cutoff_time || '10:30',
@@ -163,12 +123,12 @@ router.get('/current', requireAuth, (req, res) => {
 
 // PATCH /api/schools/current
 router.patch('/current', requireAuth, async (req, res) => {
-  const schoolId = req.schoolId || dbStore.schools[0]?.id;
-  let idx = dbStore.schools.findIndex(s => s.id === schoolId);
-  
-  if (idx === -1 && dbStore.schools.length > 0) {
-    idx = 0;
+  if (req.user?.role !== 'admin') {
+    return res.status(403).json({ success: false, message: 'Forbidden: Only administrators can update school settings.' });
   }
+
+  const schoolId = req.schoolId;
+  const idx = schoolId ? dbStore.schools.findIndex(s => s.id === schoolId) : -1;
 
   if (idx !== -1) {
     const updatedLogo = req.body.logoUrl !== undefined ? req.body.logoUrl : (req.body.logo_url !== undefined ? req.body.logo_url : (dbStore.schools[idx].logoUrl || dbStore.schools[idx].logo_url || ''));
