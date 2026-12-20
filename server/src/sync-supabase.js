@@ -6,10 +6,10 @@ const crypto = require('crypto');
 require('dotenv').config({ path: path.resolve(__dirname, '../../.env') });
 require('dotenv').config();
 
-const url = process.env.SUPABASE_URL || 'https://nzfasftoimnfnuvakwdc.supabase.co';
+const url = process.env.SUPABASE_URL;
 const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
 
-if (!serviceKey) {
+if (!url || !serviceKey) {
   console.error('SUPABASE_SERVICE_ROLE_KEY is required in .env');
   process.exit(1);
 }
@@ -49,15 +49,15 @@ async function runSync() {
     const schoolUuid = toUuid(s.id);
     const schoolRow = {
       id: schoolUuid,
-      name: s.name || 'Murthy High School',
-      school_code: s.schoolCode || s.school_code || 'MHS',
+      name: s.name || '',
+      school_code: s.schoolCode || s.school_code || 'DEMO',
       registration_prefix: s.registrationPrefix || s.registration_prefix || 'REG',
-      address: s.address || 'Sarpavaram police station road',
-      city: s.city || 'Kakinada',
-      state: s.state || 'Andhra Pradesh',
-      postal_code: s.postalCode || s.postal_code || '533001',
-      phone: s.phone || '9121454554',
-      email: s.email || 'pssr0930@gmail.com',
+      address: s.address || '',
+      city: s.city || '',
+      state: s.state || '',
+      postal_code: s.postalCode || s.postal_code || '',
+      phone: s.phone || '',
+      email: s.email || '',
       logo_url: s.logoUrl || s.logo_url || ''
     };
     const { error } = await supabase.from('schools').upsert([schoolRow]);
@@ -153,9 +153,9 @@ async function runSync() {
       admission_date: st.admissionDate || st.admission_date || '2026-08-09',
       status: st.status || 'active',
       student_aadhaar: st.studentAadhaar || st.student_aadhaar || '',
-      address: st.address || 'Sarpavaram police station road',
-      city: st.city || 'Kakinada',
-      postal_code: st.postalCode || st.postal_code || '533001'
+      address: st.address || '',
+      city: st.city || '',
+      postal_code: st.postalCode || st.postal_code || ''
     };
     const { error } = await supabase.from('students').upsert([stRow]);
     if (error) console.warn('Student Upsert Note:', error.message);
@@ -240,7 +240,8 @@ async function runSync() {
       id: toUuid(att.id),
       school_id: toUuid(att.schoolId || att.school_id),
       student_id: toUuid(att.studentId || att.student_id),
-      date: att.date || att.attendanceDate,
+      date: att.date || att.attendanceDate || att.attendance_date,
+      session: att.session || 'morning',
       status: att.status || 'present'
     };
     const { error } = await supabase.from('attendance').upsert([attRow]);

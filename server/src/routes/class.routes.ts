@@ -25,7 +25,12 @@ router.get('/:classId/sections', requireAuth, (req, res) => {
     return res.json({ success: true, data: [] });
   }
 
-  const sections = dbStore.sections.filter(s => (s.schoolId === schoolId || (s as any).school_id === schoolId) && s.classId === req.params.classId);
+  const cls = dbStore.classes.find(c => c.id === req.params.classId && (c.schoolId === schoolId || (c as any).school_id === schoolId));
+  if (!cls) {
+    return res.status(404).json({ success: false, message: 'Class not found for this school' });
+  }
+
+  const sections = dbStore.sections.filter(s => (s.schoolId === schoolId || (s as any).school_id === schoolId) && (s.classId === req.params.classId || (s as any).class_id === req.params.classId));
   res.json({ success: true, data: sections });
 });
 

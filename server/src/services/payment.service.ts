@@ -26,7 +26,12 @@ export class PaymentService {
   }
 
   static async recordPayment(schoolId: string, userId: string, data: { studentId: string; amount: number; paymentMethod: 'cash' | 'UPI' | 'bank_transfer' | 'cheque' | 'other'; transactionReference?: string; paymentDate?: string; notes?: string; idempotencyKey?: string }) {
-    const targetSchoolId = schoolId || dbStore.schools[0]?.id || '8f3b4c10-91a2-4d5e-8b1c-3f5a7b9c1d2e';
+    if (!schoolId) {
+      const err: any = new Error('School context is required to record payment.');
+      err.statusCode = 400;
+      throw err;
+    }
+    const targetSchoolId = schoolId;
 
     // Idempotency guard: prevent duplicate payment & duplicate SMS on retried submission
     if (data.idempotencyKey) {
@@ -53,21 +58,28 @@ export class PaymentService {
       throw err;
     }
 
-    let student = dbStore.students.find(s => s.id === data.studentId);
+    let student = dbStore.students.find(s => s.id === data.studentId && (s.schoolId === targetSchoolId || s.school_id === targetSchoolId));
     if (!student) {
       // Hydrate student cache if missing
       await StudentService.getStudents(targetSchoolId, {});
-      student = dbStore.students.find(s => s.id === data.studentId);
+      student = dbStore.students.find(s => s.id === data.studentId && (s.schoolId === targetSchoolId || s.school_id === targetSchoolId));
     }
 
     if (!student) {
-      const err: any = new Error('Student record not found. Payment cannot be recorded.');
+      const err: any = new Error('Student record not found for this school. Payment cannot be recorded.');
       err.statusCode = 404;
       throw err;
     }
 
-    const activeYear = dbStore.academicYears.find(ay => ay.isCurrent || ay.is_current);
-    const academicYearId = activeYear ? activeYear.id : (dbStore.academicYears[0]?.id || '7719d5c0-6a22-4945-a1a6-bec5972f5157');
+    const activeYear =
+      dbStore.academicYears.find(ay => (ay.schoolId === targetSchoolId || ay.school_id === targetSchoolId) && (ay.isCurrent || ay.is_current)) ||
+      dbStore.academicYears.find(ay => ay.schoolId === targetSchoolId || ay.school_id === targetSchoolId);
+    if (!activeYear) {
+      const err: any = new Error('No active academic year found for this school.');
+      err.statusCode = 400;
+      throw err;
+    }
+    const academicYearId = activeYear.id;
 
     const receiptNumber = this.generateSequentialReceiptNumber(targetSchoolId);
     const paymentId = crypto.randomUUID();
@@ -155,11 +167,11 @@ export class PaymentService {
       console.warn('[Supabase Payment Sync Warning]', err);
     }
 
-    const school = dbStore.schools.find(s => s.id === targetSchoolId) || dbStore.schools[0] || { name: 'School OS', address: '', phone: '', email: '' };
-    const cls = dbStore.classes.find(c => c.id === student?.classId || c.id === (student as any)?.class_id);
-    const sec = dbStore.sections.find(s => s.id === student?.sectionId || s.id === (student as any)?.section_id);
-    const parents = dbStore.studentParents.find(p => p.studentId === data.studentId || p.student_id === data.studentId);
-    const sf = dbStore.studentFees.find(f => f.studentId === data.studentId || f.student_id === data.studentId);
+    const school = dbStore.schools.find(s => s.id === targetSchoolId) || { name: 'School OS', address: '', phone: '', email: '' };
+    const cls = dbStore.classes.find(c => (c.id === student?.classId || c.id === (student as any)?.class_id) && (c.schoolId === targetSchoolId || (c as any).school_id === targetSchoolId));
+    const sec = dbStore.sections.find(s => (s.id === student?.sectionId || s.id === (student as any)?.section_id) && (s.schoolId === targetSchoolId || (s as any).school_id === targetSchoolId));
+    const parents = dbStore.studentParents.find(p => (p.studentId === data.studentId || p.student_id === data.studentId) && (p.schoolId === targetSchoolId || p.school_id === targetSchoolId));
+    const sf = dbStore.studentFees.find(f => (f.studentId === data.studentId || f.student_id === data.studentId) && (f.schoolId === targetSchoolId || f.school_id === targetSchoolId));
 
     // ONLY AFTER successful payment persistence: trigger automatic SMS confirmation
     // Failure to deliver SMS must NEVER roll back the recorded payment
@@ -172,9 +184,9 @@ export class PaymentService {
         id: data.studentId,
         fullName: student ? (student.fullName || (student as any).full_name) : 'Student Record',
         registrationNumber: student ? (student.registrationNumber || (student as any).registration_number) : '',
-        className: cls ? cls.name : 'LKG',
-        sectionName: sec ? sec.name : 'A',
-        fatherName: parents?.fatherName || parents?.guardianName || parents?.father_name || 'Parent'
+        className: cls?.name || '',
+        sectionName: sec?.name || '',
+        fatherName: parents?.fatherName || parents?.guardianName || parents?.father_name || parents?.motherName || parents?.mother_name || ''
       },
       feeSummary: sf,
       smsResult
@@ -211,6 +223,7 @@ export class PaymentService {
             .from('student_parents')
             .select('*')
             .eq('student_id', payment.studentId)
+            .eq('school_id', schoolId)
             .maybeSingle();
           if (cloudParent) {
             parentRecord = cloudParent;
@@ -331,7 +344,8 @@ export class PaymentService {
   }
 
   static async retryPaymentSms(schoolId: string, paymentId: string, userId: string) {
-    const targetSchoolId = schoolId || dbStore.schools[0]?.id || '8f3b4c10-91a2-4d5e-8b1c-3f5a7b9c1d2e';
+    if (!schoolId) throw new Error('School is required to retry a payment SMS.');
+    const targetSchoolId = schoolId;
     let payment = dbStore.payments.find(
       p => (p.id === paymentId || toUuid(p.id) === paymentId) &&
         (p.schoolId === targetSchoolId || (p as any).school_id === targetSchoolId)
@@ -360,17 +374,17 @@ export class PaymentService {
     }
 
     const targetStudentId = payment.studentId || (payment as any).student_id;
-    let student = dbStore.students.find(s => s.id === targetStudentId);
+    let student = dbStore.students.find(s => s.id === targetStudentId && (s.schoolId === targetSchoolId || s.school_id === targetSchoolId));
     if (!student) {
       await StudentService.getStudents(targetSchoolId, {});
-      student = dbStore.students.find(s => s.id === targetStudentId);
+      student = dbStore.students.find(s => s.id === targetStudentId && (s.schoolId === targetSchoolId || s.school_id === targetSchoolId));
     }
 
-    const school = dbStore.schools.find(s => s.id === targetSchoolId) || dbStore.schools[0] || { name: 'School OS' };
-    const cls = dbStore.classes.find(c => c.id === student?.classId || c.id === (student as any)?.class_id);
-    const sec = dbStore.sections.find(s => s.id === student?.sectionId || s.id === (student as any)?.section_id);
-    const parents = dbStore.studentParents.find(p => p.studentId === targetStudentId || p.student_id === targetStudentId);
-    const sf = dbStore.studentFees.find(f => f.studentId === targetStudentId || f.student_id === targetStudentId);
+    const school = dbStore.schools.find(s => s.id === targetSchoolId) || { name: 'School OS' };
+    const cls = dbStore.classes.find(c => (c.id === student?.classId || c.id === (student as any)?.class_id) && (c.schoolId === targetSchoolId || (c as any).school_id === targetSchoolId));
+    const sec = dbStore.sections.find(s => (s.id === student?.sectionId || s.id === (student as any)?.section_id) && (s.schoolId === targetSchoolId || (s as any).school_id === targetSchoolId));
+    const parents = dbStore.studentParents.find(p => (p.studentId === targetStudentId || p.student_id === targetStudentId) && (p.schoolId === targetSchoolId || p.school_id === targetSchoolId));
+    const sf = dbStore.studentFees.find(f => (f.studentId === targetStudentId || f.student_id === targetStudentId) && (f.schoolId === targetSchoolId || f.school_id === targetSchoolId));
 
     const smsResult = await this.dispatchPaymentConfirmationSms(payment, targetSchoolId, userId, student, cls, sec, parents, sf, school);
     return {
@@ -444,8 +458,8 @@ export class PaymentService {
         ...p,
         studentName: student ? (student.fullName || (student as any).full_name) : 'Student Record',
         registrationNumber: student ? (student.registrationNumber || (student as any).registration_number) : '',
-        className: cls ? cls.name : 'LKG',
-        sectionName: sec ? sec.name : 'A',
+        className: cls?.name || '',
+        sectionName: sec?.name || '',
         smsStatus: p.smsStatus || (p as any).sms_status || 'pending',
         smsError: p.smsError || (p as any).sms_error || '',
         smsSentAt: p.smsSentAt || (p as any).sms_sent_at || undefined,
@@ -455,13 +469,18 @@ export class PaymentService {
   }
 
   static async getReceiptDetails(schoolId: string, paymentIdentifier: string) {
-    let payment = dbStore.payments.find(p => p.id === paymentIdentifier || p.receiptNumber === paymentIdentifier || (p as any).receipt_number === paymentIdentifier);
+    let payment = dbStore.payments.find(
+      p =>
+        (p.schoolId === schoolId || (p as any).school_id === schoolId) &&
+        (p.id === paymentIdentifier || p.receiptNumber === paymentIdentifier || (p as any).receipt_number === paymentIdentifier)
+    );
 
     if (!payment) {
       try {
         const { data: cloudPay } = await supabaseAdmin
           .from('payments')
           .select('*')
+          .eq('school_id', schoolId)
           .or(`id.eq.${paymentIdentifier},receipt_number.eq.${paymentIdentifier}`)
           .single();
 
@@ -495,10 +514,10 @@ export class PaymentService {
     const targetStudentId = payment.studentId || (payment as any).student_id;
 
     // Ensure students are loaded from disk or Supabase Cloud
-    let student = dbStore.students.find(s => s.id === targetStudentId);
+    let student = dbStore.students.find(s => s.id === targetStudentId && (s.schoolId === schoolId || s.school_id === schoolId));
     if (!student) {
       await StudentService.getStudents(schoolId, {});
-      student = dbStore.students.find(s => s.id === targetStudentId);
+      student = dbStore.students.find(s => s.id === targetStudentId && (s.schoolId === schoolId || s.school_id === schoolId));
     }
 
     // Direct Supabase Cloud query if still missing
@@ -508,6 +527,7 @@ export class PaymentService {
           .from('students')
           .select('*')
           .eq('id', targetStudentId)
+          .eq('school_id', schoolId)
           .single();
 
         if (cloudSt) {
@@ -540,11 +560,15 @@ export class PaymentService {
       }
     }
 
-    const school = dbStore.schools[0] || { name: 'Murthy High School', address: 'Sarpavaram police station road, near SRMT mall, Kakinada', phone: '9121454554', email: 'pssr0930@gmail.com' };
-    const parents = dbStore.studentParents.find(p => p.studentId === targetStudentId || p.student_id === targetStudentId);
-    const cls = dbStore.classes.find(c => c.id === student?.classId || c.id === (student as any)?.class_id);
-    const sec = dbStore.sections.find(s => s.id === student?.sectionId || s.id === (student as any)?.section_id);
-    const sf = dbStore.studentFees.find(f => f.studentId === targetStudentId || f.student_id === targetStudentId);
+    const school = dbStore.schools.find(s => s.id === schoolId) || { name: 'School OS', address: '', phone: '', email: '' };
+    const parents = dbStore.studentParents.find(p => (p.studentId === targetStudentId || p.student_id === targetStudentId) && (p.schoolId === schoolId || p.school_id === schoolId));
+    const cls = dbStore.classes.find(c => (c.id === student?.classId || c.id === (student as any)?.class_id) && (c.schoolId === schoolId || (c as any).school_id === schoolId));
+    const sec = dbStore.sections.find(s => (s.id === student?.sectionId || s.id === (student as any)?.section_id) && (s.schoolId === schoolId || (s as any).school_id === schoolId));
+    const sf = dbStore.studentFees.find(f => (f.studentId === targetStudentId || f.student_id === targetStudentId) && (f.schoolId === schoolId || f.school_id === schoolId));
+    const year = payment.academicYearId || payment.academic_year_id || sf?.academicYearId || sf?.academic_year_id;
+    const feeStructure = cls && dbStore.feeStructures.find(row =>
+      (row.schoolId || row.school_id) === schoolId && (row.classId || row.class_id) === cls.id &&
+      (row.academicYearId || row.academic_year_id) === year);
     const recorder = dbStore.profiles.find(pr => pr.id === payment?.recordedBy);
 
     return {
@@ -554,12 +578,13 @@ export class PaymentService {
         id: targetStudentId,
         fullName: student ? (student.fullName || (student as any).full_name) : 'Student Record',
         registrationNumber: student ? (student.registrationNumber || (student as any).registration_number) : 'N/A',
-        className: cls ? cls.name : 'LKG',
-        sectionName: sec ? sec.name : 'A',
-        fatherName: parents?.fatherName || parents?.guardianName || parents?.father_name || 'Parent'
+        className: cls?.name || '',
+        sectionName: sec?.name || '',
+        fatherName: parents?.fatherName || parents?.guardianName || parents?.father_name || parents?.motherName || parents?.mother_name || ''
       },
       feeSummary: sf,
-      recordedByName: recorder ? (recorder.full_name || recorder.fullName) : 'Swetha'
+      feeStructure,
+      recordedByName: recorder?.full_name || recorder?.fullName || ''
     };
   }
 }

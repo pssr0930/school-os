@@ -41,6 +41,15 @@ router.post('/send', requireAuth, requirePermission('sms.send'), async (req, res
       return res.status(400).json({ success: false, message: 'Recipient phone number and message are required' });
     }
 
+    if (studentId) {
+      const studentBelongs = dbStore.students.some(
+        s => s.id === studentId && (s.schoolId === req.schoolId || s.school_id === req.schoolId)
+      );
+      if (!studentBelongs) {
+        return res.status(404).json({ success: false, message: 'Student not found for this school' });
+      }
+    }
+
     const logRecord = await SmsService.sendSms(
       req.schoolId!,
       targetPhone,

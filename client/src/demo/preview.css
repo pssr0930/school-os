@@ -1,0 +1,40 @@
+@media screen {
+  .demo-workspace { --bar: 44px; height: 100dvh; overflow: hidden; }
+  .demo-workspace .workspace:not(.workspace-agent),
+  .demo-workspace .workspace:not(.workspace-agent) > .h-screen,
+  .demo-workspace .workspace-rail { height: calc(100dvh - var(--bar)); }
+  .demo-workspace .school-identity,
+  .demo-workspace .school-identity > div,
+  .demo-workspace .workspace-mobile > div > div:first-child,
+  .demo-workspace .workspace-mobile > div > div:first-child > div { min-width: 0; }
+  .demo-workspace .school-identity > div > span,
+  .demo-workspace .workspace-mobile h1 {
+    max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  .demo-strip {
+    display: flex; align-items: center; gap: 20px; padding: 0 24px; height: var(--bar);
+    color: #e4f1eb; background: #173f3c; border-bottom: 1px solid #ffffff18; font-size: 12px;
+  }
+  .demo-strip :is(strong,div,button,a) { display: flex; align-items: center; gap: 7px; white-space: nowrap; }
+  .demo-strip strong { font-weight: 650; color: #ffda97; font-size: 13px; }
+  .demo-strip > div { margin-left: auto; gap: 10px; }
+  .demo-strip :is(button,a) { padding: 7px 10px; line-height: 1.25; border-radius: 30px; font-weight: 600; }
+  .demo-strip button:hover { background: #ffffff14; }
+  .demo-strip a { background: #ffce84; color: #112824; padding-inline: 14px; }
+  .demo-strip a:hover { background: #ffe1b3; }
+  .demo-workspace .rail-section + .rail-section { margin-top: clamp(10px,2vh,26px); }
+  @media (max-width: 880px) {
+    .demo-workspace { --bar: 66px; }
+    .demo-strip { padding: 4px 14px 6px; gap: 0; flex-wrap: wrap; }
+    .demo-strip > span { width: 100%; order: 3; font-size: 11px; color: #c4dcd7; }
+    .demo-strip > div { gap: 3px; }
+    .demo-strip button span { display: none; }
+  }
+  @media (max-width: 390px) {
+    .demo-strip { padding-inline: 9px; }
+    .demo-strip > span { font-size: 10px; }
+    .demo-strip strong { font-size: 12px; gap: 4px; }
+    .demo-strip :is(button,a) { padding-inline: 8px; font-size: 11px; }
+  }
+}
+@media print { .demo-strip { display: none; } }

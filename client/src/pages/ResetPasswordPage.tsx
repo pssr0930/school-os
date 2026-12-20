@@ -31,16 +31,10 @@ export const ResetPasswordPage: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-[#111827] text-[#F3F4F6] flex flex-col justify-center items-center p-6">
+    <div className="access-card min-h-screen bg-[#111827] text-[#F3F4F6] flex flex-col justify-center items-center p-6">
       <div className="w-full max-w-md v-page-enter">
         <div className="text-center mb-8 v-text-rise">
-          <div className="inline-flex items-center justify-center p-2 rounded-lg bg-white shadow-md mb-3">
-            <img 
-              src="/pssr-logo.png" 
-              alt="Vidyut Logo" 
-              className="w-10 h-10 rounded object-contain" 
-            />
-          </div>
+          <img src="/vidyut-wordmark-white.png" className="mx-auto w-32 mb-7" alt="Vidyut" />
           <h2 className="text-2xl font-semibold tracking-tight text-[#F3F4F6]">Create New Password</h2>
           <p className="text-xs text-[#9CA3AF] mt-1">Set a secure password for your Vidyut profile.</p>
         </div>

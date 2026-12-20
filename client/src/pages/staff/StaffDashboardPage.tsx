@@ -1,3 +1,4 @@
+import { AttendanceSession, type Session } from '../../components/AttendanceSession';
 import React, { useState, useEffect } from 'react';
 import { PageHeader } from '../../components/PageHeader';
 import { MobileNavCards } from '../../components/MobileNavCards';
@@ -25,31 +26,35 @@ export const StaffDashboardPage: React.FC = () => {
 
   const [summary, setSummary] = useState<any>(null);
   const [attendanceData, setAttendanceData] = useState<any[]>([]);
+  const [session, setSession] = useState<Session>('morning');
   const [selectedDate, setSelectedDate] = useState<string>(new Date().toISOString().split('T')[0]);
   const [isLoading, setIsLoading] = useState<boolean>(true);
 
-  const fetchStaffDashboardData = async () => {
+  const fetchStaffDashboardData = async (signal: AbortSignal) => {
     setIsLoading(true);
     try {
-      const summaryRes = await api.get('/dashboard/summary');
+      const summaryRes = await api.get('/dashboard/summary', { signal });
       if (summaryRes.data.success) {
         setSummary(summaryRes.data.data);
       }
 
-      const attRes = await api.get(`/dashboard/attendance?date=${selectedDate}`);
+      const attRes = await api.get(`/dashboard/attendance?date=${selectedDate}&session=${session}`, { signal });
       if (attRes.data.success) {
         setAttendanceData(attRes.data.data);
       }
     } catch (err) {
       console.error('Failed to sync staff dashboard statistics', err);
     } finally {
-      setIsLoading(false);
+      if (!signal.aborted) setIsLoading(false);
     }
   };
 
   useEffect(() => {
-    fetchStaffDashboardData();
-  }, [selectedDate]);
+    const controller = new AbortController();
+    setAttendanceData([]);
+    fetchStaffDashboardData(controller.signal);
+    return () => controller.abort();
+  }, [selectedDate, session]);
 
   const totalStudentsCount = summary?.totalStudents ?? 0;
   const totalTeachersCount = summary?.totalTeachers ?? 0;
@@ -58,9 +63,9 @@ export const StaffDashboardPage: React.FC = () => {
     <div className="w-full max-w-7xl mx-auto space-y-5 text-[#F3F4F6]">
       {/* MOBILE APP LAUNCHER (< 768px) */}
       <div className="block md:hidden">
-        <PageHeader
+        <PageHeader campus
           title="Staff Portal"
-          subtitle="Quick operations launcher"
+          subtitle="Your school workspace"
         />
         <MobileNavCards />
       </div>
@@ -68,14 +73,14 @@ export const StaffDashboardPage: React.FC = () => {
       {/* DESKTOP STAFF DASHBOARD CONTENT (md:) */}
       <div className="hidden md:block space-y-5">
         {/* 1. HEADER BAR */}
-        <PageHeader
+        <PageHeader campus
           title={`Welcome, ${user?.fullName || 'Teacher'}`}
-          subtitle="Staff Portal • Manage attendance, fee collection, and student details."
+          subtitle="Staff portal"
           action={
             <div className="flex items-center gap-2">
               {hasPermission('attendance.mark') && (
                 <button
-                  onClick={() => navigate('/staff/attendance')}
+                  onClick={() => navigate('/staff/attendance?session=' + session + '&date=' + selectedDate)}
                   className="h-9 flex items-center gap-1.5 px-3.5 bg-blue-600 hover:bg-blue-500 text-white font-medium text-xs rounded-lg transition-colors"
                 >
                   <UserCheck className="w-4 h-4" />
@@ -97,7 +102,7 @@ export const StaffDashboardPage: React.FC = () => {
         />
 
         {/* 2. METRIC CARDS */}
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+        <div className="workspace-metrics staff-metrics grid grid-cols-2 xl:grid-cols-4 gap-4">
           {/* Assigned Role */}
           <div className="bg-[#1F2937] p-4 rounded-lg border border-[#303B4D] flex items-center justify-between v-card-rise v-delay-1 v-card-hover">
             <div>
@@ -161,7 +166,7 @@ export const StaffDashboardPage: React.FC = () => {
             </div>
 
             <button
-              onClick={() => navigate('/staff/attendance')}
+              onClick={() => navigate('/staff/attendance?session=' + session + '&date=' + selectedDate)}
               className="flex items-center gap-1.5 px-3.5 py-1.5 bg-blue-600 hover:bg-blue-500 text-white font-medium text-xs rounded-lg transition-colors shrink-0"
             >
               <span>Open Register</span>
@@ -191,6 +196,7 @@ export const StaffDashboardPage: React.FC = () => {
             </div>
           </div>
 
+          <div className="px-4 py-3"><AttendanceSession value={session} onChange={setSession} /></div>
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse text-xs">
               <thead>

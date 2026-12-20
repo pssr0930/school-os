@@ -15,8 +15,38 @@ export class StudentService {
   }
 
   static async createStudent(schoolId: string, data: any) {
-    const activeAcademicYear = dbStore.academicYears.find(ay => (ay.schoolId === schoolId || ay.school_id === schoolId) && ay.isCurrent);
-    const academicYearId = activeAcademicYear ? (activeAcademicYear.id) : (dbStore.academicYears[0]?.id || crypto.randomUUID());
+    const activeAcademicYear =
+      dbStore.academicYears.find(ay => (ay.schoolId === schoolId || ay.school_id === schoolId) && (ay.isCurrent || ay.is_current)) ||
+      dbStore.academicYears.find(ay => ay.schoolId === schoolId || ay.school_id === schoolId);
+    if (!activeAcademicYear) {
+      const err: any = new Error('No active academic year found for this school.');
+      err.statusCode = 400;
+      throw err;
+    }
+    const academicYearId = activeAcademicYear.id;
+
+    if (data.classId) {
+      const classValid = dbStore.classes.some(c => c.id === data.classId && (c.schoolId === schoolId || c.school_id === schoolId));
+      if (!classValid) {
+        const err: any = new Error('Selected class does not belong to this school.');
+        err.statusCode = 400;
+        throw err;
+      }
+    }
+
+    if (data.sectionId) {
+      const sectionValid = dbStore.sections.some(
+        sec =>
+          sec.id === data.sectionId &&
+          (sec.schoolId === schoolId || sec.school_id === schoolId) &&
+          (!data.classId || sec.classId === data.classId || sec.class_id === data.classId)
+      );
+      if (!sectionValid) {
+        const err: any = new Error('Selected section does not belong to the chosen class and school.');
+        err.statusCode = 400;
+        throw err;
+      }
+    }
 
     const registrationNumber = data.registrationNumber || this.generateSequentialRegNumber(schoolId);
     const studentId = crypto.randomUUID();
@@ -222,12 +252,12 @@ export class StudentService {
     }
 
     return list.map(st => {
-      const cls = dbStore.classes.find(c => c.id === st.classId || c.id === st.class_id);
-      const sec = dbStore.sections.find(s => s.id === st.sectionId || s.id === st.section_id);
-      const parents = dbStore.studentParents.find(p => p.studentId === st.id || p.student_id === st.id);
-      const fees = dbStore.studentFees.find(f => f.studentId === st.id || f.student_id === st.id);
+      const cls = dbStore.classes.find(c => (c.id === st.classId || c.id === st.class_id) && (c.schoolId === schoolId || c.school_id === schoolId));
+      const sec = dbStore.sections.find(s => (s.id === st.sectionId || s.id === st.section_id) && (s.schoolId === schoolId || s.school_id === schoolId));
+      const parents = dbStore.studentParents.find(p => (p.studentId === st.id || p.student_id === st.id) && (p.schoolId === schoolId || p.school_id === schoolId));
+      const fees = dbStore.studentFees.find(f => (f.studentId === st.id || f.student_id === st.id) && (f.schoolId === schoolId || f.school_id === schoolId));
       
-      const attRecords = dbStore.attendance.filter(a => a.studentId === st.id || a.student_id === st.id);
+      const attRecords = dbStore.attendance.filter(a => (a.studentId === st.id || a.student_id === st.id) && (a.schoolId === schoolId || a.school_id === schoolId));
       const presentCount = attRecords.filter(a => a.status === 'present' || a.status === 'late').length;
       const attPct = attRecords.length > 0 ? Math.round((presentCount / attRecords.length) * 100) : 100;
 
@@ -243,23 +273,23 @@ export class StudentService {
   }
 
   static async getStudentById(schoolId: string, id: string) {
-    let student = dbStore.students.find(s => s.id === id);
+    let student = dbStore.students.find(s => s.id === id && (s.schoolId === schoolId || s.school_id === schoolId));
     
     if (!student) {
       const all = await this.getStudents(schoolId, {});
-      student = all.find(s => s.id === id);
+      student = all.find(s => s.id === id && (s.schoolId === schoolId || s.school_id === schoolId));
     }
 
     if (!student) return null;
 
-    const cls = dbStore.classes.find(c => c.id === student?.classId || c.id === student?.class_id);
-    const sec = dbStore.sections.find(s => s.id === student?.sectionId || s.id === student?.section_id);
-    const parentDetails = dbStore.studentParents.find(p => p.studentId === id || p.student_id === id);
-    const feeSummary = dbStore.studentFees.find(f => f.studentId === id || f.student_id === id);
+    const cls = dbStore.classes.find(c => (c.id === student?.classId || c.id === student?.class_id) && (c.schoolId === schoolId || c.school_id === schoolId));
+    const sec = dbStore.sections.find(s => (s.id === student?.sectionId || s.id === student?.section_id) && (s.schoolId === schoolId || s.school_id === schoolId));
+    const parentDetails = dbStore.studentParents.find(p => (p.studentId === id || p.student_id === id) && (p.schoolId === schoolId || p.school_id === schoolId));
+    const feeSummary = dbStore.studentFees.find(f => (f.studentId === id || f.student_id === id) && (f.schoolId === schoolId || f.school_id === schoolId));
     const payments = dbStore.payments
-      .filter(p => p.studentId === id || (p as any).student_id === id)
+      .filter(p => (p.studentId === id || (p as any).student_id === id) && (p.schoolId === schoolId || (p as any).school_id === schoolId))
       .sort((a: any, b: any) => new Date(b.createdAt || b.paymentDate).getTime() - new Date(a.createdAt || a.paymentDate).getTime());
-    const attendance = dbStore.attendance.filter(a => a.studentId === id || (a as any).student_id === id);
+    const attendance = dbStore.attendance.filter(a => (a.studentId === id || (a as any).student_id === id) && (a.schoolId === schoolId || (a as any).school_id === schoolId));
 
     return {
       ...student,
@@ -268,23 +298,46 @@ export class StudentService {
       parentDetails,
       feeSummary,
       payments,
+      attendancePercentage: attendance.length ? Math.round(100 * attendance.filter(a => a.status === 'present' || a.status === 'late').length / attendance.length) : 100,
       attendance
     };
   }
 
   static async updateStudent(schoolId: string, studentId: string, data: any) {
-    const idx = dbStore.students.findIndex(s => s.id === studentId);
+    const idx = dbStore.students.findIndex(s => s.id === studentId && (s.schoolId === schoolId || s.school_id === schoolId));
     if (idx === -1) return null;
 
     const existing = dbStore.students[idx];
+    const nextClassId = data.classId !== undefined ? data.classId : existing.classId;
+    const nextSectionId = data.sectionId !== undefined ? data.sectionId : existing.sectionId;
+
+    if (data.classId !== undefined && data.classId) {
+      const classValid = dbStore.classes.some(c => c.id === data.classId && (c.schoolId === schoolId || c.school_id === schoolId));
+      if (!classValid) {
+        const err: any = new Error('Target class does not belong to this school.');
+        err.statusCode = 400;
+        throw err;
+      }
+    }
+    if (data.sectionId !== undefined && data.sectionId) {
+      const sectionValid = dbStore.sections.some(
+        sec => sec.id === data.sectionId && (sec.schoolId === schoolId || sec.school_id === schoolId) && (!nextClassId || sec.classId === nextClassId || sec.class_id === nextClassId)
+      );
+      if (!sectionValid) {
+        const err: any = new Error('Target section does not belong to this class and school.');
+        err.statusCode = 400;
+        throw err;
+      }
+    }
+
     const updated: StudentItem = {
       ...existing,
       fullName: data.fullName !== undefined ? data.fullName : existing.fullName,
       dateOfBirth: data.dateOfBirth !== undefined ? data.dateOfBirth : existing.dateOfBirth,
       gender: data.gender !== undefined ? data.gender : existing.gender,
       admissionDate: data.admissionDate !== undefined ? data.admissionDate : existing.admissionDate,
-      classId: data.classId !== undefined ? data.classId : existing.classId,
-      sectionId: data.sectionId !== undefined ? data.sectionId : existing.sectionId,
+      classId: nextClassId,
+      sectionId: nextSectionId,
       status: data.status !== undefined ? data.status : existing.status,
       studentAadhaar: data.studentAadhaar !== undefined ? data.studentAadhaar : existing.studentAadhaar,
       address: data.address !== undefined ? data.address : existing.address,
@@ -297,7 +350,7 @@ export class StudentService {
     dbStore.students[idx] = updated;
 
     // Update Parent Details
-    const parentIdx = dbStore.studentParents.findIndex(p => p.studentId === studentId || p.student_id === studentId);
+    const parentIdx = dbStore.studentParents.findIndex(p => (p.studentId === studentId || p.student_id === studentId) && (p.schoolId === schoolId || p.school_id === schoolId));
     let updatedParent = null;
     if (parentIdx !== -1) {
       const pExisting = dbStore.studentParents[parentIdx];
@@ -335,7 +388,7 @@ export class StudentService {
         district: updated.district,
         state: updated.state,
         postal_code: updated.postalCode
-      }).eq('id', studentId);
+      }).eq('id', studentId).eq('school_id', schoolId);
 
       if (stUpErr) console.warn('[Supabase Student Update Warning]', stUpErr.message || stUpErr);
 
@@ -348,7 +401,7 @@ export class StudentService {
           mother_phone: updatedParent.motherPhone,
           guardian_phone: updatedParent.guardianPhone,
           parent_email: updatedParent.parentEmail
-        }).eq('student_id', studentId);
+        }).eq('student_id', studentId).eq('school_id', schoolId);
 
         if (prUpErr) console.warn('[Supabase Parent Update Warning]', prUpErr.message || prUpErr);
       }
@@ -362,8 +415,26 @@ export class StudentService {
   }
 
   static async promoteStudent(schoolId: string, studentId: string, targetClassId: string, targetSectionId?: string) {
-    const idx = dbStore.students.findIndex(s => s.id === studentId);
+    const idx = dbStore.students.findIndex(s => s.id === studentId && (s.schoolId === schoolId || s.school_id === schoolId));
     if (idx === -1) return null;
+
+    const classValid = dbStore.classes.some(c => c.id === targetClassId && (c.schoolId === schoolId || c.school_id === schoolId));
+    if (!classValid) {
+      const err: any = new Error('Target class does not belong to this school.');
+      err.statusCode = 400;
+      throw err;
+    }
+
+    if (targetSectionId) {
+      const sectionValid = dbStore.sections.some(
+        sec => sec.id === targetSectionId && (sec.schoolId === schoolId || sec.school_id === schoolId) && (sec.classId === targetClassId || sec.class_id === targetClassId)
+      );
+      if (!sectionValid) {
+        const err: any = new Error('Target section does not belong to the target class and school.');
+        err.statusCode = 400;
+        throw err;
+      }
+    }
 
     dbStore.students[idx].classId = targetClassId;
     if (targetSectionId) dbStore.students[idx].sectionId = targetSectionId;
@@ -374,7 +445,7 @@ export class StudentService {
       await supabaseAdmin.from('students').update({
         class_id: targetClassId,
         section_id: targetSectionId || dbStore.students[idx].sectionId
-      }).eq('id', studentId);
+      }).eq('id', studentId).eq('school_id', schoolId);
     } catch (err: any) {
       console.warn('[Supabase Promote Warning]', err.message || err);
     }
@@ -383,7 +454,16 @@ export class StudentService {
   }
 
   static async promoteClassCohort(schoolId: string, sourceClassId: string, targetClassId: string) {
+    const sourceValid = dbStore.classes.some(c => c.id === sourceClassId && (c.schoolId === schoolId || c.school_id === schoolId));
+    const targetValid = dbStore.classes.some(c => c.id === targetClassId && (c.schoolId === schoolId || c.school_id === schoolId));
+    if (!sourceValid || !targetValid) {
+      const err: any = new Error('Source or target class does not belong to this school.');
+      err.statusCode = 400;
+      throw err;
+    }
+
     const students = dbStore.students.filter(s => 
+      (s.schoolId === schoolId || s.school_id === schoolId) &&
       (s.classId === sourceClassId || (s as any).class_id === sourceClassId) && 
       s.status !== 'archived'
     );
@@ -398,7 +478,7 @@ export class StudentService {
     try {
       await supabaseAdmin.from('students').update({
         class_id: targetClassId
-      }).eq('class_id', sourceClassId);
+      }).eq('class_id', sourceClassId).eq('school_id', schoolId);
     } catch (err: any) {
       console.warn('[Supabase Cohort Promote Warning]', err.message || err);
     }
@@ -407,7 +487,7 @@ export class StudentService {
   }
 
   static async archiveStudent(schoolId: string, studentId: string) {
-    const idx = dbStore.students.findIndex(s => s.id === studentId);
+    const idx = dbStore.students.findIndex(s => s.id === studentId && (s.schoolId === schoolId || s.school_id === schoolId));
     if (idx === -1) return null;
 
     dbStore.students[idx].status = 'archived';
@@ -416,7 +496,7 @@ export class StudentService {
     try {
       await supabaseAdmin.from('students').update({
         status: 'archived'
-      }).eq('id', studentId);
+      }).eq('id', studentId).eq('school_id', schoolId);
     } catch (err: any) {
       console.warn('[Supabase Archive Warning]', err.message || err);
     }

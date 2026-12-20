@@ -1,7 +1,8 @@
+import './middleware/asyncErrors';
 import express from 'express';
 import cors from 'cors';
 import rateLimit from 'express-rate-limit';
-import { env } from './config/env';
+import { env, localOnly } from './config/env';
 import { dbStore } from './config/supabase';
 import { errorHandler } from './middleware/errorHandler';
 
@@ -129,7 +130,7 @@ const startServer = async () => {
     console.warn('[Startup Supabase Load Warning]', err.message || err);
   }
 
-  app.listen(PORT, () => {
+  app.listen({ port: PORT, ...(localOnly ? { host: '127.0.0.1' } : {}) }, () => {
     console.log(`====================================================`);
     console.log(`🚀 SCHOOL OS API SERVER IS RUNNING ON PORT ${PORT}`);
     console.log(`👉 API root: http://localhost:${PORT}/`);

@@ -92,7 +92,14 @@ router.post('/', enquiryLimiter, (req, res) => {
   };
 
   dbStore.enquiries.unshift(newEnquiry);
-  dbStore.saveToDisk();
+  if (!dbStore.saveToDisk()) {
+    // Keep an unsaved request out of the duplicate check so the visitor can retry.
+    dbStore.enquiries.shift();
+    return res.status(503).json({
+      success: false,
+      message: 'We couldn’t save your request. Please try again in a moment.'
+    });
+  }
 
   return res.status(201).json({
     success: true,

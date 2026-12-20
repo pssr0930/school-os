@@ -99,8 +99,7 @@ export const NewStudentPage: React.FC = () => {
       </div>
 
       <PageHeader
-        title={selectedClassObj ? `Enroll New Student in ${selectedClassObj.name}` : "Enroll New Student"}
-        subtitle="Register student profile, generate sequential admission numbers, and link parent contact details."
+        title={selectedClassObj ? `Add student · ${selectedClassObj.name}` : "Add student"}
       />
 
       {error && (
@@ -114,7 +113,7 @@ export const NewStudentPage: React.FC = () => {
         <div className="bg-[#1F2937] rounded-lg border border-[#303B4D] p-5 space-y-4">
           <div className="flex items-center gap-2 text-[#F3F4F6] font-semibold text-xs sm:text-sm border-b border-[#303B4D] pb-3">
             <User className="w-4 h-4 text-blue-400" />
-            <span>1. Student Personal Information</span>
+            <span>Student details</span>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 text-xs">
@@ -214,7 +213,7 @@ export const NewStudentPage: React.FC = () => {
         <div className="bg-[#1F2937] rounded-lg border border-[#303B4D] p-5 space-y-4">
           <div className="flex items-center gap-2 text-[#F3F4F6] font-semibold text-xs sm:text-sm border-b border-[#303B4D] pb-3">
             <Users className="w-4 h-4 text-emerald-400" />
-            <span>2. Parent & Guardian Contact Particulars</span>
+            <span>Parent or guardian</span>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 text-xs">
@@ -237,7 +236,7 @@ export const NewStudentPage: React.FC = () => {
                 required
                 value={formData.fatherPhone}
                 onChange={(e) => setFormData({ ...formData, fatherPhone: e.target.value })}
-                placeholder="e.g. 9876543210"
+                placeholder="10-digit phone number"
                 className="w-full h-9 bg-[#243244] border border-[#303B4D] rounded-lg px-3 text-xs text-[#F3F4F6] font-mono placeholder-[#9CA3AF] focus:border-blue-500 focus:outline-none"
               />
             </div>
@@ -266,7 +265,7 @@ export const NewStudentPage: React.FC = () => {
           </div>
         </div>
 
-        {/* 3. Residential Address */}
+        {/* Home address */}
         <div className="bg-[#1F2937] rounded-lg border border-[#303B4D] p-5 space-y-4">
           <div className="flex items-center gap-2 text-[#F3F4F6] font-semibold text-xs sm:text-sm border-b border-[#303B4D] pb-3">
             <MapPin className="w-4 h-4 text-amber-400" />

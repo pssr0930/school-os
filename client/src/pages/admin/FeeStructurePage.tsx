@@ -8,7 +8,6 @@ import {
   Lock, 
   Edit2, 
   Search,
-  Layers,
   X
 } from 'lucide-react';
 import { Modal } from '../../components/Modal';
@@ -96,11 +95,10 @@ export const FeeStructurePage: React.FC = () => {
   );
 
   return (
-    <div className="w-full max-w-7xl mx-auto space-y-6 text-[#F3F4F6]">
-      {/* 1. Page Header */}
+    <div className="records structure-directory">
       <PageHeader
-        title="Fee Structure"
-        subtitle="Configure standard annual fee particulars by academic grade."
+        title="Fee structure"
+        subtitle={isLoading ? undefined : `Annual fees · ${feeStructures.length} classes`}
         action={
           isAdmin ? (
             <button
@@ -108,7 +106,7 @@ export const FeeStructurePage: React.FC = () => {
               className="flex items-center gap-2 px-3.5 py-2 bg-blue-600 hover:bg-blue-500 text-white font-medium text-xs rounded-lg transition-colors shrink-0"
             >
               <CreditCard className="w-4 h-4" />
-              <span>Configure Class Fee</span>
+              <span>Set class fee</span>
             </button>
           ) : (
             <div className="flex items-center gap-1.5 px-3 py-1.5 bg-[#1F2937] border border-[#303B4D] rounded-lg text-[#9CA3AF] text-xs font-medium shrink-0">
@@ -127,14 +125,14 @@ export const FeeStructurePage: React.FC = () => {
       )}
 
       {/* 2. Search & Filter Bar */}
-      <div className="bg-[#1F2937] rounded-lg border border-[#303B4D] p-4 flex flex-col sm:flex-row items-center justify-between gap-3">
+      <div className="record-tools">
         <div className="relative w-full sm:w-80">
           <Search className="w-3.5 h-3.5 text-[#9CA3AF] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
           <input
             type="text"
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            placeholder="Filter by class name..."
+            aria-label="Find a class" placeholder="Find a class"
             className="w-full h-9 bg-[#243244] border border-[#303B4D] rounded-lg pl-10 pr-9 text-xs text-[#F3F4F6] placeholder-[#9CA3AF] focus:outline-none focus:border-blue-500 transition-colors"
           />
           {searchTerm && (
@@ -147,27 +145,21 @@ export const FeeStructurePage: React.FC = () => {
           )}
         </div>
 
-        <div className="flex items-center gap-2 text-xs text-[#9CA3AF] w-full sm:w-auto justify-end">
-          <span className="px-3 py-1.5 bg-[#243244] border border-[#303B4D] rounded-lg text-[#F3F4F6] font-medium flex items-center gap-1.5">
-            <Layers className="w-3.5 h-3.5 text-blue-400" />
-            <span>{feeStructures.length} Classes Defined</span>
-          </span>
-        </div>
       </div>
 
       {/* 3. Fee Structure Table */}
-      <div className="bg-[#1F2937] rounded-lg border border-[#303B4D] overflow-hidden">
+      <div className="record-table">
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse text-xs">
             <thead>
               <tr className="bg-[#243244] border-b border-[#303B4D] text-[#9CA3AF] font-medium text-xs">
-                <th className="py-3 px-4">Class</th>
-                <th className="py-3 px-4 text-right">Tuition Fee</th>
-                <th className="py-3 px-4 text-right">Admission Fee</th>
-                <th className="py-3 px-4 text-right">Examination Fee</th>
-                <th className="py-3 px-4 text-right">Books &amp; Materials</th>
-                <th className="py-3 px-4 text-right">Total Package</th>
-                {isAdmin && <th className="py-3 px-4 text-right">Action</th>}
+                <th>Class</th>
+                <th className="text-right">Tuition</th>
+                <th className="text-right">Admission</th>
+                <th className="text-right">Exams</th>
+                <th className="text-right">Books &amp; materials</th>
+                <th className="text-right">Annual fee</th>
+                {isAdmin && <th className="text-right">Action</th>}
               </tr>
             </thead>
             <tbody className="divide-y divide-[#303B4D] bg-[#111827]">
@@ -194,26 +186,26 @@ export const FeeStructurePage: React.FC = () => {
 
                   return (
                     <tr key={fs.id} className="hover:bg-[#243244]/50 transition-colors">
-                      <td className="py-3 px-4 font-semibold text-[#F3F4F6]">
+                    <td data-label="Class" className="font-semibold">
                         {fs.className}
                       </td>
-                      <td className="py-3 px-4 text-right text-[#F3F4F6] tabular-nums">
+                    <td data-label="Tuition" className="text-right">
                         ₹ {(fs.tuitionFee || 0).toLocaleString()}
                       </td>
-                      <td className="py-3 px-4 text-right text-[#F3F4F6] tabular-nums">
+                    <td data-label="Admission" className="text-right">
                         ₹ {(fs.admissionFee || 0).toLocaleString()}
                       </td>
-                      <td className="py-3 px-4 text-right text-[#F3F4F6] tabular-nums">
+                    <td data-label="Exams" className="text-right">
                         ₹ {(fs.examinationFee || 0).toLocaleString()}
                       </td>
-                      <td className="py-3 px-4 text-right text-[#F3F4F6] tabular-nums">
+                    <td data-label="Books &amp; materials" className="text-right">
                         ₹ {(fs.booksFee || 0).toLocaleString()}
                       </td>
-                      <td className="py-3 px-4 text-right font-semibold text-[#22C55E] tabular-nums">
+                    <td data-label="Annual fee" className="text-right font-semibold">
                         ₹ {total.toLocaleString()}
                       </td>
                       {isAdmin && (
-                        <td className="py-3 px-4 text-right">
+                    <td data-label="" className="text-right">
                           <button
                             onClick={() => handleOpenEdit(fs)}
                             className="inline-flex items-center gap-1 px-2.5 py-1 bg-[#243244] hover:bg-gray-700 text-blue-400 font-medium text-xs rounded-md border border-[#303B4D] transition-colors"
@@ -238,7 +230,7 @@ export const FeeStructurePage: React.FC = () => {
         <Modal
           isOpen={isModalOpen}
           onClose={() => setIsModalOpen(false)}
-          title="Configure Class Fee Particulars"
+          title="Class fees"
         >
           <form onSubmit={handleSubmit} className="space-y-4 text-xs">
             <div>

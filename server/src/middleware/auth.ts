@@ -65,15 +65,17 @@ export const requireAuth = (req: AuthRequest, res: Response, next: NextFunction)
 
     const profile = dbStore.profiles.find(p => p.id === decoded.userId);
     const member = dbStore.schoolMembers.find(
-      sm => sm.user_id === decoded.userId && sm.school_id === decoded.schoolId
+      sm =>
+        (sm.user_id === decoded.userId || sm.userId === decoded.userId) &&
+        (sm.school_id === decoded.schoolId || sm.schoolId === decoded.schoolId)
     );
 
-    if (!profile || (member?.status && member.status !== 'active')) {
+    if (!profile || !member || (member.status && member.status !== 'active')) {
       return res.status(401).json({ success: false, message: 'User session is no longer active' });
     }
 
-    const schoolId = member?.school_id || decoded.schoolId;
-    const role: UserRole = (member?.role as UserRole) || decoded.role || 'staff';
+    const schoolId = member.school_id || member.schoolId || decoded.schoolId;
+    const role: UserRole = (member.role as UserRole) || decoded.role || 'staff';
 
     const staffPerms = dbStore.staffPermissions
       .filter(sp => (sp.user_id === profile.id || sp.userId === profile.id) && (sp.school_id === schoolId || sp.schoolId === schoolId))
@@ -85,7 +87,7 @@ export const requireAuth = (req: AuthRequest, res: Response, next: NextFunction)
       fullName: profile.full_name || decoded.fullName || 'School User',
       schoolId,
       role,
-      permissions: role === 'admin' ? DEFAULT_ADMIN_PERMS : (staffPerms.length > 0 ? staffPerms : (decoded.permissions || DEFAULT_ADMIN_PERMS))
+      permissions: role === 'admin' ? DEFAULT_ADMIN_PERMS : staffPerms
     };
     req.schoolId = schoolId;
 

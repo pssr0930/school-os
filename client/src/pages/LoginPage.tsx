@@ -1,305 +1,91 @@
-import React, { useState, useEffect } from 'react';
-import { Link, useNavigate, useSearchParams, useLocation } from 'react-router-dom';
+import { useState, type FormEvent } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { ArrowRight, Eye, EyeOff, CircleHelp, UserRound, LockKeyhole, ChevronDown } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
-import { useTheme } from '../context/ThemeContext';
 import { ThemeToggle } from '../components/ThemeToggle';
-import { VidyutWordmark } from '../components/VidyutWordmark';
-import {
-  ShieldCheck,
-  UserCheck,
-  ArrowRight,
-  Lock,
-  Mail,
-  Eye,
-  EyeOff,
-  ArrowLeft
-} from 'lucide-react';
+import './login.css';
 
-interface LoginPageProps {
-  defaultRole?: 'admin' | 'staff';
-}
-
-export const LoginPage: React.FC<LoginPageProps> = ({ defaultRole }) => {
-  const [searchParams] = useSearchParams();
-  const location = useLocation();
-  const { isLight } = useTheme();
-
-  const detectedRole =
-    defaultRole ||
-    (location.pathname.includes('/staff')
-      ? 'staff'
-      : location.pathname.includes('/admin')
-        ? 'admin'
-        : searchParams.get('role') === 'staff'
-          ? 'staff'
-          : 'admin');
-
-  const [activeTab, setActiveTab] = useState<'admin' | 'staff'>(detectedRole);
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
-  const [showPassword, setShowPassword] = useState(false);
-  const [isLoading, setIsLoading] = useState(false);
-  const [error, setError] = useState('');
-
-  const { user, login } = useAuth();
+export function LoginPage() {
+  const { login } = useAuth();
   const navigate = useNavigate();
+  const [show, setShow] = useState(false);
+  const [error, setError] = useState('');
+  const [busy, setBusy] = useState(false);
 
-  const selectedSchool: { name?: string; schoolCode?: string; logoUrl?: string } | null = (() => {
-    try {
-      const raw = localStorage.getItem('selected_school_data');
-      return raw ? JSON.parse(raw) : null;
-    } catch {
-      return null;
-    }
-  })();
-
-  useEffect(() => {
-    setActiveTab(detectedRole);
-  }, [detectedRole]);
-
-  useEffect(() => {
-    if (user) {
-      if (detectedRole === 'admin' && user.role === 'admin') {
-        navigate('/admin/dashboard', { replace: true });
-      } else if (
-        detectedRole === 'staff' &&
-        (user.role === 'staff' || user.role === 'teacher')
-      ) {
-        navigate('/staff/dashboard', { replace: true });
-      }
-    }
-  }, [user, detectedRole, navigate]);
-
-  const handleLogin = async (e: React.FormEvent) => {
-    e.preventDefault();
+  async function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (busy) return;
+    const fields = new FormData(event.currentTarget);
+    setBusy(true);
     setError('');
-
-    const targetEmail = email.trim().toLowerCase();
-    if (
-      targetEmail === 'agent@pssr.com' ||
-      targetEmail === 'agent@schoolos.com' ||
-      targetEmail === 'agent'
-    ) {
-      setError('Invalid ID / Username or Password.');
-      return;
-    }
-
-    setIsLoading(true);
     try {
-      const currentRole = location.pathname.includes('/staff') ? 'staff' : activeTab;
-      const success = await login(email, password, currentRole);
-      if (success) {
-        navigate(currentRole === 'admin' ? '/admin/dashboard' : '/staff/dashboard');
-      } else {
-        setError(
-          currentRole === 'admin'
-            ? 'Invalid Admin ID / Username or Password.'
-            : 'Invalid Staff ID / Phone / Employee ID or Password.'
-        );
+      const portal = await login(String(fields.get('email')), String(fields.get('password')));
+      if (portal) {
+        navigate('/' + portal + '/dashboard', { replace: true });
+        return;
       }
-    } catch {
-      setError('Login failed. Please verify your credentials.');
+      setError('Check your login ID and password.');
+    } catch (err: any) {
+      setError(err.response?.status === 401 ? 'Check your login ID and password.'
+        : err.response?.status === 429 ? 'Too many attempts. Please try again later.'
+        : 'Couldn’t connect to Vidyut. Please try again.');
     } finally {
-      setIsLoading(false);
+      setBusy(false);
     }
-  };
-
-  const rightPanelBg = isLight
-    ? 'bg-white text-[#0F172A]'
-    : 'bg-[#0B1120] text-[#F8FAFC]';
-  const surfaceCard = isLight
-    ? 'bg-[#F8FAFC] border-[#E2E8F0]'
-    : 'bg-[#0F172A] border-[#1E293B]';
-  const inputBg = isLight
-    ? 'bg-[#F8FAFC] border-[#CBD5E1] text-[#0F172A] placeholder:text-[#94A3B8]'
-    : 'bg-[#0F172A] border-[#334155] text-white placeholder:text-slate-500';
-  const headingText = isLight ? 'text-[#0F172A]' : 'text-white';
-  const mutedText = isLight ? 'text-[#475569]' : 'text-[#CBD5E1]';
-  const subtleText = isLight ? 'text-[#64748B]' : 'text-[#94A3B8]';
+  }
 
   return (
-    <div className="min-h-screen flex flex-col lg:flex-row font-sans antialiased">
-      {/* LEFT BRAND & SCHOOL CONTEXT PANEL (DEEP NAVY) */}
-      <aside className="dark-panel lg:w-[44%] xl:w-[42%] bg-[#0B1528] text-white p-6 sm:p-10 lg:p-12 flex flex-col justify-between border-b lg:border-b-0 lg:border-r border-slate-800">
-        {/* Top Back Link */}
-        {/* Top Brand Wordmark */}
-        <div className="flex items-center justify-between gap-3">
-          <div className="flex items-center gap-3">
-            <VidyutWordmark variant="dark" className="h-4" />
-            <span className="text-slate-600">·</span>
-            <span className="text-[11px] text-slate-400">PSSR Technologies</span>
+    <main className="direct-login">
+      <header><ThemeToggle compact /></header>
+      <section aria-label="Vidyut sign in">
+        <div className="login-brand">
+          <svg viewBox="0 0 120 96" aria-hidden="true">
+            <defs>
+              <g id="vidyut-laurel">
+                <path d="M63 87Q14 78 20 34" fill="none" stroke="currentColor" />
+                <path d="M20 40Q11 30 24 17Q26 29 20 40M20 50Q8 47 7 31Q18 38 20 50
+                  M21 52Q18 41 31 32Q30 45 21 52M25 62Q12 61 6 46Q19 50 25 62
+                  M27 63Q21 52 34 44Q34 55 27 63M34 74Q19 74 12 61Q26 62 34 74
+                  M35 73Q25 64 37 56Q40 66 35 73M47 82Q32 88 22 76Q36 73 47 82
+                  M47 81Q36 77 41 65Q49 71 47 81M58 86Q51 94 36 89Q45 82 58 86" />
+              </g>
+            </defs>
+            <use href="#vidyut-laurel" />
+            <use href="#vidyut-laurel" transform="translate(120) scale(-1 1)" />
+            <path d="M60 3Q61 13 69 14Q61 15 60 25Q59 15 51 14Q59 13 60 3M44 11l2 4-2 4-2-4zM76 11l2 4-2 4-2-4z" />
+            <path d="M32 26C42 26 46 30 50 39L62 64L77 31H82L61 77H59L40 37Q36 28 32 26" />
+          </svg>
+          <img src="/vidyut-wordmark-white.png" alt="Vidyut" />
+        </div>
+        <form onSubmit={submit}>
+          <h1><span>School portal</span></h1>
+          <div className="login-fields">
+            <label htmlFor="login-id">Login ID</label>
+            <div className="login-field">
+              <UserRound size={18} />
+              <input id="login-id" name="email" autoComplete="username" autoCapitalize="none" spellCheck={false}
+                placeholder="Username, email or phone" required />
+            </div>
+            <label htmlFor="login-password">Password</label>
+            <div className="login-field">
+              <LockKeyhole size={17} />
+              <input id="login-password" name="password" type={show ? 'text' : 'password'}
+                autoComplete="current-password" required placeholder="Enter your password" />
+              <button type="button" onClick={() => setShow(!show)} aria-label={show ? 'Hide password' : 'Show password'}>
+                {show ? <EyeOff size={18} /> : <Eye size={18} />}
+              </button>
+            </div>
+            {error && <p role="alert">{error}</p>}
+            <button type="submit" disabled={busy}>{busy ? 'Signing in…' : 'Sign in'} <ArrowRight size={18} /></button>
+            <details>
+              <summary><CircleHelp size={16} />Need help signing in?<ChevronDown size={15} /></summary>
+              <p>Use the ID assigned to your account. Staff can also use an employee ID. If you’ve forgotten your password, contact your administrator.</p>
+            </details>
           </div>
-          {selectedSchool?.schoolCode && (
-            <span className="text-[11px] font-mono uppercase tracking-wider text-blue-400">
-              CODE: {selectedSchool.schoolCode}
-            </span>
-          )}
-        </div>
-
-        {/* Center Vidyut & School Identity Presentation */}
-        <div className="py-12 lg:py-0 flex flex-col items-center text-center space-y-5 v-text-rise">
-          <img
-            src="/vidyut-logo-full-white.png"
-            alt="Vidyut — Schools, Made Simpler."
-            className="h-20 sm:h-24 w-auto object-contain select-none"
-          />
-          <div className="space-y-1.5">
-            <span className="text-[11px] font-semibold uppercase tracking-[0.18em] text-blue-400 block">
-              {activeTab === 'admin' ? 'Admin Portal' : 'Staff Portal'}
-            </span>
-            <h1 className="font-['Plus_Jakarta_Sans',sans-serif] text-xl sm:text-2xl font-bold tracking-tight text-white">
-              {selectedSchool?.name || 'PSSR Technologies'}
-            </h1>
-          </div>
-        </div>
-
-        {/* Bottom Footer */}
-        <div className="flex items-center justify-between text-[11px] text-slate-400 pt-4 border-t border-slate-800/80">
-          <span>© 2026 PSSR Technologies</span>
-          <Link to="/" className="text-slate-300 hover:text-white transition-colors inline-flex items-center gap-1.5">
-            <VidyutWordmark variant="dark" className="h-3" />
-            <span>Home →</span>
-          </Link>
-        </div>
-      </aside>
-
-      {/* RIGHT AUTHENTICATION WORKSPACE */}
-      <main className={`flex-1 flex flex-col justify-between p-6 sm:p-10 lg:p-12 transition-colors ${rightPanelBg}`}>
-        {/* Top Utility Bar */}
-        <div className="flex items-center justify-between gap-4">
-          <Link
-            to={selectedSchool?.schoolCode ? `/school/${selectedSchool.schoolCode}` : '/portal'}
-            className={`h-9 px-3 rounded border text-xs font-medium inline-flex items-center gap-1.5 transition-colors ${
-              isLight
-                ? 'bg-[#F8FAFC] border-[#E2E8F0] text-[#475569] hover:border-[#2563EB]'
-                : 'bg-[#0F172A] border-[#1E293B] text-[#CBD5E1] hover:border-[#2563EB]'
-            }`}
-          >
-            <ArrowLeft className="w-3.5 h-3.5" />
-            <span>
-              {selectedSchool?.schoolCode ? `Back to ${selectedSchool.schoolCode}` : 'Back to Portal'}
-            </span>
-          </Link>
-          <ThemeToggle compact className="!h-9 !w-9" />
-        </div>
-
-        {/* Centered Sign-In Form */}
-        <div key={activeTab} className="w-full max-w-md mx-auto py-10 space-y-6 v-panel-swap">
-          <div>
-            <h1 className={`font-['Plus_Jakarta_Sans',sans-serif] text-2xl sm:text-3xl font-bold tracking-tight v-text-rise ${headingText}`}>
-              {activeTab === 'admin' ? 'School Administrator Sign In' : 'Teacher / Staff Sign In'}
-            </h1>
-          </div>
-
-          {/* Role Tab Switcher on generic /login route */}
-          {!defaultRole &&
-            !location.pathname.includes('/staff') &&
-            !location.pathname.includes('/admin') && (
-              <div className={`p-1 rounded-lg grid grid-cols-2 gap-1 border ${surfaceCard}`}>
-                <button
-                  type="button"
-                  onClick={() => setActiveTab('admin')}
-                  className={`flex items-center justify-center gap-2 py-2 rounded text-xs font-semibold transition-colors ${
-                    activeTab === 'admin' ? 'bg-[#2563EB] text-white' : mutedText
-                  }`}
-                >
-                  <ShieldCheck className="w-4 h-4" />
-                  <span>Admin Portal</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setActiveTab('staff')}
-                  className={`flex items-center justify-center gap-2 py-2 rounded text-xs font-semibold transition-colors ${
-                    activeTab === 'staff' ? 'bg-[#2563EB] text-white' : mutedText
-                  }`}
-                >
-                  <UserCheck className="w-4 h-4" />
-                  <span>Staff Portal</span>
-                </button>
-              </div>
-            )}
-
-          {error && (
-            <div className="p-3 bg-red-50 border border-red-200 text-red-700 text-xs font-medium rounded text-center">
-              {error}
-            </div>
-          )}
-
-          <form onSubmit={handleLogin} className="space-y-4">
-            <div>
-              <label className={`block text-xs font-semibold uppercase tracking-wider mb-1.5 ${mutedText}`}>
-                {activeTab === 'admin' ? 'Admin ID / Username *' : 'Staff Phone / Email *'}
-              </label>
-              <div className="relative">
-                <Mail className={`w-4 h-4 absolute left-3 top-3 ${subtleText}`} />
-                <input
-                  type="text"
-                  required
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  placeholder={
-                    activeTab === 'admin'
-                      ? 'admin@school.com or MHS01ADM'
-                      : 'staff@school.com, MHS01TCR, or 9876543210'
-                  }
-                  className={`w-full h-10 border rounded pl-9 pr-3 text-xs focus:outline-none focus:border-[#2563EB] transition-colors ${inputBg}`}
-                />
-              </div>
-            </div>
-
-            <div>
-              <label className={`block text-xs font-semibold uppercase tracking-wider mb-1.5 ${mutedText}`}>
-                Password *
-              </label>
-              <div className="relative">
-                <Lock className={`w-4 h-4 absolute left-3 top-3 ${subtleText}`} />
-                <input
-                  type={showPassword ? 'text' : 'password'}
-                  required
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  placeholder="••••••••"
-                  className={`w-full h-10 border rounded pl-9 pr-9 text-xs focus:outline-none focus:border-[#2563EB] transition-colors ${inputBg}`}
-                />
-                <button
-                  type="button"
-                  onClick={() => setShowPassword(!showPassword)}
-                  className={`absolute right-3 top-3 ${subtleText}`}
-                  aria-label="Toggle password visibility"
-                >
-                  {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-                </button>
-              </div>
-            </div>
-
-            <div className="flex items-center justify-between text-xs pt-1">
-              <Link to="/forgot-password" className="text-[#2563EB] hover:underline font-medium">
-                Forgot password?
-              </Link>
-              <Link to="/portal" className={`hover:underline ${subtleText}`}>
-                Switch School
-              </Link>
-            </div>
-
-            <button
-              type="submit"
-              disabled={isLoading}
-              className="w-full h-11 font-semibold text-sm rounded transition-colors flex items-center justify-center gap-2 mt-2 text-white bg-[#2563EB] hover:bg-[#1D4ED8]"
-            >
-              <span>
-                {isLoading
-                  ? 'Authenticating...'
-                  : `Sign In to ${activeTab === 'admin' ? 'Admin' : 'Staff'} Portal`}
-              </span>
-              <ArrowRight className="w-4 h-4" />
-            </button>
-          </form>
-        </div>
-
-        <div />
-      </main>
-    </div>
+        </form>
+      </section>
+    </main>
   );
-};
+}
 
 export default LoginPage;

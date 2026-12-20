@@ -161,7 +161,7 @@ export const StudentProfilePage: React.FC = () => {
       {/* HEADER BAR */}
       <PageHeader
         title={student.fullName}
-        subtitle={`Reg Number: ${student.registrationNumber} • Class: ${student.className} - ${student.sectionName}`}
+        subtitle={`${student.registrationNumber} · ${student.className}${student.sectionName ? ' · ' + student.sectionName : ''}`}
         action={
           <div className="flex items-center gap-2">
             <button
@@ -194,13 +194,13 @@ export const StudentProfilePage: React.FC = () => {
         <div className="flex items-center gap-3 sm:gap-4">
           <div className="min-w-0 flex-1">
             <div className="flex items-center gap-2.5 flex-wrap">
-              <h2 className="text-lg sm:text-xl font-semibold text-[#F3F4F6] truncate">{student.fullName}</h2>
+              <span className="text-sm font-medium">Enrolment</span>
               <span className="px-2 py-0.5 rounded text-[10px] font-medium uppercase tracking-wider bg-emerald-950/40 text-emerald-400 border border-emerald-800/50">
                 {student.status || 'Active'}
               </span>
             </div>
             <p className="text-xs text-[#9CA3AF] mt-1">
-              Admission: <span className="font-medium text-[#F3F4F6]">{student.admissionDate}</span> • Reg: <span className="font-mono text-blue-400 font-medium">{student.registrationNumber}</span>
+              Admission: <span className="font-medium text-[#F3F4F6]">{student.admissionDate}</span>
             </p>
           </div>
         </div>
@@ -208,7 +208,7 @@ export const StudentProfilePage: React.FC = () => {
         <div className="grid grid-cols-3 gap-2.5 text-center text-xs border-t md:border-t-0 md:border-l border-[#303B4D] pt-3 md:pt-0 md:pl-6">
           <div className="p-2.5 rounded-lg bg-[#243244] border border-[#303B4D]">
             <p className="text-[#9CA3AF] font-medium uppercase text-[10px] tracking-wider">Attendance</p>
-            <p className="text-sm sm:text-base font-semibold text-[#F3F4F6] mt-0.5 font-mono">{student.attendancePercentage || 100}%</p>
+            <p className="text-sm sm:text-base font-semibold text-[#F3F4F6] mt-0.5 font-mono">{student.attendancePercentage ?? 100}%</p>
           </div>
 
           <div className="p-2.5 rounded-lg bg-[#243244] border border-[#303B4D]">
@@ -262,7 +262,7 @@ export const StudentProfilePage: React.FC = () => {
             <div>
               <div className="flex items-center gap-2">
                 <IndianRupee className="w-4 h-4 text-blue-400" />
-                <h3 className="font-semibold text-[#F3F4F6] text-sm">Student Fee Account Breakdown</h3>
+                <h3 className="font-semibold text-[#F3F4F6] text-sm">Fee summary</h3>
               </div>
               <p className="text-xs text-[#9CA3AF] mt-0.5">
                 Class: <span className="font-medium text-[#F3F4F6]">{student.className} - {student.sectionName}</span>
@@ -526,7 +526,7 @@ export const StudentProfilePage: React.FC = () => {
           <div className="flex items-center justify-between border-b border-[#303B4D] pb-3">
             <h3 className="font-semibold text-xs text-[#F3F4F6] flex items-center gap-2">
               <GraduationCap className="w-4 h-4 text-purple-400" />
-              <span>Academic Grade Placement</span>
+              <span>Class details</span>
             </h3>
           </div>
 
@@ -559,7 +559,7 @@ export const StudentProfilePage: React.FC = () => {
               <Calendar className="w-4 h-4 text-amber-400" />
               <span>Attendance History</span>
             </h3>
-            <span className="font-mono font-medium text-emerald-400 text-xs">{student.attendancePercentage || 100}% Cumulative Rate</span>
+            <span className="font-mono font-medium text-emerald-400 text-xs">{student.attendancePercentage ?? 100}% Cumulative Rate</span>
           </div>
 
           <div className="overflow-x-auto">
@@ -579,12 +579,12 @@ export const StudentProfilePage: React.FC = () => {
                 ) : (
                   student.attendance?.map((a: any) => (
                     <tr key={a.id} className="hover:bg-[#243244]/60 transition-colors">
-                      <td className="py-2.5 px-4 font-medium text-[#F3F4F6]">{a.attendanceDate}</td>
+                      <td className="py-2.5 px-4 font-medium text-[#F3F4F6]">{a.attendanceDate || a.attendance_date || a.date}<small className="block">{a.session === 'afternoon' ? 'Afternoon' : 'Morning'}</small></td>
                       <td className="py-2.5 px-4 text-center">
                         <span className={`px-2 py-0.5 rounded text-[10px] font-medium uppercase ${
-                          a.status === 'present' ? 'bg-emerald-950/40 text-emerald-400 border border-emerald-800/50' : 'bg-red-950/40 text-red-400 border border-red-800/50'
+                          a.status !== 'absent' ? 'bg-emerald-950/40 text-emerald-400 border border-emerald-800/50' : 'bg-red-950/40 text-red-400 border border-red-800/50'
                         }`}>
-                          {a.status}
+                          {a.status === 'late' ? 'present' : a.status}
                         </span>
                       </td>
                       <td className="py-2.5 px-4 text-right text-[#9CA3AF]">{a.remarks || 'Standard'}</td>
@@ -601,7 +601,7 @@ export const StudentProfilePage: React.FC = () => {
       {activeTab === 'payments' && (
         <div className="bg-[#1F2937] rounded-lg border border-[#303B4D] overflow-hidden">
           <div className="p-3.5 border-b border-[#303B4D] flex items-center justify-between">
-            <h3 className="font-semibold text-xs text-[#F3F4F6]">Payment History Logs</h3>
+            <h3 className="font-semibold text-xs text-[#F3F4F6]">Payments</h3>
             <button
               onClick={() => navigate(`${basePath}/payments?studentId=${student.id}`)}
               className="flex items-center gap-1.5 px-3 py-1.5 bg-blue-600 hover:bg-blue-500 text-white font-medium text-xs rounded-lg transition-colors"
@@ -656,7 +656,7 @@ export const StudentProfilePage: React.FC = () => {
       <Modal
         isOpen={isConcessionOpen}
         onClose={() => setIsConcessionOpen(false)}
-        title="Apply Student Fee Concession / Discount"
+        title="Apply concession"
       >
         <form onSubmit={handleApplyConcession} className="space-y-4">
           <div>
@@ -697,7 +697,7 @@ export const StudentProfilePage: React.FC = () => {
       <Modal
         isOpen={isUpdateDueOpen}
         onClose={() => setIsUpdateDueOpen(false)}
-        title="Update Carried-Over Previous Year Due"
+        title="Previous year balance"
       >
         <form onSubmit={handleUpdatePreviousDue} className="space-y-4">
           <div>
@@ -730,7 +730,7 @@ export const StudentProfilePage: React.FC = () => {
             setIsReceiptOpen(false);
             setReceiptData(null);
           }}
-          title="Official Fee Receipt Print Preview"
+          title="Fee receipt" maxWidth="4xl"
         >
           <PrintableReceipt
             receipt={receiptData}

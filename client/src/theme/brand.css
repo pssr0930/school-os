@@ -1,0 +1,9 @@
+:where(.vh, .direct-login) {
+  --paper: #f9f6ed;
+  --pine: #103838;
+  --brass: #9a621e;
+  --ink: #071719;
+  --gold: #ffca76;
+  --cream: #fffaf0;
+  --muted: #b6c2c1;
+}

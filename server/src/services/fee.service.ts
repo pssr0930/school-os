@@ -4,13 +4,16 @@ import crypto from 'crypto';
 
 export class FeeService {
   static getFeeStructures(schoolId: string) {
-    const activeYear = dbStore.academicYears.find(ay => (ay.schoolId === schoolId || ay.school_id === schoolId) && ay.isCurrent);
-    const academicYearId = activeYear ? activeYear.id : dbStore.academicYears[0]?.id;
+    const activeYear =
+      dbStore.academicYears.find(ay => (ay.schoolId === schoolId || ay.school_id === schoolId) && (ay.isCurrent || ay.is_current)) ||
+      dbStore.academicYears.find(ay => ay.schoolId === schoolId || ay.school_id === schoolId);
+    if (!activeYear) return [];
+    const academicYearId = activeYear.id;
 
     return dbStore.feeStructures
       .filter(fs => (fs.schoolId === schoolId || fs.school_id === schoolId) && (fs.academicYearId === academicYearId || fs.academic_year_id === academicYearId))
       .map(fs => {
-        const cls = dbStore.classes.find(c => c.id === fs.classId || c.id === fs.class_id);
+        const cls = dbStore.classes.find(c => (c.id === fs.classId || c.id === fs.class_id) && (c.schoolId === schoolId || c.school_id === schoolId));
         return {
           ...fs,
           className: cls ? cls.name : ''
@@ -19,8 +22,22 @@ export class FeeService {
   }
 
   static async createOrUpdateFeeStructure(schoolId: string, data: any) {
-    const activeYear = dbStore.academicYears.find(ay => (ay.schoolId === schoolId || ay.school_id === schoolId) && ay.isCurrent);
-    const academicYearId = activeYear ? activeYear.id : (dbStore.academicYears[0]?.id || crypto.randomUUID());
+    const classValid = dbStore.classes.some(c => c.id === data.classId && (c.schoolId === schoolId || c.school_id === schoolId));
+    if (!classValid) {
+      const err: any = new Error('Class does not belong to this school.');
+      err.statusCode = 400;
+      throw err;
+    }
+
+    const activeYear =
+      dbStore.academicYears.find(ay => (ay.schoolId === schoolId || ay.school_id === schoolId) && (ay.isCurrent || ay.is_current)) ||
+      dbStore.academicYears.find(ay => ay.schoolId === schoolId || ay.school_id === schoolId);
+    if (!activeYear) {
+      const err: any = new Error('No active academic year found for this school.');
+      err.statusCode = 400;
+      throw err;
+    }
+    const academicYearId = activeYear.id;
 
     const existingIdx = dbStore.feeStructures.findIndex(fs => 
       (fs.schoolId === schoolId || fs.school_id === schoolId) && 
@@ -92,7 +109,7 @@ export class FeeService {
     const classStudents = dbStore.students.filter(s => (s.schoolId === schoolId || s.school_id === schoolId) && (s.classId === classId || s.class_id === classId));
     
     classStudents.forEach(st => {
-      const sfIdx = dbStore.studentFees.findIndex(sf => sf.studentId === st.id || sf.student_id === st.id);
+      const sfIdx = dbStore.studentFees.findIndex(sf => (sf.studentId === st.id || sf.student_id === st.id) && (sf.schoolId === schoolId || sf.school_id === schoolId));
       if (sfIdx !== -1) {
         const sf = dbStore.studentFees[sfIdx];
         sf.baseFee = newTotalFee;
@@ -103,8 +120,14 @@ export class FeeService {
   }
 
   static async applyConcession(schoolId: string, studentId: string, userId: string, amount: number, reason: string) {
-    const activeYear = dbStore.academicYears.find(ay => (ay.schoolId === schoolId || ay.school_id === schoolId) && ay.isCurrent);
-    const academicYearId = activeYear ? activeYear.id : (dbStore.academicYears[0]?.id || crypto.randomUUID());
+    const student = dbStore.students.find(s => s.id === studentId && (s.schoolId === schoolId || s.school_id === schoolId));
+    if (!student) return null;
+
+    const activeYear =
+      dbStore.academicYears.find(ay => (ay.schoolId === schoolId || ay.school_id === schoolId) && (ay.isCurrent || ay.is_current)) ||
+      dbStore.academicYears.find(ay => ay.schoolId === schoolId || ay.school_id === schoolId);
+    if (!activeYear) return null;
+    const academicYearId = activeYear.id;
 
     const concessionId = crypto.randomUUID();
 
@@ -153,7 +176,7 @@ export class FeeService {
           concession_amount: updatedSf.concessionAmount,
           final_fee: updatedSf.finalFee,
           balance: updatedSf.balance
-        }).eq('student_id', studentId);
+        }).eq('student_id', studentId).eq('school_id', schoolId);
       }
       console.log(`[Supabase PostgreSQL] Persisted concession of INR ${amount} for student ${studentId}.`);
     } catch (err) {
@@ -184,7 +207,7 @@ export class FeeService {
           previous_year_due: previousYearDue,
           final_fee: updatedSf.finalFee,
           balance: updatedSf.balance
-        }).eq('student_id', studentId);
+        }).eq('student_id', studentId).eq('school_id', schoolId);
       }
       console.log(`[Supabase PostgreSQL] Persisted previous year due of INR ${previousYearDue} for student ${studentId}.`);
     } catch (err) {

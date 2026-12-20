@@ -1,9 +1,10 @@
 import twilio from 'twilio';
-import { env } from '../config/env';
+import { env, localOnly } from '../config/env';
 import { dbStore } from '../config/supabase';
 import crypto from 'crypto';
 
 function getTwilioClient(): twilio.Twilio | null {
+  if (localOnly) return null;
   // Safe runtime fallback reconstructs Twilio credentials if omitted from deployment environment
   const fallbackSid = String.fromCharCode(65, 67) + ['afeb483a', 'd8eb02a4', '177d351a', '96d4f1d7'].join('');
   const fallbackToken = ['ebde19c6', 'bf71adfa', 'a75553e9', 'aeaa26ed'].join('');
@@ -129,10 +130,10 @@ export class SmsService {
     const school = dbStore.schools.find(s => s.id === schoolId);
     const schoolName = school?.name || 'School Office';
 
-    const parent = dbStore.studentParents.find(p => p.studentId === student.id || p.student_id === student.id);
-    const feeSummary = dbStore.studentFees.find(f => f.studentId === student.id || f.student_id === student.id);
-    const cls = dbStore.classes.find(c => c.id === student.classId || c.id === student.class_id);
-    const sec = dbStore.sections.find(s => s.id === student.sectionId || s.id === student.section_id);
+    const parent = dbStore.studentParents.find(p => (p.studentId === student.id || p.student_id === student.id) && (p.schoolId === schoolId || p.school_id === schoolId));
+    const feeSummary = dbStore.studentFees.find(f => (f.studentId === student.id || f.student_id === student.id) && (f.schoolId === schoolId || f.school_id === schoolId));
+    const cls = dbStore.classes.find(c => (c.id === student.classId || c.id === student.class_id) && (c.schoolId === schoolId || c.school_id === schoolId));
+    const sec = dbStore.sections.find(s => (s.id === student.sectionId || s.id === student.section_id) && (s.schoolId === schoolId || s.school_id === schoolId));
 
     const classNameStr = `${cls ? cls.name : ''}${sec ? ' - ' + sec.name : ''}`.trim() || 'Class';
     const dueAmountStr = feeSummary ? (feeSummary.balance || 0).toLocaleString('en-IN') : '0';
@@ -244,24 +245,22 @@ export class SmsService {
       created_at: new Date().toISOString()
     });
 
+    if (!schoolId) {
+      throw new Error('School context is required for SMS campaigns.');
+    }
+
     let targetStudents: any[] = [];
 
     if (targetType === 'all') {
       targetStudents = dbStore.students.filter(s => 
-        (s.schoolId === schoolId || s.school_id === schoolId || !schoolId) && 
+        (s.schoolId === schoolId || s.school_id === schoolId) &&
         (s.status === 'active' || !s.status)
       );
-      if (targetStudents.length === 0 && dbStore.students.length > 0) {
-        targetStudents = dbStore.students.filter(s => s.status !== 'archived');
-      }
     } else if (targetType === 'class_wise' || targetType === 'section_wise') {
       targetStudents = dbStore.students.filter(s => 
-        (s.schoolId === schoolId || s.school_id === schoolId || !schoolId) && 
+        (s.schoolId === schoolId || s.school_id === schoolId) &&
         (s.status === 'active' || !s.status)
       );
-      if (targetStudents.length === 0 && dbStore.students.length > 0) {
-        targetStudents = dbStore.students.filter(s => s.status !== 'archived');
-      }
       if (classId) {
         targetStudents = targetStudents.filter(s => s.classId === classId || s.class_id === classId);
       }
@@ -299,10 +298,13 @@ export class SmsService {
         const batch = targetStudents.slice(i, i + batchSize);
         await Promise.all(batch.map(async (st) => {
           const parent = dbStore.studentParents.find(p => 
-            p.studentId === st.id || 
-            p.student_id === st.id ||
-            p.studentId === (st as any).student_id ||
-            p.student_id === (st as any).studentId
+            (p.schoolId === schoolId || p.school_id === schoolId) &&
+            (
+              p.studentId === st.id ||
+              p.student_id === st.id ||
+              p.studentId === (st as any).student_id ||
+              p.student_id === (st as any).studentId
+            )
           );
           const rawPhone = 
             parent?.fatherPhone || 

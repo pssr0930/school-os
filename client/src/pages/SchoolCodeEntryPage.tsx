@@ -30,10 +30,10 @@ export const SchoolCodeEntryPage: React.FC = () => {
   const [errorMessage, setErrorMessage] = useState('');
   const [registeredSchools, setRegisteredSchools] = useState<PublicSchoolItem[]>([
     {
-      id: 'ec18034a-1640-4e97-a5c2-097a36152a8b',
-      name: 'Murthy High School',
-      schoolCode: 'MHS',
-      city: 'Kakinada',
+      id: 'demo-school',
+      name: 'Example School',
+      schoolCode: 'DEMO',
+      city: 'Demo City',
       logoUrl: '/pssr-logo.png'
     }
   ]);
@@ -77,13 +77,13 @@ export const SchoolCodeEntryPage: React.FC = () => {
     const localMatch = registeredSchools.find(
       (s) => (s.schoolCode || '').toUpperCase() === targetCode
     );
-    if (localMatch && (targetCode === 'MHS' || localMatch.id)) {
+    if (localMatch && (targetCode === 'DEMO' || localMatch.id)) {
       const fastSchoolData = {
-        id: localMatch.id || 'ec18034a-1640-4e97-a5c2-097a36152a8b',
-        name: localMatch.name || 'Murthy High School',
+        id: localMatch.id || 'demo-school',
+        name: localMatch.name || 'Example School',
         schoolCode: targetCode,
         logoUrl: localMatch.logoUrl || '/pssr-logo.png',
-        city: localMatch.city || 'Kakinada',
+        city: localMatch.city || 'Demo City',
         motto: 'Empowering Minds, Shaping Futures & Inspiring Leaders'
       };
       localStorage.setItem('selected_school_code', targetCode);
@@ -144,36 +144,20 @@ export const SchoolCodeEntryPage: React.FC = () => {
   const subtleText = isLight ? 'text-[#64748B]' : 'text-[#94A3B8]';
 
   return (
-    <div className="min-h-screen flex flex-col lg:flex-row font-sans antialiased">
-      {/* LEFT BRAND PANEL (DEEP NAVY — CLEAN VIDYUT LOGO) */}
-      <aside className="dark-panel lg:w-[44%] xl:w-[42%] bg-[#0B1528] text-white p-6 sm:p-10 lg:p-12 flex flex-col justify-between border-b lg:border-b-0 lg:border-r border-slate-800">
-        {/* Top Brand Wordmark */}
-        <div className="flex items-center gap-3">
-          <VidyutWordmark variant="dark" className="h-4" />
-          <span className="text-slate-600">·</span>
-          <span className="text-[11px] text-slate-400">PSSR Technologies</span>
-        </div>
+    <div className="access-page access-arrival min-h-screen flex flex-col lg:flex-row antialiased">
+      <aside className="access-art dark-panel">
+        <div className="access-brand">
+          <VidyutWordmark variant="dark" className="h-7" />
 
-        {/* Centered Vidyut Logo Presentation */}
-        <div className="py-12 lg:py-0 flex flex-col items-center text-center space-y-5 v-text-rise">
-          <img
-            src="/vidyut-logo-full-white.png"
-            alt="Vidyut — Schools, Made Simpler."
-            className="h-20 sm:h-24 w-auto object-contain select-none"
-          />
-          <div className="space-y-1.5">
-            <span className="text-[11px] font-semibold uppercase tracking-[0.18em] text-blue-400 block">
-              Campus Access Gateway
-            </span>
-            <h1 className="font-['Plus_Jakarta_Sans',sans-serif] text-xl sm:text-2xl font-bold tracking-tight text-white">
-              PSSR Technologies
-            </h1>
-          </div>
+        </div>
+        <div className="access-caption v-text-rise">
+          <p>School operating system</p>
+          <h1>Schools,<br /><em>made simpler.</em></h1>
         </div>
 
         {/* Bottom Footer */}
         <div className="flex items-center justify-between text-[11px] text-slate-400 pt-4 border-t border-slate-800/80">
-          <span>© 2026 PSSR Technologies</span>
+          <span>Built and crafted by PSSR Technologies</span>
         </div>
       </aside>
 
@@ -202,7 +186,7 @@ export const SchoolCodeEntryPage: React.FC = () => {
         <div className="w-full max-w-md mx-auto py-10 space-y-7 v-page-enter">
           <div>
             <h2 className={`font-['Plus_Jakarta_Sans',sans-serif] text-2xl font-bold tracking-tight v-text-rise ${headingText}`}>
-              Enter Your School Code
+              Enter your school code
             </h2>
           </div>
 
@@ -262,7 +246,7 @@ export const SchoolCodeEntryPage: React.FC = () => {
                     setSchoolCode(e.target.value.toUpperCase());
                     if (errorMessage) setErrorMessage('');
                   }}
-                  placeholder="e.g. MHS"
+                  placeholder="e.g. DEMO"
                   className={`w-full h-11 rounded border pl-10 pr-10 text-sm font-mono font-semibold uppercase tracking-widest focus:outline-none focus:border-[#2563EB] transition-colors ${
                     isLight
                       ? 'bg-[#F8FAFC] border-[#CBD5E1] text-[#0F172A] placeholder:text-[#94A3B8]'
