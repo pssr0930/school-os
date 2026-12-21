@@ -1,6 +1,8 @@
 import { dbStore, supabaseAdmin } from '../config/supabase';
 import crypto from 'crypto';
-import { env } from '../config/env';
+import { localOnly } from '../config/env';
+import { hashPassword } from './password.util';
+import { savePortalHash } from './portalCredentials';
 
 export interface CreateStaffDTO {
   fullName: string;
@@ -29,10 +31,10 @@ export class StaffService {
       full_name: data.fullName,
       email: data.email, // Custom Staff ID / Username
       phone: data.phone || '',
-      password: data.password || 'password123',
+      password: data.password,
       created_at: new Date().toISOString()
     };
-    dbStore.profiles.push(profile);
+
 
     // 2. School Member Membership
     const member = {
@@ -42,6 +44,13 @@ export class StaffService {
       role: data.role,
       status: 'active'
     };
+    if (!localOnly) {
+      const { password, ...publicProfile } = profile;
+      await supabaseAdmin.from('profiles').insert(publicProfile).throwOnError();
+      await savePortalHash(userId, hashPassword(password), 'create');
+      await supabaseAdmin.from('school_members').insert(member).throwOnError();
+    }
+    dbStore.profiles.push(profile);
     dbStore.schoolMembers.push(member);
 
     // 3. Staff Details Record
@@ -55,7 +64,7 @@ export class StaffService {
       joiningDate: data.joiningDate || new Date().toISOString().split('T')[0],
       qualification: data.qualification || '',
       phone: data.phone || '',
-      password: data.password || 'password123',
+      password: data.password,
       address: data.address || '',
       status: 'active'
     };
@@ -74,30 +83,11 @@ export class StaffService {
     // Save to local disk immediately
     dbStore.saveToDisk();
 
-    // Persist to real Supabase PostgreSQL tables if connected
-    try {
-      const { error: prErr } = await supabaseAdmin.from('profiles').insert([{
-        id: profile.id,
-        auth_user_id: profile.auth_user_id,
-        full_name: profile.full_name,
-        email: profile.email,
-        phone: profile.phone
-      }]);
-      if (prErr) console.warn('[Supabase Staff Profile Insert Warning]', prErr.message || prErr);
-
-      const { error: smErr } = await supabaseAdmin.from('school_members').insert([member]);
-      if (smErr) console.warn('[Supabase School Member Insert Warning]', smErr.message || smErr);
-
-      console.log(`[Supabase PostgreSQL Sync] Persisted staff member "${data.fullName}" to real database.`);
-    } catch (err: any) {
-      console.warn('[Supabase Staff Sync Warning]', err.message || err);
-    }
-
     return {
       userId,
       fullName: data.fullName,
       staffId: data.email,
-      password: data.password || 'password123',
+      password: data.password,
       role: data.role,
       employeeId: empId,
       permissions: data.permissions
@@ -115,7 +105,7 @@ export class StaffService {
         userId: m.user_id,
         fullName: profile?.full_name || 'Staff Member',
         email: profile?.email || 'N/A', // Staff ID / Username
-        password: (detail as any)?.password || (profile as any)?.password || 'password123', // Fixed Login Password
+        password: (detail as any)?.password || (profile as any)?.password || '',
         phone: profile?.phone || detail?.phone || 'N/A',
         role: m.role,
         status: m.status,
@@ -128,11 +118,12 @@ export class StaffService {
 
   static async updatePassword(schoolId: string, userId: string, newPassword: string) {
     const member = dbStore.schoolMembers.find(sm => (sm.school_id === schoolId || sm.schoolId === schoolId) && (sm.user_id === userId || sm.userId === userId));
-    if (!member) return false;
+    if (!member || member.role === 'admin') return false;
 
     const profile = dbStore.profiles.find(p => p.id === userId);
     const detail = dbStore.staffProfiles.find(sp => sp.user_id === userId && (sp.school_id === schoolId || sp.schoolId === schoolId));
 
+    await savePortalHash(userId, hashPassword(newPassword), 'reset');
     if (profile) (profile as any).password = newPassword;
     if (detail) (detail as any).password = newPassword;
 

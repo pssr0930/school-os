@@ -16,6 +16,7 @@ import { original, sampleSchool } from './preview';
 import { Devices, FeatureGallery } from './Showcase';
 import './vidyut.css';
 import './showcase.css';
+import './viewport.css';
 
 const roles = [
   [Landmark, 'Principals', 'Compare attendance across classes and review daily collections before the first staff meeting.'],

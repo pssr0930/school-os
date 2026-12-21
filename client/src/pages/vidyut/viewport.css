@@ -1,0 +1,116 @@
+/* Fit the resting state to the available screen. Keep sections free to grow
+   when a visitor expands an answer, increases text size or opens a form error. */
+.vh > main > section {
+  min-height: 100vh;
+  min-height: 100svh;
+}
+.vh :is(.vs-devices, .vs-gallery, .vh-people, .vh-stories, .vh-faq, .vh-end) {
+  align-content: center;
+  padding-block: clamp(24px, 4svh, 64px);
+}
+.vh .vh-intro { padding-block: clamp(20px, 4svh, 72px); }
+.vh .vh-hero { padding-bottom: clamp(60px, 9svh, 116px); }
+.vh .vs-set {
+  width: min(89vw, 122svh, 1310px);
+  margin-block: clamp(26px, 4svh, 64px);
+}
+.vh .vs-tabs { margin-block: clamp(15px, 2.5svh, 32px); }
+.vh .vs-slide { padding-block: clamp(24px, 4svh, 72px); }
+.vh .vh-people dl div { padding-block: clamp(14px, 2.3svh, 24px); }
+.vh .vs-schools { margin-block: 3svh; }
+.vh .vh-speakers { margin-top: 3.5svh; }
+
+@media (min-width: 721px) {
+  .vh :is(.vs-devices, .vs-heading, .vh-people, .vh-faq) h2 {
+    font-size: clamp(42px, min(5.2vw, 8.5svh), 88px);
+  }
+  .vh .vh-quotes blockquote { font-size: clamp(32px, min(3.75vw, 6svh), 60px); }
+  .vh .vs-example { min-height: clamp(290px, 42svh, 380px); padding: min(2.4vw, 3svh); }
+  .vh .vs-info h3 { font-size: clamp(36px, min(4vw, 6.5svh), 72px); }
+}
+@media (min-width: 721px) and (max-height: 780px) {
+  .vh .vh-intro { padding-block: 16px; }
+  .vh .vh-header { min-height: 74px; }
+  .vh .vh-arch { top: 122px; }
+  .vh .vh-toolbar { min-height: 68px; }
+  .vh .vh-register { min-height: 0; padding-block: 18px; }
+  .vh .vh-register tbody tr { height: clamp(44px, 8svh, 60px); }
+  .vh .vs-set { width: min(88vw, 113svh); }
+  .vh .vs-device-picker { margin-top: 16px; }
+  .vh .vs-tabs { margin-block: 12px; }
+  .vh .vs-example { font-size: 14px; }
+  .vh .vs-info small { margin-top: 20px; }
+  .vh .vh-quotation { margin-block: 4px 16px; }
+  .vh .vh-request { margin-top: 22px; gap: 14px; }
+  .vh .vh-request input:not([hidden]) { padding-block: 10px; }
+}
+@media (min-width: 721px) and (max-height: 700px) {
+  .vh .vs-gallery { padding-block: 14px; }
+  .vh .vs-slide { padding-block: 16px; }
+  .vh .vs-heading h2 { margin-top: 12px; }
+  .vh .vs-breakdown svg { max-height: 28svh; }
+}
+@media (max-width: 720px) {
+  .vh .vh-hero { padding-bottom: 0; }
+  .vh .vh-intro { padding-block: 3svh; }
+  .vh .vh-arch { height: auto; flex: 1 0 clamp(176px, 30svh, 360px); max-height: 52svh; }
+  .vh .vs-set { width: min(92vw, 85svh); }
+  .vh .vs-set:is([data-focus=Tablet],[data-focus=Phone]) { width: min(92vw, 49svh); }
+  .vh .vs-slide { padding-block: 20px; }
+  .vh .vh-people { padding-block: 29svh 3svh; }
+  .vh .vh-people .vh-daylight { height: 39svh; }
+  .vh .vh-end { padding-block: 19svh 3svh; }
+  .vh .vh-end .vh-daylight { height: 35svh; }
+}
+@media (max-width: 720px) and (max-height: 780px) {
+  .vh .vh-header { min-height: 60px; }
+  .vh .vh-intro { padding-block: 12px; }
+  .vh h1 { font-size: min(14vw, 8svh); margin-block: 15px 10px; }
+  .vh .vh-experience { margin-top: 14px; }
+  .vh .vh-arch { margin-top: 20px; flex-basis: 132px; }
+  .vh .vh-toolbar { min-height: 0; }
+  .vh .vh-tools button { min-height: 56px; }
+  .vh .vh-school { padding-top: 12px; }
+  .vh .vh-board .vh-workspace { padding-block: 10px; }
+  .vh .vh-register { margin-top: 12px; min-height: 0; }
+  .vh .vh-register tbody tr { height: 7.5svh; }
+  .vh .vh-board-links { padding-block: 10px; }
+  .vh :is(.vs-heading, .vs-devices, .vh-people, .vh-end, .vh-faq) h2 {
+    font-size: clamp(32px, 5.6svh, 42px);
+    margin-top: 12px;
+  }
+  .vh .vs-heading h2 { max-width: 7em; }
+  .vh .vs-tabs { margin-block: 8px; }
+  .vh .vs-slide { padding-block: 14px; gap: 14px; }
+  .vh .vs-info h3 { font-size: 28px; margin: 10px 0 6px; }
+  .vh .vs-example { min-height: 220px; font-size: 13px; padding: 12px; }
+  .vh .vs-example .vs-row { padding-block: 7px; }
+  .vh .vh-people { padding-top: 23svh; }
+  .vh .vh-people .vh-daylight { height: 31svh; }
+  .vh .vh-people dl { margin-top: 16px; }
+  .vh .vh-people dl div { padding-block: 10px; }
+  .vh .vh-people dd { font-size: 14px; }
+  .vh .vh-stories .vh-quotation { margin-block: 0 12px; height: 42px; font-size: 70px; }
+  .vh .vh-quotes blockquote { font-size: clamp(22px, 3.8svh, 28px); }
+  .vh .vh-faq summary { padding-block: 14px; font-size: 16px; }
+  .vh .vh-end { padding-top: 13svh; }
+  .vh .vh-end .vh-daylight { height: 26svh; }
+  .vh .vh-request { gap: 10px; margin-top: 16px; }
+  .vh .vh-request input:not([hidden]) { padding-block: 7px; }
+}
+@media (max-width: 720px) and (max-height: 640px) {
+  .vh .vh-insight { row-gap: 2px; }
+  .vh .vh-filters { margin-bottom: 6px; }
+  .vh .vs-gallery { padding-block: 8px; }
+  .vh .vs-tabs { margin-block: 4px; }
+  .vh .vs-slide { gap: 9px; padding-block: 10px; }
+  .vh .vs-info small { margin-top: 6px; }
+  .vh .vs-info h3 { margin-block: 5px; }
+  .vh .vs-example { min-height: 196px; }
+  .vh .vs-example .vs-row { padding-block: 4px; }
+  .vh .vh-people { padding-block: 19svh 2svh; }
+  .vh .vh-people dl div { padding-block: 8px; }
+  .vh .vh-request { gap: 6px; margin-top: 10px; }
+  .vh .vh-request .vh-demo { margin-top: 4px; }
+  .vh .vh-end { padding-bottom: 2svh; }
+}

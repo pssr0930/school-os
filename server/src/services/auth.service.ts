@@ -1,25 +1,12 @@
 import { dbStore, supabaseAdmin } from '../config/supabase';
-import { env } from '../config/env';
+import { env, localOnly } from '../config/env';
 import crypto from 'crypto';
 import jwt from 'jsonwebtoken';
 
-export const verifyPassword = (inputPassword: string, storedPassword?: string): boolean => {
-  if (!storedPassword) return false;
-  if (storedPassword.startsWith('scrypt:')) {
-    const [, salt, expectedHex] = storedPassword.split(':');
-    if (!salt || !expectedHex) return false;
-    const derived = crypto.scryptSync(inputPassword, salt, 64);
-    const expected = Buffer.from(expectedHex, 'hex');
-    return derived.length === expected.length && crypto.timingSafeEqual(derived, expected);
-  }
-  return inputPassword === storedPassword;
-};
+import { hashPassword, verifyPassword } from './password.util';
+import { readPortalHash, savePortalHash } from './portalCredentials';
 
-export const hashPassword = (plainPassword: string): string => {
-  const salt = crypto.randomBytes(16).toString('hex');
-  const derived = crypto.scryptSync(plainPassword, salt, 64).toString('hex');
-  return `scrypt:${salt}:${derived}`;
-};
+export { hashPassword, verifyPassword };
 
 export interface RegisterSchoolDTO {
   schoolName: string;
@@ -100,7 +87,6 @@ export class AuthService {
       full_name: data.adminFullName,
       email: data.adminEmail, // Custom ID or Email
       phone: data.adminPhone,
-      password: hashPassword(data.adminPassword || 'password'),
       created_at: new Date().toISOString()
     };
 
@@ -123,9 +109,16 @@ export class AuthService {
       is_current: true
     };
 
-    // Persist to local JSON DB store immediately
+    const passwordHash = hashPassword(data.adminPassword);
+    if (!localOnly) {
+      await supabaseAdmin.from('schools').insert(newSchool).throwOnError();
+      await supabaseAdmin.from('profiles').insert(adminProfile).throwOnError();
+      await savePortalHash(adminUserId, passwordHash, 'create');
+      await supabaseAdmin.from('school_members').insert(schoolMember).throwOnError();
+    }
+
     dbStore.schools.push(newSchool);
-    dbStore.profiles.push(adminProfile);
+    dbStore.profiles.push(localOnly ? { ...adminProfile, password: passwordHash } : adminProfile);
     dbStore.schoolMembers.push(schoolMember);
     dbStore.academicYears.push(newAcademicYear);
 
@@ -191,9 +184,6 @@ export class AuthService {
 
     // Persist to real Supabase PostgreSQL tables
     try {
-      await supabaseAdmin.from('schools').insert([newSchool]);
-      await supabaseAdmin.from('profiles').insert([adminProfile]);
-      await supabaseAdmin.from('school_members').insert([schoolMember]);
       await supabaseAdmin.from('academic_years').insert([newAcademicYear]);
       await supabaseAdmin.from('classes').insert(supabaseClasses);
       await supabaseAdmin.from('sections').insert(supabaseSections);
@@ -245,17 +235,18 @@ export class AuthService {
       return null;
     }
 
-    const storedPassword = profile.password || staffDetail?.password;
-    if (!password || !verifyPassword(password, storedPassword)) {
-      return null;
-    }
-
     const member: any = dbStore.schoolMembers.find(
       sm => (sm.user_id === profile.id || sm.userId === profile.id) && (!sm.status || sm.status === 'active')
     );
     if (!member) {
       return null;
     }
+
+    // Always use the current server-side hash after a restart or an agent reset.
+    const savedHash = await readPortalHash(profile.id);
+    const allowLocal = localOnly || member.role === 'staff' || member.role === 'teacher';
+    const storedPassword = savedHash ?? (allowLocal ? profile.password || staffDetail?.password : undefined);
+    if (!password || !verifyPassword(password, storedPassword)) return null;
 
     const school = dbStore.schools.find(s => s.id === (member.school_id || member.schoolId));
     if (!school) {

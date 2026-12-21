@@ -3,7 +3,6 @@ import ws from 'ws';
 import fs from 'fs';
 import path from 'path';
 import { env, localOnly } from './env';
-import { protectCredential } from '../services/password.util';
 
 const supabaseUrl = (!localOnly && env.SUPABASE_URL && !env.SUPABASE_URL.includes('placeholder')) ? env.SUPABASE_URL : '';
 const supabaseAnonKey = (env.SUPABASE_ANON_KEY && !env.SUPABASE_ANON_KEY.includes('placeholder')) ? env.SUPABASE_ANON_KEY : '';
@@ -194,7 +193,7 @@ class InStore {
 
       if (profilesRes.data && profilesRes.data.length > 0) {
         this.profiles = profilesRes.data.map(p => {
-          const localProfile = this.profiles.find(lp => lp.id === p.id || lp.email === p.email);
+          const localProfile = this.profiles.find(lp => lp.id === p.id);
           return {
             id: p.id,
             auth_user_id: p.auth_user_id || p.id,
@@ -619,7 +618,7 @@ export const syncAllTablesToSupabase = async () => {
         id: p.id,
         auth_user_id: p.auth_user_id || p.authUserId || p.id,
         full_name: p.full_name || p.fullName || 'User',
-        email: p.email.includes('@') ? p.email : `${p.email}@school.com`,
+        email: p.email,
         phone: p.phone || ''
       }));
       await supabaseAdmin.from('profiles').upsert(formattedProfiles, { onConflict: 'id' });

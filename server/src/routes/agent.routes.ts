@@ -5,7 +5,8 @@ import path from 'path';
 import jwt from 'jsonwebtoken';
 import { AuthService, hashPassword, verifyPassword } from '../services/auth.service';
 import { dbStore, supabaseAdmin } from '../config/supabase';
-import { env } from '../config/env';
+import { env, localOnly } from '../config/env';
+import { savePortalHash } from '../services/portalCredentials';
 import { updateEnquirySchema } from '../validators/enquiry.validator';
 
 const router = Router();
@@ -328,6 +329,16 @@ router.post('/schools/:schoolId/users', requireAgentAuth, async (req, res) => {
   const userId = crypto.randomUUID();
   const nowIso = new Date().toISOString();
   const hashedPassword = hashPassword(password);
+  const membershipId = crypto.randomUUID();
+  if (!localOnly) {
+    await supabaseAdmin.from('profiles').insert({
+      id: userId, auth_user_id: userId, full_name: fullName, email, phone
+    }).throwOnError();
+    await savePortalHash(userId, hashedPassword, 'create');
+    await supabaseAdmin.from('school_members').insert({
+      id: membershipId, school_id: targetSchool.id, user_id: userId, role, status: 'active'
+    }).throwOnError();
+  }
 
   dbStore.profiles.push({
     id: userId,
@@ -337,14 +348,14 @@ router.post('/schools/:schoolId/users', requireAgentAuth, async (req, res) => {
     fullName,
     email,
     phone,
-    password: hashedPassword,
+    ...(localOnly ? { password: hashedPassword } : {}),
     role,
     created_at: nowIso,
     createdAt: nowIso
   });
 
   dbStore.schoolMembers.push({
-    id: crypto.randomUUID(),
+    id: membershipId,
     school_id: targetSchool.id,
     schoolId: targetSchool.id,
     user_id: userId,
@@ -394,26 +405,6 @@ router.post('/schools/:schoolId/users', requireAgentAuth, async (req, res) => {
   }
 
   dbStore.saveToDisk();
-
-  // Persist user & school membership to Supabase PostgreSQL so it survives container restarts
-  try {
-    await supabaseAdmin.from('profiles').insert([{
-      id: userId,
-      auth_user_id: userId,
-      full_name: fullName,
-      email,
-      phone
-    }]);
-    await supabaseAdmin.from('school_members').insert([{
-      id: crypto.randomUUID(),
-      school_id: targetSchool.id,
-      user_id: userId,
-      role,
-      status: 'active'
-    }]);
-  } catch (err) {
-    console.warn('[Supabase Agent User Sync Warning]', err);
-  }
 
   return res.status(201).json({
     success: true,
@@ -545,8 +536,9 @@ router.patch('/schools/:schoolId/users/:userId', requireAgentAuth, async (req, r
       return res.status(400).json({ success: false, message: 'New password must be at least 6 characters.' });
     }
     const hashed = hashPassword(trimmedPwd);
-    if (profile) (profile as any).password = hashed;
-    if (staffDetail) (staffDetail as any).password = hashed;
+    await savePortalHash(userId, hashed, 'reset');
+    if (profile) profile.password = localOnly ? hashed : undefined;
+    if (staffDetail) staffDetail.password = localOnly ? hashed : undefined;
   }
 
   dbStore.saveToDisk();
