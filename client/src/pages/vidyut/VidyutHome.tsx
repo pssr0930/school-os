@@ -312,24 +312,34 @@ export function VidyutHome() {
           <DemoRequest school={school} />
         </section>
       </main>
-      <div className="vh-signature">
-        <motion.svg viewBox="0 0 1240 280" fill="currentColor" role="img" aria-label="Vidyut"
-          initial={reduced ? false : { opacity: 0, y: 25, clipPath: 'inset(0 100% 0 0)' }}
-          whileInView={{ opacity: 1, y: 0, clipPath: 'inset(0 0% 0 0)' }}
-          transition={{ duration: 1.15, ease: [.2,.68,.18,1] }} viewport={{ once: true }}>
-          <path d="M0 0Q73 0 106 80L180 249L263 44H280L187 274H157L66 72Q39 11 0 10Z" />
-          <path d="M306 44H346V274H306Z" />
-          <path fillRule="evenodd" d="M390 44H460Q596 44 596 159Q596 274 460 274H390ZM430 58V260H459Q553 260 553 159Q553 58 459 58Z" />
-          <path d="M577 44H623L703 170L778 44H796L717 183V274H677V183Z" />
-          <path d="M820 44H860V178Q860 263 931 263Q999 263 999 180V44H1015V180Q1015 278 925 278Q820 278 820 180Z" />
-          <path d="M1041 44H1240V90Q1227 58 1187 58H1161V274H1121V58H1094Q1053 58 1041 90Z" />
-        </motion.svg>
-        <CampusLine />
-      </div>
       <footer className="vh-footer">
-        <small>© {new Date().getFullYear()} PSSR Technologies</small>
-        <Link to="/login" target="_blank" rel="noopener noreferrer">Login <ArrowUpRight size={16} /></Link>
-        <a href="#home">Back to top <ArrowUp size={16} /></a>
+        <div className="vh-footer-main">
+          <div className="vh-footer-brand">
+            <Wordmark />
+            <p>Schools, <em>made simpler.</em></p>
+            <div className="vh-footer-actions">
+              <a href="#book-demo">Book a demo <ArrowRight size={16} /></a>
+              <Link to="/login" target="_blank" rel="noopener noreferrer">Login <ArrowUpRight size={16} /></Link>
+            </div>
+          </div>
+          <nav aria-label="Platform">
+            <h3>Platform</h3>
+            <a href="#platform">Live preview</a>
+            <a href="#devices">Device previews</a>
+            <a href="#features">Feature gallery</a>
+          </nav>
+          <nav aria-label="Explore">
+            <h3>Explore</h3>
+            <a href="#people">Who it’s for</a>
+            <a href="#testimonials">Testimonials</a>
+            <a href="#faq">FAQs</a>
+          </nav>
+        </div>
+        <CampusLine />
+        <div className="vh-footer-base">
+          <small>© {new Date().getFullYear()} PSSR Technologies</small>
+          <a href="#home">Back to top <ArrowUp size={16} /></a>
+        </div>
       </footer>
     </div>
   );

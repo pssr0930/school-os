@@ -99,6 +99,8 @@
   .vh .vh-request input:not([hidden]) { padding-block: 7px; }
 }
 @media (max-width: 720px) and (max-height: 640px) {
+  .vh .vs-schools { margin-block: 10px; }
+  .vh .vh-quotes figcaption { margin-top: 14px; }
   .vh .vh-insight { row-gap: 2px; }
   .vh .vh-filters { margin-bottom: 6px; }
   .vh .vs-gallery { padding-block: 8px; }
