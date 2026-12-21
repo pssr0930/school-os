@@ -1,7 +1,8 @@
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ArrowRight, Eye, EyeOff, CircleHelp, UserRound, LockKeyhole, ChevronDown } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
+import { prepareLogin } from '../services/loginReady';
 import { ThemeToggle } from '../components/ThemeToggle';
 import './login.css';
 
@@ -11,6 +12,18 @@ export function LoginPage() {
   const [show, setShow] = useState(false);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
+  const [waiting, setWaiting] = useState(false);
+
+  useEffect(() => {
+    // Start loading while the user types. Submit will recheck on failure.
+    void prepareLogin().catch(() => {});
+  }, []);
+
+  useEffect(() => {
+    if (!busy) return;
+    const timer = window.setTimeout(() => setWaiting(true), 3500);
+    return () => window.clearTimeout(timer);
+  }, [busy]);
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -28,9 +41,10 @@ export function LoginPage() {
     } catch (err: any) {
       setError(err.response?.status === 401 ? 'Check your login ID and password.'
         : err.response?.status === 429 ? 'Too many attempts. Please try again later.'
-        : 'Couldn’t connect to Vidyut. Please try again.');
+        : 'Vidyut is temporarily unavailable. Try again shortly with the same password.');
     } finally {
       setBusy(false);
+      setWaiting(false);
     }
   }
 
@@ -66,7 +80,9 @@ export function LoginPage() {
               </button>
             </div>
             {error && <p role="alert">{error}</p>}
-            <button type="submit" disabled={busy}>{busy ? 'Signing in…' : 'Sign in to Vidyut'} <ArrowRight size={18} /></button>
+            <button type="submit" disabled={busy} aria-live="polite">
+              {waiting ? 'Connecting to Vidyut…' : busy ? 'Signing in…' : 'Sign in to Vidyut'} <ArrowRight size={18} />
+            </button>
             <details>
               <summary><CircleHelp size={16} />Need help signing in?<ChevronDown size={15} /></summary>
               <p>Use the ID assigned to your account. Staff can also use an employee ID. If you’ve forgotten your password, contact your administrator.</p>

@@ -1,5 +1,6 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import api from '../services/api';
+import { prepareLogin } from '../services/loginReady';
 
 export interface UserProfile {
   userId: string;
@@ -123,7 +124,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   };
 
   const login: AuthContextType['login'] = async (email, password) => {
-    const { data } = await api.post('/auth/login', { email: email.trim(), password });
+    await prepareLogin();
+    const { data } = await api.post('/auth/login', { email: email.trim(), password }, { timeout: 30000 });
     if (!data.success || !data.token) return false;
     if (data.agent?.role === 'agent') {
       localStorage.setItem('agent_token', data.token);

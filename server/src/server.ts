@@ -4,6 +4,7 @@ import cors from 'cors';
 import rateLimit from 'express-rate-limit';
 import { env, localOnly } from './config/env';
 import { dbStore } from './config/supabase';
+import { createReadinessCheck } from './services/startup';
 import { errorHandler } from './middleware/errorHandler';
 
 import authRoutes from './routes/auth.routes';
@@ -97,6 +98,25 @@ const authLimiter = rateLimit({
 app.use('/api/auth/login', authLimiter);
 app.use('/api/schools/register', authLimiter);
 
+const ensureReady = createReadinessCheck(async () => {
+  const loaded = await dbStore.loadFromSupabase();
+  return loaded || env.NODE_ENV !== 'production';
+});
+
+// Do not authenticate against a partial snapshot or accept changes that
+// would be overwritten by a later startup retry.
+app.use('/api', async (_req, res, next) => {
+  if (!(await ensureReady())) {
+    return res.set('Retry-After', '3').status(503).json({
+      success: false, message: 'School data is loading. Please try again shortly.'
+    });
+  }
+  next();
+});
+app.get('/api/auth/ready', (_req, res) => {
+  res.set('Cache-Control', 'no-store').sendStatus(204);
+});
+
 // Mount API Routes
 app.use('/api/auth', authRoutes);
 app.use('/api/schools', schoolRoutes);
@@ -125,7 +145,7 @@ const PORT = env.PORT || 5000;
 
 const startServer = async () => {
   try {
-    await dbStore.loadFromSupabase();
+    await ensureReady();
   } catch (err: any) {
     console.warn('[Startup Supabase Load Warning]', err.message || err);
   }

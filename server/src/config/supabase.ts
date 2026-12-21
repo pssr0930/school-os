@@ -128,7 +128,7 @@ class InStore {
         return false;
       }
 
-      if (!schoolsData || schoolsData.length === 0) {
+      if (!schoolsData || (schoolsData.length === 0 && env.NODE_ENV !== 'production')) {
         console.warn('⚠️ [Supabase Database Warning] Supabase returned 0 schools (empty database). Falling back to db_store.json to preserve existing data.');
         return false;
       }
@@ -162,6 +162,12 @@ class InStore {
         supabaseAdmin.from('sms_logs').select('*')
       ]);
 
+      // A failed account query must never look like an empty list of valid users.
+      if (!profilesRes.data || !membersRes.data) {
+        console.warn('[Supabase] Account data unavailable during startup.');
+        return false;
+      }
+
       // Map snake_case columns back to the exact camelCase shape dbStore uses
       this.schools = schoolsData.map(s => ({
         id: s.id,
@@ -191,7 +197,7 @@ class InStore {
         updatedAt: s.updated_at || s.created_at || new Date().toISOString()
       }));
 
-      if (profilesRes.data && profilesRes.data.length > 0) {
+      if (profilesRes.data.length > 0 || env.NODE_ENV === 'production') {
         this.profiles = profilesRes.data.map(p => {
           const localProfile = this.profiles.find(lp => lp.id === p.id);
           return {
@@ -210,7 +216,7 @@ class InStore {
         });
       }
 
-      if (membersRes.data && membersRes.data.length > 0) {
+      if (membersRes.data.length > 0 || env.NODE_ENV === 'production') {
         this.schoolMembers = membersRes.data.map(sm => {
           const localMember = this.schoolMembers.find(lm => lm.id === sm.id);
           return {
@@ -782,10 +788,3 @@ export const syncAllTablesToSupabase = async () => {
     isSyncing = false;
   }
 };
-
-// Initial Cloud Sync Trigger on Backend Startup (only if real credentials are provided)
-setTimeout(() => {
-  if (supabaseUrl && supabaseServiceKey && !supabaseServiceKey.includes('placeholder')) {
-    syncAllTablesToSupabase().catch(() => {});
-  }
-}, 5000);
