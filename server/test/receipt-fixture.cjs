@@ -74,6 +74,11 @@ function session(schoolId, role = 'admin', permissions = []) {
 }
 const token = session(school.id);
 const app = express();
+// Local equivalent of the public Vercel receipt rewrite.
+app.use((req, res, next) => {
+  req.url = req.url.replace(/^\/r\//, '/api/payments/shared/');
+  next();
+});
 require('../dist/middleware/asyncErrors');
 app.use(express.json());
 app.get('/api/auth/ready', (_req, res) => res.sendStatus(204));
@@ -83,4 +88,4 @@ app.get('/api/students', (_, res) => res.json({success:true,data:[{...student,fe
 app.get('/api/classes', (_, res) => res.json({success:true,data:dbStore.classes}));
 app.get('/api/fees/student-fees/:id/summary', (_, res) => res.json({success:true,feeSummary:fees}));
 app.use((err, req, res, next) => res.status(err.statusCode || 500).json({ success:false, message:err.message }));
-module.exports = { app, dbStore, school, student, fees, parent, token, session, tables, storage, objects, smsCount: () => smsCount };
+module.exports = { app, dbStore, school, student, fees, parent, token, session, tables, storage, objects, env, smsCount: () => smsCount };

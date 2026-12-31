@@ -14,9 +14,10 @@
 .receipt-actions button:disabled, .receipt-share-icon:disabled { opacity: .55; cursor: not-allowed; }
 .receipt-actions .receipt-whatsapp { background: #087451; border-color: #087451; color: white; }
 .receipt-actions .receipt-whatsapp:hover:enabled { background: #075e44; }
+.receipt-links { display: flex; justify-content: center; align-items: center; flex-wrap: wrap; column-gap: 18px; }
 .receipt-draft {
   display: flex; align-items: center; justify-content: center; gap: 7px;
-  width: fit-content; margin: 4px auto 0; min-height: 44px; color: #36bd87;
+  width: fit-content; margin-top: 4px; min-height: 44px; color: #36bd87;
   font: 600 14px var(--ui); text-decoration: underline; text-underline-offset: 3px;
 }
 [data-theme=light] .receipt-draft { color: #06754c; }

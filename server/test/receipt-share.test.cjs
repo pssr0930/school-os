@@ -73,7 +73,7 @@ test('payment, receipt authorization and sharing failures are independent', asyn
     assert.equal(result.status,200);
     const { url, expiresIn } = (await result.json()).data;
     assert.equal(expiresIn,86400);
-    assert.match(url,/^https:\/\/vidyut\.invalid\/api\/payments\/shared\/[a-f0-9-]+\.pdf$/);
+    assert.match(url,/^https:\/\/vidyut\.invalid\/r\/[A-Za-z0-9_-]{48}\.pdf$/);
     assert.ok(!url.includes(fx.school.id) && !url.includes(fx.student.id));
     const link = new URL(base).origin + new URL(url).pathname;
     const get = url => fetch(url,{redirect:'error',headers:{'user-agent':'Mozilla/5.0 (Linux; Android 14) Mobile'}});
@@ -83,13 +83,25 @@ test('payment, receipt authorization and sharing failures are independent', asyn
     assert.match(response.headers.get('content-disposition'),/attachment/);
     assert.match(response.headers.get('cache-control'),/no-store/);
     assert.deepEqual(Buffer.from(await response.arrayBuffer()),pdf);
-    assert.equal((await get(link.replace(/shared\/([a-f0-9])/, (_,c)=>'shared/'+(c==='0'?'1':'0')))).status,403);
-    assert.equal((await get(link.replace(/-(\d{10})-/,(_,n)=>'-'+(Number(n)+3600)+'-'))).status,403);
+    const ticket = link.split('/').pop().slice(0,-4);
+    for (const pos of [0,16,20]) {
+      const changed = Buffer.from(ticket,'base64url');
+      changed[pos] ^= 1;
+      assert.equal((await get(link.replace(ticket,changed.toString('base64url')))).status,403);
+    }
+    const oldId = crypto.createHash('sha256').update(pdf).digest('hex');
+    const payload = oldId + '-' + (Math.floor(Date.now()/1000)+86400);
+    const mac = crypto.createHmac('sha256',fx.env.JWT_SECRET).update('vidyut-receipt-v1:'+payload).digest('hex');
+    const oldLink = base+'/shared/'+payload+'-'+mac+'.pdf';
+    fx.objects.set('shared/'+oldId+'.pdf',pdf);
+    assert.deepEqual(Buffer.from(await (await get(oldLink)).arrayBuffer()),pdf);
+    fx.objects.delete('shared/'+oldId+'.pdf');
     assert.equal((await get(link.slice(0,-12)+'.pdf')).status,403);
     const now = Date.now;
     try {
       Date.now = () => now() + 86400000;
       assert.equal((await get(link)).status,410);
+      assert.equal((await get(oldLink)).status,410);
     } finally {
       Date.now = now;
     }

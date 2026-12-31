@@ -66,24 +66,35 @@ async function privateStorage(createIfMissing = false) {
   return storage.from(bucketName);
 }
 
-// A single path segment survives chat clients that shorten or rewrite query
-// strings. The signature grants read-only access to one immutable PDF for 24h.
-function signature(payload: string) {
-  return createHmac('sha256', env.JWT_SECRET).update('vidyut-receipt-v1:').update(payload).digest();
-}
-
 const objectPath = (id: string) => 'shared/' + id + '.pdf';
 
-export async function downloadReceipt(ticket: string) {
-  const parts = /^([a-f0-9]{64})-([0-9]{10})-([a-f0-9]{64})$/.exec(ticket);
-  if (!parts || !timingSafeEqual(signature(parts[1] + '-' + parts[2]), Buffer.from(parts[3], 'hex'))) {
-    throw problem(403, 'Invalid receipt link.');
+// 16-byte opaque storage ID, 4-byte expiry and a 128-bit HMAC tag fit in
+// 48 URL-safe characters without a public link shortener or lookup table.
+function tag(payload: Buffer) {
+  return createHmac('sha256', env.JWT_SECRET).update('vidyut-receipt-v2:').update(payload).digest().subarray(0, 16);
+}
+
+function readTicket(ticket: string) {
+  if (/^[A-Za-z0-9_-]{48}$/.test(ticket)) {
+    const bytes = Buffer.from(ticket, 'base64url');
+    if (!timingSafeEqual(tag(bytes.subarray(0, 20)), bytes.subarray(20))) throw problem(403, 'Invalid receipt link.');
+    return { id: bytes.subarray(0, 16).toString('hex'), expires: bytes.readUInt32BE(16) };
   }
-  if (Number(parts[2]) <= Math.floor(Date.now() / 1000)) {
+  // Honor previously shared links until their original expiry.
+  const parts = /^([a-f0-9]{64})-([0-9]{10})-([a-f0-9]{64})$/.exec(ticket);
+  if (!parts) throw problem(403, 'Invalid receipt link.');
+  const mac = createHmac('sha256', env.JWT_SECRET).update('vidyut-receipt-v1:' + parts[1] + '-' + parts[2]).digest();
+  if (!timingSafeEqual(mac, Buffer.from(parts[3], 'hex'))) throw problem(403, 'Invalid receipt link.');
+  return { id: parts[1], expires: Number(parts[2]) };
+}
+
+export async function downloadReceipt(ticket: string) {
+  const { id, expires } = readTicket(ticket);
+  if (expires <= Math.floor(Date.now() / 1000)) {
     throw problem(410, 'Receipt link expired.');
   }
   const bucket = await privateStorage();
-  const { data, error } = await bucket.download(objectPath(parts[1]));
+  const { data, error } = await bucket.download(objectPath(id));
   if (error || !data || data.size > maxPdfBytes || data.type !== 'application/pdf') {
     throw problem(503, 'Receipt unavailable.');
   }
@@ -117,8 +128,8 @@ export async function shareReceipt(schoolId: string, paymentId: string, receipt:
   if (!ids.every(id => /^[a-zA-Z0-9_-]+$/.test(id))) throw problem(400, 'Invalid receipt identifier.');
   // Bind the object to this tenant, student, payment and exact render without
   // exposing their identifiers or a Supabase token in a parent's message.
-  const id = createHash('sha256').update(JSON.stringify(ids)).update(pdf).digest('hex');
-  const path = objectPath(id);
+  const id = createHash('sha256').update(JSON.stringify(ids)).update(pdf).digest().subarray(0, 16);
+  const path = objectPath(id.toString('hex'));
   const bucket = await privateStorage(true);
   const { error } = await bucket.upload(path, pdf, {
     contentType: 'application/pdf', cacheControl: '0', upsert: false
@@ -126,8 +137,10 @@ export async function shareReceipt(schoolId: string, paymentId: string, receipt:
   if (error && !/already exists|duplicate/i.test(error.message)) {
     throw problem(503, 'Receipt upload failed. Please try again.');
   }
-  const payload = id + '-' + (Math.floor(Date.now() / 1000) + lifetime);
-  const ticket = payload + '-' + signature(payload).toString('hex');
-  const url = publicSite + '/api/payments/shared/' + ticket + '.pdf';
+  const payload = Buffer.alloc(20);
+  id.copy(payload);
+  payload.writeUInt32BE(Math.floor(Date.now() / 1000) + lifetime, 16);
+  const ticket = Buffer.concat([payload, tag(payload)]).toString('base64url');
+  const url = publicSite + '/r/' + ticket + '.pdf';
   return { url, expiresIn: lifetime, phone: student.parentMobile };
 }

@@ -2,8 +2,8 @@ import React, { useRef, useState, useEffect } from 'react';
 import { flushSync } from 'react-dom';
 import { inPreview } from '../demo/session';
 import api from '../services/api';
-import { money, paymentMode, paymentDate, whatsappLink } from '../services/receiptMessage';
-import { Printer, Download, Loader2, Check, CheckCircle2 } from 'lucide-react';
+import { money, paymentMode, paymentDate, receiptMessage, whatsappDraft } from '../services/receiptMessage';
+import { Printer, Download, Loader2, Check, CheckCircle2, Share2, Copy } from 'lucide-react';
 import './receipt.css';
 import jsPDF from 'jspdf';
 import html2canvas from 'html2canvas';
@@ -162,6 +162,15 @@ function ReceiptHalf({ receipt, copy }: Pick<ReceiptDataProps, 'receipt'> & { co
   );
 }
 
+type Draft = { message: string; link?: string; file?: File };
+
+function supportsPdfSharing() {
+  try {
+    return typeof navigator.share === 'function' &&
+      !!navigator.canShare?.({ files: [new File(['%PDF-'], 'receipt.pdf', { type: 'application/pdf' })] });
+  } catch { return false; }
+}
+
 function closePendingTab(popup: Window | null) {
   try { popup?.close(); } catch { /* Browser no longer grants access to the tab. */ }
 }
@@ -190,14 +199,16 @@ export const PrintableReceipt: React.FC<ReceiptDataProps> = ({ receipt: initial,
   const { payment, student } = receipt;
   const mobile = student.parentMobile;
   const [feedback, setFeedback] = useState('');
-  const [draft, setDraft] = useState('');
-  const [sharing, setSharing] = useState(false);
+  const [draft, setDraft] = useState<Draft>();
+  const [canSharePdf] = useState(supportsPdfSharing);
+  const [sharing, setSharing] = useState<'file' | 'link'>();
+  const filename = 'Fee_Receipt_' + payment.receiptNumber.replace(/[^a-zA-Z0-9_-]/g, '_') + '.pdf';
   const tab = useRef<Window | null>(null);
   useEffect(() => () => closePendingTab(tab.current), []);
   useEffect(() => {
     if (!draft) return;
     const timer = window.setTimeout(() => {
-      setDraft('');
+      setDraft(undefined);
       setFeedback('');
     }, 5 * 60 * 1000);
     return () => window.clearTimeout(timer);
@@ -251,7 +262,8 @@ export const PrintableReceipt: React.FC<ReceiptDataProps> = ({ receipt: initial,
     setFeedback('');
     try {
       const pdf = await buildPdf(receipt);
-      pdf.save('Fee_Receipt_' + payment.receiptNumber.replace(/[^a-zA-Z0-9_-]/g, '_') + '.pdf');
+      pdf.save(filename);
+      if (canShare && !canSharePdf && !inPreview) setFeedback('Attach the downloaded PDF in the parent’s WhatsApp chat to send it without a link.');
       setSaved(true);
       setTimeout(() => setSaved(false), 2500);
     } catch {
@@ -262,14 +274,43 @@ export const PrintableReceipt: React.FC<ReceiptDataProps> = ({ receipt: initial,
     }
   }
 
-  async function share() {
+  async function sendFile(file: File, message: string) {
+    try {
+      const files = [file];
+      if (!navigator.canShare({ files })) {
+        setFeedback('This browser cannot share this PDF. Download it and attach it in WhatsApp.');
+        return;
+      }
+      await navigator.share(navigator.canShare({ files, text: message }) ? { files, text: message } : { files });
+      setFeedback('If WhatsApp omitted the caption, use Copy message to paste it into the chat.');
+    } catch (error: any) {
+      if (error.name === 'AbortError') setFeedback('Sharing cancelled. Your PDF is ready.');
+      else setFeedback('Tap Share PDF again or download the PDF and attach it in WhatsApp.');
+    }
+  }
+
+  async function copyMessage() {
+    if (!draft) return;
+    try {
+      await navigator.clipboard.writeText(draft.message);
+      setFeedback('Message copied. Paste it in the parent’s WhatsApp chat.');
+    } catch {
+      setFeedback('Allow clipboard access in your browser to copy the message.');
+    }
+  }
+
+  async function share(kind: 'link' | 'file') {
     if (busy || sharing || inPreview || !mobile || !payment.id || !canShare) return;
     setFeedback('');
-    setDraft('');
-    setSharing(true);
-    tab.current = reserveTab();
+    setSharing(kind);
+    if (kind === 'link') tab.current = reserveTab();
     let failure = 'Could not verify the saved receipt. Reopen it from payment history and try again.';
     try {
+      if (kind === 'file' && draft?.file) {
+        await sendFile(draft.file, draft.message);
+        return;
+      }
+      setDraft(undefined);
       const path = '/payments/' + encodeURIComponent(payment.id) + '/receipt';
       const { data } = await api.get(path + '?share=1', { timeout: 30000 });
       const fresh: ReceiptDataProps['receipt'] = data.data;
@@ -288,6 +329,19 @@ export const PrintableReceipt: React.FC<ReceiptDataProps> = ({ receipt: initial,
       failure = 'The browser could not generate the receipt PDF. Refresh the page and try again.';
       const pdf = (await buildPdf(fresh)).output('blob');
       if (!printRef.current) return;
+      if (kind === 'file') {
+        const file = new File([pdf], filename, { type: 'application/pdf' });
+        const message = receiptMessage(fresh);
+        setDraft({ file, message });
+        // A slow render can outlast user activation. A second tap shares the
+        // prepared file immediately, without any upload or another payment.
+        if (navigator.userActivation?.isActive === false) {
+          setFeedback('PDF ready. Tap Share PDF again, then choose WhatsApp and the parent.');
+        } else {
+          await sendFile(file, message);
+        }
+        return;
+      }
       failure = 'Could not upload the PDF or get its private link. Check your connection and retry sharing.';
       const result = await api.post(path + '/share', pdf, {
         headers: { 'Content-Type': 'application/pdf' }, timeout: 45000
@@ -295,11 +349,11 @@ export const PrintableReceipt: React.FC<ReceiptDataProps> = ({ receipt: initial,
       if (!printRef.current) return;
       const { url, phone } = result.data.data;
       failure = 'Could not verify the WhatsApp number or link. Reopen the receipt and check the parent mobile.';
-      const link = whatsappLink(fresh, phone, url);
-      setDraft(link);
+      const prepared = whatsappDraft(fresh, phone, url);
+      setDraft(prepared);
       try {
         if (tab.current && !tab.current.closed) {
-          tab.current.location.replace(link);
+          tab.current.location.replace(prepared.link);
           tab.current = null;
           setFeedback('Review the message in WhatsApp and press Send. The receipt link expires in 24 hours.');
           return;
@@ -312,15 +366,20 @@ export const PrintableReceipt: React.FC<ReceiptDataProps> = ({ receipt: initial,
     } finally {
       closePendingTab(tab.current);
       tab.current = null;
-      setSharing(false);
+      setSharing(undefined);
     }
   }
 
-  const disabled = loading || busy || sharing;
-  const whatsApp = canShare && <button type="button" className="receipt-whatsapp" onClick={share}
+  const disabled = loading || busy || !!sharing;
+  const whatsApp = canShare && <button type="button" className="receipt-whatsapp" onClick={() => share('link')}
     disabled={disabled || !mobile || inPreview}>
-    {sharing ? <Loader2 className="animate-spin" /> : <WhatsAppIcon />}
-    {sharing ? 'Preparing link…' : compact ? 'Send via WhatsApp' : 'WhatsApp'}
+    {sharing === 'link' ? <Loader2 className="animate-spin" /> : <WhatsAppIcon />}
+    {sharing === 'link' ? 'Preparing link…' : compact ? 'Send via WhatsApp' : 'WhatsApp'}
+  </button>;
+  const fileButton = canSharePdf && canShare && !inPreview && mobile && <button type="button"
+    disabled={disabled} onClick={() => share('file')} title="Choose WhatsApp and the parent in the share menu">
+    {sharing === 'file' ? <Loader2 className="animate-spin" /> : <Share2 />}
+    {sharing === 'file' ? 'Preparing PDF…' : 'Share PDF'}
   </button>;
   const downloadButton = <button type="button" onClick={download} disabled={disabled}>
     {busy ? <Loader2 className="animate-spin" /> : saved ? <Check /> : <Download />}
@@ -344,6 +403,7 @@ export const PrintableReceipt: React.FC<ReceiptDataProps> = ({ receipt: initial,
         </dl>
         <div className="receipt-actions">
           {whatsApp}
+          {fileButton}
           {downloadButton}
           <button type="button" onClick={onClose}>Close</button>
         </div>
@@ -351,14 +411,18 @@ export const PrintableReceipt: React.FC<ReceiptDataProps> = ({ receipt: initial,
         <div className="receipt-actions no-print">
           <span>A4 · Parent &amp; school copies</span>
           {whatsApp}
+          {fileButton}
           {downloadButton}
           <button disabled={disabled} onClick={async () => { await ready(); window.print(); }}><Printer />Print</button>
         </div>
       )}
       {(feedback || (canShare && hint)) && <p className="receipt-feedback no-print" role="status">{feedback || hint}</p>}
-      {draft && <a href={draft} className="receipt-draft no-print" target="_blank" rel="noopener noreferrer">
-        <WhatsAppIcon /> Open WhatsApp
-      </a>}
+      {draft && <div className="receipt-links no-print">
+        {draft.link && <a href={draft.link} className="receipt-draft" target="_blank" rel="noopener noreferrer">
+          <WhatsAppIcon /> Open WhatsApp
+        </a>}
+        <button type="button" className="receipt-draft" onClick={copyMessage}><Copy size={16} /> Copy message</button>
+      </div>}
       <div ref={preview} className="receipt-frame" aria-hidden={compact} style={{ height: 1050 * scale }}>
         <div ref={printRef} className="printable-receipt-area" style={{ transform: 'scale(' + scale + ')' }}>
           <ReceiptHalf receipt={receipt} copy="Parent copy" />

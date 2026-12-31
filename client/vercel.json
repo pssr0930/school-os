@@ -1,5 +1,6 @@
 {
   "rewrites": [
+    { "source": "/r/:file", "destination": "https://school-os-6.onrender.com/api/payments/shared/:file" },
     { "source": "/api/:path*", "destination": "https://school-os-6.onrender.com/api/:path*" },
     { "source": "/(.*)", "destination": "/index.html" }
   ]

@@ -17,13 +17,11 @@ export const paymentDate = (value: string) => {
 
 const line = (value: string) => String(value || '').replace(/[\r\n]+/g, ' ').trim();
 
-export function whatsappLink(receipt: ReceiptDataProps['receipt'], phone: string, url: string) {
+export function receiptMessage(receipt: ReceiptDataProps['receipt'], url?: string) {
   const { payment, student, school, feeSummary } = receipt;
-  if (!/^\+[1-9]\d{9,14}$/.test(phone) || phone !== student.parentMobile ||
-      !url.startsWith('https://') || feeSummary?.balance == null) {
-    throw new Error('Check the parent contact and receipt before sharing.');
-  }
-  const message = `🏫 *${line(school.name)}*
+  if (feeSummary?.balance == null) throw new Error('Missing fee balance.');
+  const download = url ? '📄 *Download Fee Receipt:*\n' + url + '\n\n' : '';
+  return `🏫 *${line(school.name)}*
 
 *✅ Fee Payment Confirmation*
 
@@ -42,15 +40,21 @@ Dear Parent, your ward's fee payment has been successfully received.
 
 ━━━━━━━━━━━━━━━
 
-📄 *Download Fee Receipt:*
-${url}
-
-Thank you for your cooperation! 🙏
+${download}Thank you for your cooperation! 🙏
 
 Regards,
 *School Administration*
 
 *Powered by VIDYUT*
 *Schools, Made Simpler.*`;
-  return 'https://wa.me/' + phone.slice(1) + '?text=' + encodeURIComponent(message);
+}
+
+export function whatsappDraft(receipt: ReceiptDataProps['receipt'], phone: string, url: string) {
+  if (!/^\+[1-9]\d{9,14}$/.test(phone) || phone !== receipt.student.parentMobile || !url.startsWith('https://')) {
+    throw new Error('Check the parent contact and receipt before sharing.');
+  }
+  const message = receiptMessage(receipt, url);
+  // Open click-to-chat directly. The wa.me redirect can replace emoji with U+FFFD.
+  const link = 'https://api.whatsapp.com/send?phone=' + phone.slice(1) + '&text=' + encodeURIComponent(message);
+  return { message, link };
 }
