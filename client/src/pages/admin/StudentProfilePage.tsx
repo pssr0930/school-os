@@ -26,7 +26,7 @@ import {
   Loader2
 } from 'lucide-react';
 import { Modal } from '../../components/Modal';
-import { PrintableReceipt } from '../../components/PrintableReceipt';
+import { useReceiptDialog } from '../../components/ReceiptDialog';
 
 export const StudentProfilePage: React.FC = () => {
   const { studentId } = useParams();
@@ -47,28 +47,7 @@ export const StudentProfilePage: React.FC = () => {
   const [isUpdateDueOpen, setIsUpdateDueOpen] = useState(false);
   const [previousDueAmount, setPreviousDueAmount] = useState('');
 
-  // Receipt Modal State
-  const [receiptData, setReceiptData] = useState<any>(null);
-  const [isReceiptOpen, setIsReceiptOpen] = useState(false);
-  const [printingPaymentId, setPrintingPaymentId] = useState<string | null>(null);
-
-  const handlePrintReceipt = async (paymentId: string) => {
-    try {
-      setPrintingPaymentId(paymentId);
-      const res = await api.get(`/payments/${paymentId}/receipt`);
-      if (res.data.success && res.data.data) {
-        setReceiptData(res.data.data);
-        setIsReceiptOpen(true);
-      } else {
-        alert('Could not find receipt details for this transaction.');
-      }
-    } catch (err: any) {
-      console.error('Failed to load receipt:', err);
-      alert(err.response?.data?.message || 'Failed to load receipt.');
-    } finally {
-      setPrintingPaymentId(null);
-    }
-  };
+  const { openReceipt, receiptDialog, printingPaymentId, shareButton } = useReceiptDialog();
 
   const fetchStudentProfile = async () => {
     try {
@@ -633,9 +612,10 @@ export const StudentProfilePage: React.FC = () => {
                       <td className="py-2.5 px-4 text-[#9CA3AF]">{p.paymentDate || p.payment_date || p.createdAt?.split('T')[0]}</td>
                       <td className="py-2.5 px-4 font-medium uppercase text-[#F3F4F6]">{p.paymentMethod || p.payment_method || 'CASH'}</td>
                       <td className="py-2.5 px-4 text-right font-mono font-semibold text-emerald-400">₹ {(p.amount || 0).toLocaleString('en-IN')}</td>
-                      <td className="py-2.5 px-4 text-right">
+                      <td className="py-2.5 px-4 text-right whitespace-nowrap">
+                        {shareButton(p)}
                         <button
-                          onClick={() => handlePrintReceipt(p.id)}
+                          onClick={() => openReceipt(p.id)}
                           disabled={printingPaymentId === p.id}
                           className="inline-flex items-center gap-1 px-2.5 py-1 bg-[#243244] hover:bg-gray-700 text-[#F3F4F6] rounded text-xs border border-[#303B4D] transition-colors"
                         >
@@ -722,25 +702,7 @@ export const StudentProfilePage: React.FC = () => {
         </form>
       </Modal>
 
-      {/* Receipt Modal */}
-      {receiptData && (
-        <Modal
-          isOpen={isReceiptOpen}
-          onClose={() => {
-            setIsReceiptOpen(false);
-            setReceiptData(null);
-          }}
-          title="Fee receipt" maxWidth="4xl"
-        >
-          <PrintableReceipt
-            receipt={receiptData}
-            onClose={() => {
-              setIsReceiptOpen(false);
-              setReceiptData(null);
-            }}
-          />
-        </Modal>
-      )}
+      {receiptDialog}
     </div>
   );
 };

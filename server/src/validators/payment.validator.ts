@@ -10,5 +10,5 @@ export const recordPaymentSchema = z.object({
   transactionReference: z.string().optional().nullable(),
   paymentDate: z.string().optional().default(() => new Date().toISOString().split('T')[0]),
   notes: z.string().optional().nullable(),
-  idempotencyKey: z.string().optional().nullable()
+  idempotencyKey: z.string().refine(key => !key.startsWith('verified-online:'), 'Reserved payment key').optional().nullable()
 });

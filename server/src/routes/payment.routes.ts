@@ -1,6 +1,6 @@
-import { Router } from 'express';
+import { Router, raw } from 'express';
 import { requireAuth } from '../middleware/auth';
-import { requirePermission } from '../middleware/permission';
+import { maxPdfBytes, receiptVersion, shareReceipt } from '../services/receiptShare';
 import { validateBody } from '../middleware/validate';
 import { recordPaymentSchema } from '../validators/payment.validator';
 import { PaymentService } from '../services/payment.service';
@@ -85,6 +85,20 @@ router.post('/:id/retry-sms', requireAuth, (req, res, next) => {
   }
 });
 
+// This operation cannot create or change a payment, or send a message.
+router.post('/:id/receipt/share', requireAuth, (req, res, next) => {
+  const user = req.user!;
+  if (user.role === 'admin' || user.permissions.includes('payments.record') ||
+      user.permissions.includes('fees.manage')) return next();
+  return res.status(403).json({ success: false, message: 'Cashier access is required to share receipts.' });
+}, raw({ type: 'application/pdf', limit: maxPdfBytes, inflate: false }), async (req, res) => {
+  if (!req.is('application/pdf')) return res.sendStatus(415);
+  const receipt = await PaymentService.getReceiptDetails(req.schoolId!, req.params.id, true);
+  if (!receipt) return res.status(404).json({ success: false, message: 'Saved receipt unavailable.' });
+  const data = await shareReceipt(req.schoolId!, req.params.id, receipt, req.body);
+  res.set('Cache-Control', 'private, no-store').json({ success: true, data });
+});
+
 // GET /api/payments/:id/receipt
 router.get('/:id/receipt', requireAuth, (req, res, next) => {
   if (req.user?.role === 'admin') return next();
@@ -99,11 +113,18 @@ router.get('/:id/receipt', requireAuth, (req, res, next) => {
   }
   return res.status(403).json({ success: false, message: 'Missing required permission to view receipt.' });
 }, async (req, res) => {
-  const receipt = await PaymentService.getReceiptDetails(req.schoolId!, req.params.id);
+  const verifiedReturn = req.query.verified === '1';
+  const receipt = await PaymentService.getReceiptDetails(req.schoolId!, req.params.id,
+    verifiedReturn || req.query.share === '1');
   if (!receipt) {
     return res.status(404).json({ success: false, message: 'Receipt not found' });
   }
-  res.json({ success: true, data: receipt });
+  if (receipt.settlement === 'unconfirmed' || (verifiedReturn && receipt.settlement !== 'verified')) {
+    return res.status(409).json({ success: false, message: 'This payment has not been verified.' });
+  }
+  res.set('Cache-Control', 'private, no-store').json({
+    success: true, data: { ...receipt, version: receiptVersion(receipt) }
+  });
 });
 
 export default router;

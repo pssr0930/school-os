@@ -9,10 +9,39 @@
   padding: 10px 15px; border: 1px solid var(--portal-border); color: var(--portal-text);
   border-radius: 10px; font-weight: 600;
 }
-.receipt-actions button:last-child { background: var(--tenant-accent); color: var(--tenant-on-accent); }
+.receipt-preview:not(.receipt-compact) .receipt-actions button:last-child { background: var(--tenant-accent); color: var(--tenant-on-accent); }
+.receipt-actions { flex-wrap: wrap; }
+.receipt-actions button:disabled, .receipt-share-icon:disabled { opacity: .55; cursor: not-allowed; }
+.receipt-actions .receipt-whatsapp { background: #087451; border-color: #087451; color: white; }
+.receipt-actions .receipt-whatsapp:hover:enabled { background: #075e44; }
+.receipt-share-icon {
+  display: inline-grid; place-items: center; vertical-align: middle;
+  min-width: 36px; min-height: 36px; margin-right: 5px; border-radius: 10px;
+  background: #18ad7417; color: #43d893;
+}
+[data-theme=light] .receipt-share-icon { color: #06754c; }
+.receipt-share-icon:hover { background: #18ad7430; }
+.receipt-confirmation { text-align: center; color: var(--portal-text); font: 500 14px/1.4 var(--ui); }
+.receipt-confirmation .receipt-check { width: 46px; height: 46px; margin: 0 auto 10px; padding: 9px; background: #14ae7321; color: #36bd87; border-radius: 50%; }
+.receipt-confirmation p, .receipt-confirmation dt { color: var(--portal-muted); font-size: 13px; }
+.receipt-confirmation > strong { display: block; margin: 2px 0 18px; font-size: clamp(29px, 6vw, 38px); letter-spacing: -.045em; }
+.receipt-confirmation dl { padding: 5px 15px; border-radius: 14px; background: var(--portal-inset); text-align: left; }
+.receipt-confirmation dl div { display: flex; gap: 14px; align-items: baseline; justify-content: space-between; padding: 10px 0; }
+.receipt-confirmation dl div + div { border-top: 1px solid var(--portal-border); }
+.receipt-confirmation dt { flex-shrink: 0; }
+.receipt-confirmation dd { text-align: right; font-weight: 650; overflow-wrap: anywhere; }
+.receipt-confirmation .receipt-actions { display: grid; margin: 20px 0 0; gap: 8px; }
+.receipt-confirmation .receipt-actions button { min-height: 44px; font-size: 14px; }
+.receipt-confirmation .receipt-actions button:last-child { border-color: transparent; color: var(--portal-muted); }
+.receipt-feedback { color: var(--portal-muted); font: 500 13px/1.5 var(--ui); margin: 8px 0 14px; overflow-wrap: anywhere; }
+.receipt-compact .receipt-feedback { text-align: center; margin-bottom: 0; }
+@media screen {
+  .receipt-compact .receipt-frame { height: 0 !important; }
+}
 .receipt-actions svg { width: 16px; height: 16px; }
 @media screen and (max-width: 640px) {
   .receipt-actions span { display: none; }
+  .receipt-preview:not(.receipt-compact) .receipt-whatsapp { flex-basis: 100%; }
   .receipt-actions button { flex: auto; padding-inline: 7px; }
 }
 .receipt-frame { overflow: hidden; }

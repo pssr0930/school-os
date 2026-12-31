@@ -414,6 +414,12 @@ class InStore {
 
       if (paymentsRes.data && paymentsRes.data.length > 0) {
         this.payments = paymentsRes.data.map(p => ({
+          idempotency_key: p.idempotency_key,
+          payment_status: p.payment_status || p.status,
+          verified: p.verified ?? p.is_verified,
+          verified_at: p.verified_at,
+          gateway_payment_id: p.gateway_payment_id,
+          source: p.source,
           id: p.id,
           school_id: p.school_id,
           schoolId: p.school_id,

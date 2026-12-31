@@ -15,6 +15,11 @@ Object.defineProperty(Layer.prototype, 'handle', {
     return this.__handle;
   },
   set(this: { __handle?: Function }, fn: Function) {
+    // Express identifies error handlers by their four parameters.
+    if (fn.length === 4) {
+      this.__handle = fn;
+      return;
+    }
     this.__handle = function asyncWrapped(this: unknown, req: unknown, res: unknown, next: (err?: unknown) => void) {
       try {
         const result = fn.call(this, req, res, next);

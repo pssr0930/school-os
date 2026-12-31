@@ -1,4 +1,5 @@
 import { dbStore, supabaseAdmin } from '../config/supabase';
+import { parentMobile, settlement } from './receiptShare';
 import { env } from '../config/env';
 import { PaymentItem } from '../types';
 import { StudentService } from './student.service';
@@ -104,7 +105,9 @@ export class PaymentService {
     dbStore.payments.push(newPayment);
 
     // Update student fee totals and balance transactionally in memory store
-    let sfIdx = dbStore.studentFees.findIndex(sf => sf.studentId === data.studentId || sf.student_id === data.studentId);
+    let sfIdx = dbStore.studentFees.findIndex(sf =>
+      (sf.schoolId || sf.school_id) === schoolId && (sf.studentId || sf.student_id) === data.studentId &&
+      (!sf.academicYearId && !sf.academic_year_id || (sf.academicYearId || sf.academic_year_id) === academicYearId));
     if (sfIdx === -1) {
       // Create studentFee record if missing for this student
       const newSf = {
@@ -171,17 +174,15 @@ export class PaymentService {
     const cls = dbStore.classes.find(c => (c.id === student?.classId || c.id === (student as any)?.class_id) && (c.schoolId === targetSchoolId || (c as any).school_id === targetSchoolId));
     const sec = dbStore.sections.find(s => (s.id === student?.sectionId || s.id === (student as any)?.section_id) && (s.schoolId === targetSchoolId || (s as any).school_id === targetSchoolId));
     const parents = dbStore.studentParents.find(p => (p.studentId === data.studentId || p.student_id === data.studentId) && (p.schoolId === targetSchoolId || p.school_id === targetSchoolId));
-    const sf = dbStore.studentFees.find(f => (f.studentId === data.studentId || f.student_id === data.studentId) && (f.schoolId === targetSchoolId || f.school_id === targetSchoolId));
+    const sf = dbStore.studentFees[sfIdx];
 
-    // ONLY AFTER successful payment persistence: trigger automatic SMS confirmation
-    // Failure to deliver SMS must NEVER roll back the recorded payment
-    const smsResult = await this.dispatchPaymentConfirmationSms(newPayment, targetSchoolId, userId, student, cls, sec, parents, sf, school);
-
+    // Messaging is a separate, cashier-initiated operation after recording.
     return {
       payment: newPayment,
       school,
       student: {
         id: data.studentId,
+        parentMobile: parentMobile(parents),
         fullName: student ? (student.fullName || (student as any).full_name) : 'Student Record',
         registrationNumber: student ? (student.registrationNumber || (student as any).registration_number) : '',
         className: cls?.name || '',
@@ -189,7 +190,7 @@ export class PaymentService {
         fatherName: parents?.fatherName || parents?.guardianName || parents?.father_name || parents?.motherName || parents?.mother_name || ''
       },
       feeSummary: sf,
-      smsResult
+      smsResult: { status: 'pending' }
     };
   }
 
@@ -416,6 +417,7 @@ export class PaymentService {
         if (cloudPayments && cloudPayments.length > 0) {
           cloudPayments.forEach((cp: any) => {
             const mapped: PaymentItem = {
+              settlement: settlement(cp),
               id: cp.id,
               schoolId: cp.school_id,
               studentId: cp.student_id,
@@ -451,9 +453,9 @@ export class PaymentService {
     }
 
     return list.map(p => {
-      const student = dbStore.students.find(s => s.id === p.studentId || s.id === (p as any).student_id);
-      const cls = dbStore.classes.find(c => c.id === student?.classId || c.id === (student as any)?.class_id);
-      const sec = dbStore.sections.find(s => s.id === student?.sectionId || s.id === (student as any)?.section_id);
+      const student = dbStore.students.find(s => s.id === (p.studentId || p.student_id) && (s.schoolId || s.school_id) === schoolId);
+      const cls = dbStore.classes.find(c => c.id === (student?.classId || student?.class_id) && (c.schoolId || c.school_id) === schoolId);
+      const sec = dbStore.sections.find(s => s.id === (student?.sectionId || student?.section_id) && (s.schoolId || s.school_id) === schoolId);
       return {
         ...p,
         studentName: student ? (student.fullName || (student as any).full_name) : 'Student Record',
@@ -468,21 +470,25 @@ export class PaymentService {
     }).sort((a, b) => new Date(b.createdAt || b.paymentDate).getTime() - new Date(a.createdAt || a.paymentDate).getTime());
   }
 
-  static async getReceiptDetails(schoolId: string, paymentIdentifier: string) {
+  static async getReceiptDetails(schoolId: string, paymentIdentifier: string, persisted = false) {
+    if (!schoolId || !paymentIdentifier) return null;
     let payment = dbStore.payments.find(
       p =>
         (p.schoolId === schoolId || (p as any).school_id === schoolId) &&
         (p.id === paymentIdentifier || p.receiptNumber === paymentIdentifier || (p as any).receipt_number === paymentIdentifier)
     );
 
-    if (!payment) {
+    if (!payment || persisted) {
       try {
-        const { data: cloudPay } = await supabaseAdmin
+        const byId = /^[0-9a-f]{8}-[0-9a-f-]{27}$/i.test(paymentIdentifier);
+        const { data: cloudPay, error } = await supabaseAdmin
           .from('payments')
           .select('*')
           .eq('school_id', schoolId)
-          .or(`id.eq.${paymentIdentifier},receipt_number.eq.${paymentIdentifier}`)
-          .single();
+          .eq(byId ? 'id' : 'receipt_number', paymentIdentifier)
+          .maybeSingle();
+        if (error && persisted) throw error;
+        if (!cloudPay || cloudPay.school_id !== schoolId) return null;
 
         if (cloudPay) {
           payment = {
@@ -491,7 +497,8 @@ export class PaymentService {
             studentId: cloudPay.student_id,
             academicYearId: cloudPay.academic_year_id,
             receiptNumber: cloudPay.receipt_number,
-            amount: cloudPay.amount,
+            settlement: settlement(cloudPay),
+            amount: Number(cloudPay.amount ?? cloudPay.amount_paid),
             paymentMethod: cloudPay.payment_method,
             transactionReference: cloudPay.transaction_reference,
             paymentDate: cloudPay.payment_date,
@@ -499,12 +506,13 @@ export class PaymentService {
             notes: cloudPay.notes,
             createdAt: cloudPay.created_at || new Date().toISOString()
           };
-          if (!dbStore.payments.some(p => p.id === cloudPay.id)) {
+          if (!persisted && !dbStore.payments.some(p => p.id === cloudPay.id)) {
             dbStore.payments.push(payment);
             dbStore.saveToDisk();
           }
         }
       } catch (err) {
+        if (persisted) throw Object.assign(new Error('Could not confirm the saved payment. Try again shortly.'), { statusCode: 503 });
         console.warn('[Supabase Cloud Receipt Lookup Warning]', err);
       }
     }
@@ -515,13 +523,13 @@ export class PaymentService {
 
     // Ensure students are loaded from disk or Supabase Cloud
     let student = dbStore.students.find(s => s.id === targetStudentId && (s.schoolId === schoolId || s.school_id === schoolId));
-    if (!student) {
+    if (!persisted && !student) {
       await StudentService.getStudents(schoolId, {});
       student = dbStore.students.find(s => s.id === targetStudentId && (s.schoolId === schoolId || s.school_id === schoolId));
     }
 
     // Direct Supabase Cloud query if still missing
-    if (!student) {
+    if (!persisted && !student) {
       try {
         const { data: cloudSt } = await supabaseAdmin
           .from('students')
@@ -560,22 +568,53 @@ export class PaymentService {
       }
     }
 
-    const school = dbStore.schools.find(s => s.id === schoolId) || { name: 'School OS', address: '', phone: '', email: '' };
-    const parents = dbStore.studentParents.find(p => (p.studentId === targetStudentId || p.student_id === targetStudentId) && (p.schoolId === schoolId || p.school_id === schoolId));
+    const school = dbStore.schools.find(s => s.id === schoolId);
+    if (!school) return null;
+    let parents = dbStore.studentParents.find(p => (p.studentId === targetStudentId || p.student_id === targetStudentId) && (p.schoolId === schoolId || p.school_id === schoolId));
+    if (!persisted && !parents) {
+      const { data, error } = await supabaseAdmin.from('student_parents').select('*')
+        .eq('school_id', schoolId).eq('student_id', targetStudentId).maybeSingle();
+      if (!error) parents = data;
+    }
+    const paymentYear = payment.academicYearId || payment.academic_year_id;
+    let sf = dbStore.studentFees.find(f =>
+      (f.studentId || f.student_id) === targetStudentId && (f.schoolId || f.school_id) === schoolId &&
+      (!paymentYear || !(f.academicYearId || f.academic_year_id) || (f.academicYearId || f.academic_year_id) === paymentYear));
+    if (persisted) {
+      let fees = supabaseAdmin.from('student_fees').select('*')
+        .eq('school_id', schoolId).eq('student_id', targetStudentId);
+      if (paymentYear) fees = fees.eq('academic_year_id', paymentYear);
+      const [contact, ledger, enrolment] = await Promise.all([
+        supabaseAdmin.from('student_parents').select('*').eq('school_id', schoolId).eq('student_id', targetStudentId).maybeSingle(),
+        fees.maybeSingle(),
+        supabaseAdmin.from('students').select('id,full_name,registration_number,class_id,section_id')
+          .eq('school_id', schoolId).eq('id', targetStudentId).maybeSingle()
+      ]);
+      if (contact.error || ledger.error || enrolment.error) {
+        throw Object.assign(new Error('Could not verify the receipt details. Try again shortly.'), { statusCode: 503 });
+      }
+      if (!enrolment.data) return null;
+      parents = contact.data;
+      student = enrolment.data;
+      sf = ledger.data;
+    }
+    if (!student) return null;
     const cls = dbStore.classes.find(c => (c.id === student?.classId || c.id === (student as any)?.class_id) && (c.schoolId === schoolId || (c as any).school_id === schoolId));
     const sec = dbStore.sections.find(s => (s.id === student?.sectionId || s.id === (student as any)?.section_id) && (s.schoolId === schoolId || (s as any).school_id === schoolId));
-    const sf = dbStore.studentFees.find(f => (f.studentId === targetStudentId || f.student_id === targetStudentId) && (f.schoolId === schoolId || f.school_id === schoolId));
-    const year = payment.academicYearId || payment.academic_year_id || sf?.academicYearId || sf?.academic_year_id;
+    const year = paymentYear || sf?.academicYearId || sf?.academic_year_id;
     const feeStructure = cls && dbStore.feeStructures.find(row =>
       (row.schoolId || row.school_id) === schoolId && (row.classId || row.class_id) === cls.id &&
       (row.academicYearId || row.academic_year_id) === year);
-    const recorder = dbStore.profiles.find(pr => pr.id === payment?.recordedBy);
+    const recorder = dbStore.schoolMembers.some(m => (m.schoolId || m.school_id) === schoolId &&
+      (m.userId || m.user_id) === payment.recordedBy) ? dbStore.profiles.find(pr => pr.id === payment.recordedBy) : undefined;
 
     return {
       payment,
+      settlement: payment.settlement || settlement(payment),
       school,
       student: {
         id: targetStudentId,
+        parentMobile: parentMobile(parents),
         fullName: student ? (student.fullName || (student as any).full_name) : 'Student Record',
         registrationNumber: student ? (student.registrationNumber || (student as any).registration_number) : 'N/A',
         className: cls?.name || '',

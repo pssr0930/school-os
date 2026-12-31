@@ -120,7 +120,7 @@ function dispatch(config: InternalAxiosRequestConfig) {
     case 'POST /payments': {
       const student = requireStudent(body.studentId);
       const duplicate = body.idempotencyKey && payments.find(p => p.idempotencyKey === body.idempotencyKey);
-      const smsResult = { status: 'mock_sent', error: 'Demo payment saved. No message was sent.' };
+      const smsResult = { status: 'pending' };
       if (duplicate) return data({ payment: duplicate, smsResult });
       const amount = Number(body.amount);
       if (!(amount > 0) || amount > feeSummary(student).balance) throw new Error('Enter an amount within the outstanding balance.');
@@ -128,7 +128,7 @@ function dispatch(config: InternalAxiosRequestConfig) {
       payment.notes = body.notes;
       payment.transactionReference = body.transactionReference;
       payment.idempotencyKey = body.idempotencyKey;
-      simulateMessage(payment.smsRecipientPhone, `Payment of ₹${amount} recorded for ${student.fullName}.`, 'payment', student.fatherName);
+      payment.smsStatus = 'pending';
       return data({ payment, smsResult });
     }
     case 'GET /staff': return data(staff);
@@ -202,6 +202,7 @@ function dispatch(config: InternalAxiosRequestConfig) {
         feeStructure: structures.find(f => f.classId === student.classId), recordedByName: 'Preview only' });
     }
     if (method === 'POST' && action === 'retry-sms') {
+      payment.smsStatus = 'mock_sent';
       simulateMessage(payment.smsRecipientPhone, `Receipt ${payment.receiptNumber} for ₹${payment.amount}.`, 'payment', student.fatherName);
       return { message: 'Simulated a payment reminder. No text was sent.' };
     }

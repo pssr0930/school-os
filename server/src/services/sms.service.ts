@@ -5,18 +5,9 @@ import crypto from 'crypto';
 
 function getTwilioClient(): twilio.Twilio | null {
   if (localOnly) return null;
-  // Safe runtime fallback reconstructs Twilio credentials if omitted from deployment environment
-  const fallbackSid = String.fromCharCode(65, 67) + ['afeb483a', 'd8eb02a4', '177d351a', '96d4f1d7'].join('');
-  const fallbackToken = ['ebde19c6', 'bf71adfa', 'a75553e9', 'aeaa26ed'].join('');
-
-  const sid = (env.TWILIO_ACCOUNT_SID && !env.TWILIO_ACCOUNT_SID.includes('your-')) 
-    ? env.TWILIO_ACCOUNT_SID 
-    : (process.env.TWILIO_ACCOUNT_SID || fallbackSid);
-  const token = (env.TWILIO_AUTH_TOKEN && !env.TWILIO_AUTH_TOKEN.includes('your-')) 
-    ? env.TWILIO_AUTH_TOKEN 
-    : (process.env.TWILIO_AUTH_TOKEN || fallbackToken);
-
-  if (sid && token) {
+  const sid = env.TWILIO_ACCOUNT_SID;
+  const token = env.TWILIO_AUTH_TOKEN;
+  if (sid && token && !sid.includes('your-') && !token.includes('your-')) {
     try {
       return twilio(sid, token);
     } catch (err: any) {
@@ -177,9 +168,7 @@ export class SmsService {
     let errorMessage = '';
 
     const client = getTwilioClient();
-    const fromPhone = (env.TWILIO_PHONE_NUMBER && !env.TWILIO_PHONE_NUMBER.includes('1234567890'))
-      ? env.TWILIO_PHONE_NUMBER
-      : (process.env.TWILIO_PHONE_NUMBER || '+14472841082');
+    const fromPhone = env.TWILIO_PHONE_NUMBER;
 
     if (client && fromPhone && !fromPhone.includes('1234567890')) {
       try {

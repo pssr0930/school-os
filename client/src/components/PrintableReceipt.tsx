@@ -1,5 +1,9 @@
 import React, { useRef, useState, useEffect } from 'react';
-import { Printer, Download, Loader2, Check } from 'lucide-react';
+import { flushSync } from 'react-dom';
+import { inPreview } from '../demo/session';
+import api from '../services/api';
+import { money, paymentMode, paymentDate, whatsappLink } from '../services/receiptMessage';
+import { Printer, Download, Loader2, Check, CheckCircle2 } from 'lucide-react';
 import './receipt.css';
 import jsPDF from 'jspdf';
 import html2canvas from 'html2canvas';
@@ -7,6 +11,7 @@ import { numberToWordsIndian } from '../utils/numberToWords';
 
 export interface ReceiptDataProps {
   receipt: {
+    version?: string;
     payment: {
       id?: string;
       receiptNumber: string;
@@ -17,6 +22,7 @@ export interface ReceiptDataProps {
       notes?: string;
     };
     school: {
+      id?: string;
       name: string;
       address: string;
       city?: string;
@@ -40,6 +46,7 @@ export interface ReceiptDataProps {
       fatherName?: string;
       fatherPhone?: string;
       motherPhone?: string;
+      parentMobile?: string;
     };
     feeStructure?: Record<string, number | string>;
     feeSummary?: {
@@ -57,13 +64,18 @@ export interface ReceiptDataProps {
     };
     recordedByName?: string;
   };
+  compact?: boolean;
+  canShare?: boolean;
+  loading?: boolean;
   onClose?: () => void;
 }
 
-const money = (amount?: number) => amount == null ? '—' : '₹' + Number(amount).toLocaleString('en-IN', {
-  maximumFractionDigits: 2, minimumFractionDigits: Number.isInteger(Number(amount)) ? 0 : 2,
-});
-const methods: Record<string,string> = { upi: 'UPI', bank_transfer: 'Bank transfer', cash: 'Cash', cheque: 'Cheque', other: 'Other' };
+export function WhatsAppIcon() {
+  return <svg viewBox="0 0 24 24" width="19" height="19" fill="currentColor" aria-hidden="true">
+    <path fillRule="evenodd" d="M12 1a10.9 10.9 0 0 0-9.5 16.3L1 23l5.8-1.5A10.95 10.95 0 1 0 12 1Zm0 2a9 9 0 1 1-4.9 16.6l-3.3.9.9-3.4A8.96 8.96 0 0 1 12 3Z" />
+    <path d="M8.4 6.9c-.5 0-.8.2-1.1.6-.6.6-1 1.3-1 2.3 0 1.8 1.6 3.8 3.1 5.2 1.6 1.5 4.3 2.8 6 2.4 1-.2 2.1-1 2.2-2.1.1-.6 0-.8-.4-1l-2.5-1.2c-.4-.2-.6-.1-.9.3l-.9 1.1c-.2.2-.4.2-.7.1a8 8 0 0 1-3.4-3c-.2-.3-.2-.5 0-.7l.8-1c.2-.3.2-.5.1-.8l-.9-2c-.1-.2-.2-.2-.4-.2Z" />
+  </svg>;
+}
 
 const feeHeads = [
   ['Tuition fee', 'tuition'], ['Admission fee', 'admission'], ['Examination fee', 'examination'],
@@ -88,7 +100,6 @@ function ReceiptHalf({ receipt, copy }: Pick<ReceiptDataProps, 'receipt'> & { co
   const name = school.name || 'School';
   const code = school.schoolCode || school.school_code;
   const initials = name.replace(/ · DEMO$/, '').split(/\s+/).slice(0, 3).map(word => word.charAt(0)).join('');
-  const date = new Date(payment.paymentDate);
   const amount = Number(payment.amount);
   const address = [school.address, school.city, school.state, school.postalCode].filter(Boolean).join(', ');
   const contact = [school.phone, school.email].filter(Boolean).join('   ·   ');
@@ -115,7 +126,7 @@ function ReceiptHalf({ receipt, copy }: Pick<ReceiptDataProps, 'receipt'> & { co
         <div className="slip-copy">
           <div>Fee receipt <b>{copy}</b></div>
           <p>Receipt no. <strong>{payment.receiptNumber}</strong></p>
-          <time>{Number.isNaN(date.getTime()) ? '—' : date.toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' })}</time>
+          <time>{paymentDate(payment.paymentDate)}</time>
         </div>
       </header>
       <dl>{details.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value || '—'}</dd></div>)}</dl>
@@ -140,7 +151,7 @@ function ReceiptHalf({ receipt, copy }: Pick<ReceiptDataProps, 'receipt'> & { co
       </div>
       <footer>
         <div>
-          <p>Mode <b>{methods[payment.paymentMethod?.toLowerCase()] || payment.paymentMethod}</b>
+          <p>Mode <b>{paymentMode(payment.paymentMethod)}</b>
             {payment.transactionReference && <> · Ref. {payment.transactionReference}</>}</p>
           <p>Received by <b>{recordedByName || 'School office'}</b></p>
           {payment.notes && <p className="slip-notes">{payment.notes}</p>}
@@ -151,7 +162,15 @@ function ReceiptHalf({ receipt, copy }: Pick<ReceiptDataProps, 'receipt'> & { co
   );
 }
 
-export const PrintableReceipt: React.FC<ReceiptDataProps> = ({ receipt }) => {
+export const PrintableReceipt: React.FC<ReceiptDataProps> = ({ receipt: initial, onClose, compact, canShare, loading }) => {
+  const [updated, setUpdated] = useState<ReceiptDataProps['receipt']>();
+  const receipt = updated || initial;
+  const { payment, student } = receipt;
+  const mobile = student.parentMobile;
+  const [feedback, setFeedback] = useState('');
+  const [sharing, setSharing] = useState(false);
+  const tab = useRef<Window | null>(null);
+  useEffect(() => () => tab.current?.close(), []);
   const printRef = useRef<HTMLDivElement>(null);
   const preview = useRef<HTMLDivElement>(null);
   const [scale, setScale] = useState(1);
@@ -175,48 +194,142 @@ export const PrintableReceipt: React.FC<ReceiptDataProps> = ({ receipt }) => {
     await Promise.all(Array.from(printRef.current?.querySelectorAll('img') || [], img => img.decode().catch(() => {})));
   }
 
+  async function buildPdf(source: ReceiptDataProps['receipt']) {
+    await ready();
+    const area = printRef.current;
+    if (!area) throw new Error();
+    const logo = area.querySelector('img');
+    if (logo && /^https?:/.test(logo.src) && new URL(logo.src).origin !== location.origin) {
+      const probe = new Image();
+      probe.crossOrigin = 'anonymous';
+      probe.src = logo.src;
+      await probe.decode();
+    }
+    const canvas = await html2canvas(area, {
+      scale: 2.5, backgroundColor: '#ffffff', useCORS: true, logging: false,
+      onclone: (_doc, target) => { target.style.transform = 'none'; }
+    });
+    const pdf = new jsPDF({ unit: 'mm', format: 'a4', orientation: 'portrait', compress: true });
+    pdf.addImage(canvas.toDataURL('image/png'), 'PNG', 8, 9, 194, 194 * canvas.height / canvas.width);
+    if (source.version) {
+      pdf.setProperties({ subject: 'VIDYUT-' + source.version });
+      // Repeated shares of the same render can reuse the private PDF.
+      pdf.setFileId(source.version.slice(0, 32));
+      const issued = new Date(source.payment.paymentDate);
+      if (Number.isFinite(issued.getTime())) pdf.setCreationDate(issued);
+    }
+    return pdf;
+  }
+
   async function download() {
-    if (!printRef.current || busy) return;
+    if (busy || sharing) return;
     setBusy(true);
+    setFeedback('');
     try {
-      await ready();
-      const logo = printRef.current.querySelector('img');
-      if (logo && /^https?:/.test(logo.src) && new URL(logo.src).origin !== location.origin) {
-        // Native printing preserves remote logos that cannot be read by a canvas.
-        const probe = new Image();
-        probe.crossOrigin = 'anonymous';
-        probe.src = logo.src;
-        await probe.decode();
-      }
-      const canvas = await html2canvas(printRef.current, {
-        scale: 2.5, backgroundColor: '#ffffff', useCORS: true, logging: false,
-        onclone: doc => { doc.querySelector<HTMLElement>('.printable-receipt-area')!.style.transform = 'none'; }
-      });
-      const pdf = new jsPDF({ unit: 'mm', format: 'a4', orientation: 'portrait', compress: true });
-      pdf.addImage(canvas.toDataURL('image/png'), 'PNG', 8, 9, 194, 194 * canvas.height / canvas.width);
-      pdf.save('Fee_Receipt_' + receipt.payment.receiptNumber.replace(/[^a-zA-Z0-9_-]/g, '_') + '.pdf');
+      const pdf = await buildPdf(receipt);
+      pdf.save('Fee_Receipt_' + payment.receiptNumber.replace(/[^a-zA-Z0-9_-]/g, '_') + '.pdf');
       setSaved(true);
       setTimeout(() => setSaved(false), 2500);
     } catch {
-      window.print();
+      setFeedback('PDF generation failed. Use Save as PDF in the print dialog.');
+      if (printRef.current) window.print();
     } finally {
       setBusy(false);
     }
   }
 
+  async function share() {
+    if (busy || sharing || inPreview || !mobile || !payment.id || !canShare) return;
+    setFeedback('');
+    // Reserve the tab in the click event, before fetching or rendering.
+    let popup: Window | null = null;
+    try {
+      popup = window.open('about:blank', '_blank');
+      if (!popup) {
+        setFeedback('Allow pop-ups for VIDYUT, then try again.');
+        return;
+      }
+      tab.current = popup;
+      popup.opener = null;
+      popup.document.title = 'Preparing fee receipt';
+      popup.document.body.textContent = 'Preparing your private receipt link…';
+      setSharing(true);
+      const path = '/payments/' + encodeURIComponent(payment.id) + '/receipt';
+      const { data } = await api.get(path + '?share=1', { timeout: 30000 });
+      const fresh: ReceiptDataProps['receipt'] = data.data;
+      if (!fresh?.version || fresh.payment.id !== payment.id || fresh.school.id !== receipt.school.id ||
+          fresh.student.id !== student.id || !printRef.current) throw new Error();
+      flushSync(() => setUpdated(fresh));
+      if (fresh.student.parentMobile !== mobile || Number(fresh.payment.amount) !== Number(payment.amount) ||
+          fresh.payment.receiptNumber !== payment.receiptNumber || fresh.student.fullName !== student.fullName) {
+        setFeedback('Receipt details changed. Review them before sharing again.');
+        return;
+      }
+      if (fresh.feeSummary?.balance == null) {
+        setFeedback('The fee balance is unavailable. Check the student ledger before sharing.');
+        return;
+      }
+      const pdf = await buildPdf(fresh);
+      if (popup.closed || !printRef.current) throw new Error();
+      const result = await api.post(path + '/share', pdf.output('blob'), {
+        headers: { 'Content-Type': 'application/pdf' }, timeout: 45000
+      });
+      const { url, phone } = result.data.data;
+      if (popup.closed) throw new Error();
+      popup.location.replace(whatsappLink(fresh, phone, url));
+      popup = null;
+      setFeedback('Review the message in WhatsApp and press Send. The receipt link expires in 24 hours.');
+    } catch (err: any) {
+      const detail = err.response?.data?.message;
+      setFeedback((detail || 'Could not open WhatsApp or prepare the PDF. Try again.') + ' The payment is still recorded.');
+    } finally {
+      popup?.close();
+      tab.current = null;
+      setSharing(false);
+    }
+  }
+
+  const disabled = loading || busy || sharing;
+  const whatsApp = canShare && <button type="button" className="receipt-whatsapp" onClick={share}
+    disabled={disabled || !mobile || inPreview}>
+    {sharing ? <Loader2 className="animate-spin" /> : <WhatsAppIcon />}
+    {sharing ? 'Preparing link…' : compact ? 'Send via WhatsApp' : 'WhatsApp'}
+  </button>;
+  const downloadButton = <button type="button" onClick={download} disabled={disabled}>
+    {busy ? <Loader2 className="animate-spin" /> : saved ? <Check /> : <Download />}
+    {busy ? 'Preparing…' : saved ? 'Saved' : compact ? 'Download PDF Receipt' : 'Download PDF'}
+  </button>;
+  const hint = inPreview ? 'Sample receipt. WhatsApp sharing is disabled in preview.'
+    : !mobile ? 'Add a valid parent or guardian mobile number in the student profile to use WhatsApp.' : '';
+
   return (
-    <div className="receipt-preview">
+    <div className={compact ? 'receipt-preview receipt-compact' : 'receipt-preview'}>
       {/* Keep browser header/footer space at zero only while this receipt is open. */}
       <style media="print">{'@page { size: A4 portrait; margin: 0; }'}</style>
-      <div className="receipt-actions no-print">
-        <span>A4 · Parent &amp; school copies</span>
-        <button onClick={download} disabled={busy}>
-          {busy ? <Loader2 className="animate-spin" /> : saved ? <Check /> : <Download />}
-          {busy ? 'Preparing…' : saved ? 'Saved' : 'Download PDF'}
-        </button>
-        <button onClick={async () => { await ready(); window.print(); }}><Printer />Print</button>
-      </div>
-      <div ref={preview} className="receipt-frame" style={{ height: 1050 * scale }}>
+      {compact ? <div className="receipt-confirmation no-print">
+        <CheckCircle2 className="receipt-check" aria-hidden="true" />
+        <p>Amount paid</p>
+        <strong>{money(payment.amount)}</strong>
+        <dl>
+          <div><dt>Student</dt><dd>{student.fullName}</dd></div>
+          <div><dt>Receipt no.</dt><dd>{payment.receiptNumber}</dd></div>
+          <div><dt>Parent mobile</dt><dd>{mobile || (inPreview ? student.fatherPhone || student.motherPhone || 'Sample' : 'Unavailable')}</dd></div>
+        </dl>
+        <div className="receipt-actions">
+          {whatsApp}
+          {downloadButton}
+          <button type="button" onClick={onClose}>Close</button>
+        </div>
+      </div> : (
+        <div className="receipt-actions no-print">
+          <span>A4 · Parent &amp; school copies</span>
+          {whatsApp}
+          {downloadButton}
+          <button disabled={disabled} onClick={async () => { await ready(); window.print(); }}><Printer />Print</button>
+        </div>
+      )}
+      {(feedback || (canShare && hint)) && <p className="receipt-feedback no-print" role="status">{feedback || hint}</p>}
+      <div ref={preview} className="receipt-frame" aria-hidden={compact} style={{ height: 1050 * scale }}>
         <div ref={printRef} className="printable-receipt-area" style={{ transform: 'scale(' + scale + ')' }}>
           <ReceiptHalf receipt={receipt} copy="Parent copy" />
           <div className="slip-cut" aria-hidden="true" />

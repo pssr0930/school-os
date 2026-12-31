@@ -146,6 +146,7 @@ export interface StudentFeeSummary {
 }
 
 export interface PaymentItem {
+  settlement?: 'manual' | 'verified' | 'unconfirmed';
   id: string;
   schoolId: string;
   studentId: string;

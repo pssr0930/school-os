@@ -2,10 +2,9 @@ import { inPreview } from '../../demo/session';
 import React, { useState, useEffect, useMemo } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { PageHeader } from '../../components/PageHeader';
-import { PrintableReceipt } from '../../components/PrintableReceipt';
+import { useReceiptDialog } from '../../components/ReceiptDialog';
 import api from '../../services/api';
 import { ArrowLeft, ChevronRight, GraduationCap, IndianRupee, Receipt, Plus, Printer, Search, AlertCircle, Loader2, ChevronDown, CheckCircle2, RefreshCw, MessageSquare, X } from 'lucide-react';
-import { Modal } from '../../components/Modal';
 import './school-forms.css';
 import './payment-entry.css';
 
@@ -40,12 +39,16 @@ export const PaymentsPage: React.FC = () => {
   const [transactionReference, setTransactionReference] = useState('');
   const [notes, setNotes] = useState('');
 
-  // Receipt Modal State
-  const [receiptData, setReceiptData] = useState<any>(null);
-  const [isReceiptOpen, setIsReceiptOpen] = useState(false);
-  const [printingPaymentId, setPrintingPaymentId] = useState<string | null>(null);
+  const { openReceipt, receiptDialog, isReceiptOpen, printingPaymentId, shareButton } = useReceiptDialog();
+  const verifiedId = searchParams.get('verifiedPaymentId');
+  useEffect(() => {
+    // A gateway may return an existing ledger ID. Never post or trust an amount here.
+    if (!verifiedId || inPreview) return;
+    setSearchParams({}, { replace: true });
+    void openReceipt(verifiedId, 'verified');
+  }, [verifiedId]);
 
-  // Automatic Payment SMS Notification & Retry State
+  // Manual SMS action and retry state
   const [idempotencyKey, setIdempotencyKey] = useState<string>(() => (typeof crypto !== 'undefined' && crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}-${Math.random()}`));
   const [retryingPaymentId, setRetryingPaymentId] = useState<string | null>(null);
   const [smsNotification, setSmsNotification] = useState<{
@@ -229,7 +232,7 @@ export const PaymentsPage: React.FC = () => {
 
       if (res.data.success) {
         const savedPayment = res.data.data?.payment;
-        const smsResult = res.data.data?.smsResult;
+        setSmsNotification(null);
 
         setSearchParams({}, { replace: true });
         setAmount(null);
@@ -239,35 +242,8 @@ export const PaymentsPage: React.FC = () => {
         setEntryError('');
         setIdempotencyKey(typeof crypto !== 'undefined' && crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}-${Math.random()}`);
 
-        if (inPreview) {
-          setSmsNotification({ type: 'success', title: 'Sample payment recorded',
-            message: 'The preview balance is updated. No money moved and no SMS was sent.',
-            paymentId: savedPayment?.id, canRetry: false });
-        } else if (smsResult?.status === 'sent') {
-          setSmsNotification({
-            type: 'success',
-            title: `Payment Recorded (${savedPayment?.receiptNumber || 'Receipt Generated'})`,
-            message: `Confirmation SMS automatically sent to parent mobile ${smsResult.recipientPhone || ''}.`,
-            paymentId: savedPayment?.id,
-            canRetry: false
-          });
-        } else {
-          setSmsNotification({
-            type: 'warning',
-            title: `Payment Recorded (${savedPayment?.receiptNumber || 'Receipt Generated'}) — SMS Not Sent`,
-            message: smsResult?.error || 'Payment saved, but confirmation SMS could not be delivered.',
-            paymentId: savedPayment?.id,
-            canRetry: true
-          });
-        }
-
-        // Fetch generated printable receipt details instantly
-        const receiptRes = await api.get(`/payments/${savedPayment.id}/receipt`);
-        if (receiptRes.data.success) {
-          setReceiptData(receiptRes.data.data);
-          setIsReceiptOpen(true);
-        }
-        await fetchData(true);
+        void openReceipt(savedPayment.id, 'success', res.data.data);
+        void fetchData(true);
       }
     } catch (err: any) {
       console.error('Record Payment Error:', err);
@@ -309,24 +285,6 @@ export const PaymentsPage: React.FC = () => {
       });
     } finally {
       setRetryingPaymentId(null);
-    }
-  };
-
-  const handleViewReceipt = async (paymentId: string) => {
-    try {
-      setPrintingPaymentId(paymentId);
-      const res = await api.get(`/payments/${paymentId}/receipt`);
-      if (res.data.success && res.data.data) {
-        setReceiptData(res.data.data);
-        setIsReceiptOpen(true);
-      } else {
-        alert('Could not find receipt details for this transaction.');
-      }
-    } catch (err: any) {
-      console.error('Failed to load receipt:', err);
-      alert(err.response?.data?.message || 'Failed to load receipt details. Please try again.');
-    } finally {
-      setPrintingPaymentId(null);
     }
   };
 
@@ -471,7 +429,7 @@ export const PaymentsPage: React.FC = () => {
         }
       />
 
-      {/* Automatic SMS Delivery Notification Banner */}
+      {/* Manual SMS result */}
       {smsNotification && (
         <div
           className={`p-3.5 rounded-lg border flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs ${
@@ -576,7 +534,7 @@ export const PaymentsPage: React.FC = () => {
                 </span>
               </div>
 
-              <div className="pt-2 border-t border-[#303B4D] flex items-center justify-between gap-2">
+              <div className="pt-2 border-t border-[#303B4D] flex flex-wrap items-center justify-between gap-2">
                 <div className="flex items-center gap-1.5">
                   <span
                     title={p.smsError || ''}
@@ -589,9 +547,9 @@ export const PaymentsPage: React.FC = () => {
                     }`}
                   >
                     <MessageSquare className="w-2.5 h-2.5" />
-                    <span>{inPreview ? 'Simulated' : p.smsStatus === 'sent' ? 'SMS Sent' : p.smsStatus === 'failed' ? 'SMS Failed' : 'SMS Pending'}</span>
+                    <span>{inPreview && p.smsStatus === 'mock_sent' ? 'Simulated' : p.smsStatus === 'sent' ? 'SMS Sent' : p.smsStatus === 'failed' ? 'SMS Failed' : 'Not sent'}</span>
                   </span>
-                  {p.smsStatus !== 'sent' && (
+                  {p.smsStatus !== 'sent' && p.smsStatus !== 'mock_sent' && (
                     <button
                       type="button"
                       disabled={retryingPaymentId === p.id}
@@ -599,14 +557,15 @@ export const PaymentsPage: React.FC = () => {
                       className="inline-flex items-center gap-1 px-2 py-0.5 bg-[#243244] hover:bg-gray-700 text-[#F59E0B] border border-[#303B4D] rounded text-[10px] font-medium transition-colors disabled:opacity-50"
                     >
                       <RefreshCw className={`w-2.5 h-2.5 ${retryingPaymentId === p.id ? 'animate-spin' : ''}`} />
-                      <span>{retryingPaymentId === p.id ? 'Sending...' : 'Retry'}</span>
+                      <span>{retryingPaymentId === p.id ? 'Sending...' : p.smsStatus === 'failed' ? 'Retry' : 'Send SMS'}</span>
                     </button>
                   )}
                 </div>
 
+                {shareButton(p)}
                 <button
                   disabled={printingPaymentId === p.id}
-                  onClick={() => handleViewReceipt(p.id)}
+                  onClick={() => openReceipt(p.id)}
                   className="flex items-center gap-1.5 px-3 py-1.5 bg-[#243244] hover:bg-gray-700 text-blue-400 border border-[#303B4D] font-medium text-xs rounded-lg transition-colors disabled:opacity-50"
                 >
                   {printingPaymentId === p.id ? (
@@ -666,26 +625,27 @@ export const PaymentsPage: React.FC = () => {
                               : 'bg-amber-500/10 text-[#F59E0B] border-amber-500/20'
                           }`}
                         >
-                          <span>{inPreview ? 'Simulated' : p.smsStatus === 'sent' ? 'Sent' : p.smsStatus === 'failed' ? 'Failed' : 'Pending'}</span>
+                          <span>{inPreview && p.smsStatus === 'mock_sent' ? 'Simulated' : p.smsStatus === 'sent' ? 'Sent' : p.smsStatus === 'failed' ? 'Failed' : 'Not sent'}</span>
                         </span>
-                        {p.smsStatus !== 'sent' && (
+                        {p.smsStatus !== 'sent' && p.smsStatus !== 'mock_sent' && (
                           <button
                             type="button"
                             disabled={retryingPaymentId === p.id}
                             onClick={() => handleRetrySms(p.id)}
-                            title={p.smsError ? `Retry SMS (${p.smsError})` : 'Retry SMS confirmation'}
+                            title={p.smsError ? `Retry SMS (${p.smsError})` : 'Send SMS confirmation'}
                             className="inline-flex items-center gap-1 px-2 py-0.5 bg-[#243244] hover:bg-gray-700 text-[#F59E0B] border border-[#303B4D] rounded text-[10px] font-medium transition-colors disabled:opacity-50"
                           >
                             <RefreshCw className={`w-2.5 h-2.5 ${retryingPaymentId === p.id ? 'animate-spin' : ''}`} />
-                            <span>{retryingPaymentId === p.id ? '...' : 'Retry'}</span>
+                            <span>{retryingPaymentId === p.id ? '...' : p.smsStatus === 'failed' ? 'Retry' : 'Send SMS'}</span>
                           </button>
                         )}
                       </div>
                     </td>
-                    <td className="text-right">
+                    <td className="text-right whitespace-nowrap">
+                      {shareButton(p)}
                       <button
                         disabled={printingPaymentId === p.id}
-                        onClick={() => handleViewReceipt(p.id)}
+                        onClick={() => openReceipt(p.id)}
                         className="record-link" aria-label={'View receipt ' + p.receiptNumber}
                       >
                         {printingPaymentId === p.id ? (
@@ -703,17 +663,7 @@ export const PaymentsPage: React.FC = () => {
           </table>
         </div>
       </div>
-      {/* PRINTABLE A4 DUAL RECEIPT PREVIEW MODAL */}
-      {isReceiptOpen && receiptData && (
-        <Modal
-          isOpen={isReceiptOpen}
-          onClose={() => setIsReceiptOpen(false)}
-          title={`Fee receipt · ${receiptData.payment?.receiptNumber}`}
-          maxWidth="4xl"
-        >
-          <PrintableReceipt receipt={receiptData} onClose={() => setIsReceiptOpen(false)} />
-        </Modal>
-      )}
+      {receiptDialog}
     </div>
   );
 };
