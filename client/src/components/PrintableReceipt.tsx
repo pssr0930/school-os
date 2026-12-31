@@ -115,7 +115,7 @@ function ReceiptHalf({ receipt, copy }: Pick<ReceiptDataProps, 'receipt'> & { co
   return (
     <article className="fee-slip" data-dense={items.length > 5 || name.length > 60}>
       <header>
-        {logo && !failed ? <img alt="School logo" src={logo} onError={() => setFailed(true)} /> :
+        {logo && !failed ? <img alt="School logo" crossOrigin="anonymous" src={logo} onError={() => setFailed(true)} /> :
           <span className="slip-monogram">{initials.toUpperCase()}</span>}
         <div className="slip-school">
           <strong>{name}</strong>
@@ -162,15 +162,46 @@ function ReceiptHalf({ receipt, copy }: Pick<ReceiptDataProps, 'receipt'> & { co
   );
 }
 
+function closePendingTab(popup: Window | null) {
+  try { popup?.close(); } catch { /* Browser no longer grants access to the tab. */ }
+}
+
+// A browser or extension may reject window.open, return null or restrict the
+// new window. The private draft must still be reachable with a normal link.
+function reserveTab() {
+  let popup: Window | null = null;
+  try {
+    popup = window.open('about:blank', '_blank');
+    if (popup) {
+      popup.opener = null;
+      popup.document.title = 'Preparing fee receipt';
+      if (popup.document.body) popup.document.body.textContent = 'Preparing your private receipt link…';
+    }
+    return popup;
+  } catch {
+    closePendingTab(popup);
+    return null;
+  }
+}
+
 export const PrintableReceipt: React.FC<ReceiptDataProps> = ({ receipt: initial, onClose, compact, canShare, loading }) => {
   const [updated, setUpdated] = useState<ReceiptDataProps['receipt']>();
   const receipt = updated || initial;
   const { payment, student } = receipt;
   const mobile = student.parentMobile;
   const [feedback, setFeedback] = useState('');
+  const [draft, setDraft] = useState('');
   const [sharing, setSharing] = useState(false);
   const tab = useRef<Window | null>(null);
-  useEffect(() => () => tab.current?.close(), []);
+  useEffect(() => () => closePendingTab(tab.current), []);
+  useEffect(() => {
+    if (!draft) return;
+    const timer = window.setTimeout(() => {
+      setDraft('');
+      setFeedback('');
+    }, 5 * 60 * 1000);
+    return () => window.clearTimeout(timer);
+  }, [draft]);
   const printRef = useRef<HTMLDivElement>(null);
   const preview = useRef<HTMLDivElement>(null);
   const [scale, setScale] = useState(1);
@@ -198,13 +229,6 @@ export const PrintableReceipt: React.FC<ReceiptDataProps> = ({ receipt: initial,
     await ready();
     const area = printRef.current;
     if (!area) throw new Error();
-    const logo = area.querySelector('img');
-    if (logo && /^https?:/.test(logo.src) && new URL(logo.src).origin !== location.origin) {
-      const probe = new Image();
-      probe.crossOrigin = 'anonymous';
-      probe.src = logo.src;
-      await probe.decode();
-    }
     const canvas = await html2canvas(area, {
       scale: 2.5, backgroundColor: '#ffffff', useCORS: true, logging: false,
       onclone: (_doc, target) => { target.style.transform = 'none'; }
@@ -241,19 +265,11 @@ export const PrintableReceipt: React.FC<ReceiptDataProps> = ({ receipt: initial,
   async function share() {
     if (busy || sharing || inPreview || !mobile || !payment.id || !canShare) return;
     setFeedback('');
-    // Reserve the tab in the click event, before fetching or rendering.
-    let popup: Window | null = null;
+    setDraft('');
+    setSharing(true);
+    tab.current = reserveTab();
+    let failure = 'Could not verify the saved receipt. Reopen it from payment history and try again.';
     try {
-      popup = window.open('about:blank', '_blank');
-      if (!popup) {
-        setFeedback('Allow pop-ups for VIDYUT, then try again.');
-        return;
-      }
-      tab.current = popup;
-      popup.opener = null;
-      popup.document.title = 'Preparing fee receipt';
-      popup.document.body.textContent = 'Preparing your private receipt link…';
-      setSharing(true);
       const path = '/payments/' + encodeURIComponent(payment.id) + '/receipt';
       const { data } = await api.get(path + '?share=1', { timeout: 30000 });
       const fresh: ReceiptDataProps['receipt'] = data.data;
@@ -269,21 +285,32 @@ export const PrintableReceipt: React.FC<ReceiptDataProps> = ({ receipt: initial,
         setFeedback('The fee balance is unavailable. Check the student ledger before sharing.');
         return;
       }
-      const pdf = await buildPdf(fresh);
-      if (popup.closed || !printRef.current) throw new Error();
-      const result = await api.post(path + '/share', pdf.output('blob'), {
+      failure = 'The browser could not generate the receipt PDF. Refresh the page and try again.';
+      const pdf = (await buildPdf(fresh)).output('blob');
+      if (!printRef.current) return;
+      failure = 'Could not upload the PDF or get its private link. Check your connection and retry sharing.';
+      const result = await api.post(path + '/share', pdf, {
         headers: { 'Content-Type': 'application/pdf' }, timeout: 45000
       });
+      if (!printRef.current) return;
       const { url, phone } = result.data.data;
-      if (popup.closed) throw new Error();
-      popup.location.replace(whatsappLink(fresh, phone, url));
-      popup = null;
-      setFeedback('Review the message in WhatsApp and press Send. The receipt link expires in 24 hours.');
+      failure = 'Could not verify the WhatsApp number or link. Reopen the receipt and check the parent mobile.';
+      const link = whatsappLink(fresh, phone, url);
+      setDraft(link);
+      try {
+        if (tab.current && !tab.current.closed) {
+          tab.current.location.replace(link);
+          tab.current = null;
+          setFeedback('Review the message in WhatsApp and press Send. The receipt link expires in 24 hours.');
+          return;
+        }
+      } catch { /* The direct link below also works if navigation is restricted. */ }
+      setFeedback('Your receipt is ready. Use the link below to review and send. The receipt link expires in 24 hours.');
     } catch (err: any) {
       const detail = err.response?.data?.message;
-      setFeedback((detail || 'Could not open WhatsApp or prepare the PDF. Try again.') + ' The payment is still recorded.');
+      setFeedback((detail || failure) + ' The payment is still recorded.');
     } finally {
-      popup?.close();
+      closePendingTab(tab.current);
       tab.current = null;
       setSharing(false);
     }
@@ -329,6 +356,9 @@ export const PrintableReceipt: React.FC<ReceiptDataProps> = ({ receipt: initial,
         </div>
       )}
       {(feedback || (canShare && hint)) && <p className="receipt-feedback no-print" role="status">{feedback || hint}</p>}
+      {draft && <a href={draft} className="receipt-draft no-print" target="_blank" rel="noopener noreferrer">
+        <WhatsAppIcon /> Open WhatsApp
+      </a>}
       <div ref={preview} className="receipt-frame" aria-hidden={compact} style={{ height: 1050 * scale }}>
         <div ref={printRef} className="printable-receipt-area" style={{ transform: 'scale(' + scale + ')' }}>
           <ReceiptHalf receipt={receipt} copy="Parent copy" />
