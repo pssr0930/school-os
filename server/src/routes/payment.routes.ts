@@ -1,6 +1,6 @@
 import { Router, raw } from 'express';
 import { requireAuth } from '../middleware/auth';
-import { maxPdfBytes, receiptVersion, shareReceipt } from '../services/receiptShare';
+import { downloadReceipt, maxPdfBytes, receiptVersion, shareReceipt } from '../services/receiptShare';
 import { validateBody } from '../middleware/validate';
 import { recordPaymentSchema } from '../validators/payment.validator';
 import { PaymentService } from '../services/payment.service';
@@ -82,6 +82,26 @@ router.post('/:id/retry-sms', requireAuth, (req, res, next) => {
     });
   } catch (err) {
     next(err);
+  }
+});
+
+// Parents only need the signed link. Never redirect to a raw storage URL.
+router.get('/shared/:ticket.pdf', async (req, res) => {
+  res.set({
+    'Cache-Control': 'private, no-store',
+    'Referrer-Policy': 'no-referrer',
+    'X-Content-Type-Options': 'nosniff',
+    'X-Robots-Tag': 'noindex, nofollow, noarchive'
+  });
+  try {
+    const pdf = await downloadReceipt(req.params.ticket);
+    res.attachment('VIDYUT-Fee-Receipt.pdf').send(pdf);
+  } catch (err: any) {
+    if (err.statusCode === 403 || err.statusCode === 410) {
+      return res.status(err.statusCode).type('text').send(
+        'This fee receipt link is invalid or has expired. Please ask the school to share a new link.');
+    }
+    res.status(503).type('text').send('The fee receipt is temporarily unavailable. Please try again shortly.');
   }
 });
 

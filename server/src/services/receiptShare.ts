@@ -1,6 +1,6 @@
-import { createHash } from 'crypto';
+import { createHash, createHmac, timingSafeEqual } from 'crypto';
 import { supabaseAdmin } from '../config/supabase';
-import { localOnly } from '../config/env';
+import { env, localOnly, publicSite } from '../config/env';
 import { validatePhoneNumber } from './sms.service';
 
 const bucketName = 'vidyut-fee-receipts';
@@ -52,10 +52,10 @@ function problem(statusCode: number, message: string) {
   return Object.assign(new Error(message), { statusCode });
 }
 
-async function privateStorage() {
+async function privateStorage(createIfMissing = false) {
   const storage = supabaseAdmin.storage;
   let { data: bucket, error } = await storage.getBucket(bucketName);
-  if (error && /not found|does not exist/i.test(error.message)) {
+  if (createIfMissing && error && /not found|does not exist/i.test(error.message)) {
     // A concurrent first share may have created the bucket. Recheck its privacy.
     await storage.createBucket(bucketName, {
       public: false, fileSizeLimit: maxPdfBytes, allowedMimeTypes: ['application/pdf']
@@ -64,6 +64,30 @@ async function privateStorage() {
   }
   if (!bucket || bucket.public !== false) throw problem(503, 'Private receipt storage is unavailable.');
   return storage.from(bucketName);
+}
+
+// A single path segment survives chat clients that shorten or rewrite query
+// strings. The signature grants read-only access to one immutable PDF for 24h.
+function signature(payload: string) {
+  return createHmac('sha256', env.JWT_SECRET).update('vidyut-receipt-v1:').update(payload).digest();
+}
+
+const objectPath = (id: string) => 'shared/' + id + '.pdf';
+
+export async function downloadReceipt(ticket: string) {
+  const parts = /^([a-f0-9]{64})-([0-9]{10})-([a-f0-9]{64})$/.exec(ticket);
+  if (!parts || !timingSafeEqual(signature(parts[1] + '-' + parts[2]), Buffer.from(parts[3], 'hex'))) {
+    throw problem(403, 'Invalid receipt link.');
+  }
+  if (Number(parts[2]) <= Math.floor(Date.now() / 1000)) {
+    throw problem(410, 'Receipt link expired.');
+  }
+  const bucket = await privateStorage();
+  const { data, error } = await bucket.download(objectPath(parts[1]));
+  if (error || !data || data.size > maxPdfBytes || data.type !== 'application/pdf') {
+    throw problem(503, 'Receipt unavailable.');
+  }
+  return Buffer.from(await data.arrayBuffer());
 }
 
 export async function shareReceipt(schoolId: string, paymentId: string, receipt: any, pdf: Buffer) {
@@ -91,19 +115,19 @@ export async function shareReceipt(schoolId: string, paymentId: string, receipt:
   // storage key, public URL or overwrite access. Repeat shares reuse this version.
   const ids = [schoolId, student.id, payment.id];
   if (!ids.every(id => /^[a-zA-Z0-9_-]+$/.test(id))) throw problem(400, 'Invalid receipt identifier.');
-  // Different renders must never receive a link to another upload's bytes.
-  const path = ids.join('/') + '/' + createHash('sha256').update(pdf).digest('hex') + '.pdf';
-  const bucket = await privateStorage();
+  // Bind the object to this tenant, student, payment and exact render without
+  // exposing their identifiers or a Supabase token in a parent's message.
+  const id = createHash('sha256').update(JSON.stringify(ids)).update(pdf).digest('hex');
+  const path = objectPath(id);
+  const bucket = await privateStorage(true);
   const { error } = await bucket.upload(path, pdf, {
     contentType: 'application/pdf', cacheControl: '0', upsert: false
   });
   if (error && !/already exists|duplicate/i.test(error.message)) {
     throw problem(503, 'Receipt upload failed. Please try again.');
   }
-  const filename = 'Fee_Receipt_' + String(payment.receiptNumber).replace(/[^\w-]/g, '_') + '.pdf';
-  const { data, error: signingError } = await bucket.createSignedUrl(path, lifetime, { download: filename });
-  if (signingError || !data?.signedUrl?.startsWith('https://')) {
-    throw problem(503, 'Could not create a private receipt link. Please try again.');
-  }
-  return { url: data.signedUrl, expiresIn: lifetime, phone: student.parentMobile };
+  const payload = id + '-' + (Math.floor(Date.now() / 1000) + lifetime);
+  const ticket = payload + '-' + signature(payload).toString('hex');
+  const url = publicSite + '/api/payments/shared/' + ticket + '.pdf';
+  return { url, expiresIn: lifetime, phone: student.parentMobile };
 }

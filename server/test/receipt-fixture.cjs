@@ -36,10 +36,9 @@ const storage = {
         objects.set(path, bytes);
         return {};
       },
-      async createSignedUrl(path, ttl, opts) {
-        assert.equal(ttl, 86400);
-        assert.ok(objects.has(path));
-        return { data: { signedUrl: 'https://storage.invalid/' + path + '?token=test&download=' + opts.download } };
+      async download(path) {
+        const bytes = objects.get(path);
+        return bytes ? { data: new Blob([bytes], {type:'application/pdf'}) } : {error:{message:'Not found'}};
       }
     };
   }
@@ -59,7 +58,7 @@ const supabaseAdmin = {
   }
 };
 const env = { JWT_SECRET: id(), JWT_EXPIRES_IN: '5m' };
-for (const [key, exports] of Object.entries({ supabase: { dbStore, supabaseAdmin }, env: { localOnly: false, env } })) {
+for (const [key, exports] of Object.entries({ supabase: { dbStore, supabaseAdmin }, env: { localOnly: false, env, publicSite:'https://vidyut.invalid' } })) {
   const filename = require.resolve('../dist/config/' + key);
   require.cache[filename] = { id: filename, filename, loaded: true, exports };
 }

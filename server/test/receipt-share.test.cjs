@@ -66,6 +66,38 @@ test('payment, receipt authorization and sharing failures are independent', asyn
   assert.equal(fx.objects.size,0);
   assert.equal(fx.smsCount(),0);
   fx.parent.father_phone = '9876543210';
+  await t.test('a phone can download the signed PDF without login, a redirect or a query token', async () => {
+    const { data } = await (await request(receipt+'?share=1')).json();
+    const pdf = Buffer.from('%PDF-1.3\n/Count 1\n/Subtype /Image\n/Producer (jsPDF test)\n/Subject (VIDYUT-'+data.version+')\n%%EOF');
+    const result = await request(share,fx.token,pdf);
+    assert.equal(result.status,200);
+    const { url, expiresIn } = (await result.json()).data;
+    assert.equal(expiresIn,86400);
+    assert.match(url,/^https:\/\/vidyut\.invalid\/api\/payments\/shared\/[a-f0-9-]+\.pdf$/);
+    assert.ok(!url.includes(fx.school.id) && !url.includes(fx.student.id));
+    const link = new URL(base).origin + new URL(url).pathname;
+    const get = url => fetch(url,{redirect:'error',headers:{'user-agent':'Mozilla/5.0 (Linux; Android 14) Mobile'}});
+    const response = await get(link);
+    assert.equal(response.status,200);
+    assert.equal(response.headers.get('content-type'),'application/pdf');
+    assert.match(response.headers.get('content-disposition'),/attachment/);
+    assert.match(response.headers.get('cache-control'),/no-store/);
+    assert.deepEqual(Buffer.from(await response.arrayBuffer()),pdf);
+    assert.equal((await get(link.replace(/shared\/([a-f0-9])/, (_,c)=>'shared/'+(c==='0'?'1':'0')))).status,403);
+    assert.equal((await get(link.replace(/-(\d{10})-/,(_,n)=>'-'+(Number(n)+3600)+'-'))).status,403);
+    assert.equal((await get(link.slice(0,-12)+'.pdf')).status,403);
+    const now = Date.now;
+    try {
+      Date.now = () => now() + 86400000;
+      assert.equal((await get(link)).status,410);
+    } finally {
+      Date.now = now;
+    }
+    assert.equal((await request(share,fx.token,pdf)).status,200);
+    assert.equal(fx.objects.size,1);
+    assert.equal(fx.dbStore.payments.length,1);
+    assert.equal(fx.smsCount(),0);
+  });
   assert.equal((await request('/'+payment.id+'/retry-sms',fx.token,'{}')).status,200);
   assert.equal(fx.smsCount(),1);
 });

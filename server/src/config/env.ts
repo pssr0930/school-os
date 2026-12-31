@@ -27,4 +27,7 @@ const envSchema = z.object({
 
 export const env = envSchema.parse(process.env);
 
+// Canonical public site for links sent outside the signed-in portal.
+export const publicSite = 'https://school-os-gray-nine.vercel.app';
+
 export const localOnly = env.NODE_ENV === 'development' && process.env.VIDYUT_LOCAL_ONLY === '1';

@@ -2,7 +2,7 @@ import './middleware/asyncErrors';
 import express from 'express';
 import cors from 'cors';
 import rateLimit from 'express-rate-limit';
-import { env, localOnly } from './config/env';
+import { env, localOnly, publicSite } from './config/env';
 import { dbStore } from './config/supabase';
 import { createReadinessCheck } from './services/startup';
 import { errorHandler } from './middleware/errorHandler';
@@ -24,7 +24,7 @@ import enquiryRoutes from './routes/enquiry.routes';
 const app = express();
 
 // Security Middlewares
-const defaultProdOrigins = ['https://school-os-gray-nine.vercel.app'];
+const defaultProdOrigins = [publicSite];
 const allowedOrigins = Array.from(
   new Set([
     ...defaultProdOrigins,
