@@ -1,4 +1,4 @@
-import { supabaseAdmin } from '../config/supabase';
+import { dbStore, supabaseAdmin } from '../config/supabase';
 import { localOnly } from '../config/env';
 
 function storageUnavailable() {
@@ -12,6 +12,13 @@ export async function readPortalHash(profileId: string): Promise<string | undefi
     .select('password_hash').eq('profile_id', profileId).maybeSingle();
   if (error) throw storageUnavailable();
   return data?.password_hash;
+}
+
+export async function accountCredential(profile: { id: string; password?: string }, role: string): Promise<string | undefined> {
+  const saved = await readPortalHash(profile.id);
+  if (saved || (!localOnly && role !== 'staff' && role !== 'teacher')) return saved;
+  const detail = dbStore.staffProfiles.find(s => (s.user_id || s.userId) === profile.id);
+  return profile.password || detail?.password;
 }
 
 export async function savePortalHash(profileId: string, hash: string, mode: 'create' | 'reset') {

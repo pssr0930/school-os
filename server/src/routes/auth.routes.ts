@@ -5,8 +5,16 @@ import { isAgentLogin, loginAgent } from './agent.routes';
 import { loginSchema } from '../validators/auth.validator';
 import { AuthService } from '../services/auth.service';
 import { dbStore } from '../config/supabase';
+import { clearSession, sendSession } from '../services/portalSession';
 
 const router = Router();
+
+router.post('/logout', (req, res) => {
+  const portal = req.get('X-Vidyut-Portal');
+  if (portal !== 'admin' && portal !== 'staff' && portal !== 'agent') return res.sendStatus(400);
+  clearSession(res, portal);
+  res.sendStatus(204);
+});
 
 // GET /api/auth/me
 router.get('/me', requireAuth, (req, res) => {
@@ -37,7 +45,8 @@ router.post('/login', validateBody(loginSchema), async (req, res) => {
   const role = req.body.role; // Optional role hint ('admin' | 'staff')
   
   if (!role && isAgentLogin(email)) return loginAgent(req, res);
-  const result = await AuthService.authenticateUser(email, password, role);
+  const remember = req.body.remember === true;
+  const result = await AuthService.authenticateUser(email, password, role, remember);
   if (!result) {
     return res.status(401).json({
       success: false,
@@ -48,7 +57,7 @@ router.post('/login', validateBody(loginSchema), async (req, res) => {
   res.json({
     success: true,
     message: 'Login successful',
-    token: result.token,
+    ...sendSession(res, result.user.role === 'admin' ? 'admin' : 'staff', result.token, remember),
     user: result.user,
     school: result.school
   });

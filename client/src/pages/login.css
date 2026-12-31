@@ -82,6 +82,23 @@
 .login-intro p { color: var(--muted); font-size: 16px; }
 .login-fields label { display: block; margin-bottom: 8px; font-size: 14px; font-weight: 550; }
 .login-field + label { margin-top: 21px; }
+.login-fields .login-remember {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: fit-content;
+  min-height: 36px;
+  margin: 10px 0 0;
+  color: var(--muted);
+  font-weight: 500;
+  cursor: pointer;
+}
+.login-remember input {
+  width: 17px;
+  height: 17px;
+  accent-color: var(--button);
+  cursor: pointer;
+}
 .login-field {
   display: flex;
   align-items: center;
@@ -119,7 +136,7 @@ html[data-surface="portal"] .direct-login .login-field input:focus {
   justify-content: center;
   width: 100%;
   gap: 12px;
-  margin: 29px 0 18px;
+  margin: 14px 0 18px;
   min-height: 52px;
   background: var(--button);
   color: var(--button-text);
@@ -174,5 +191,5 @@ html[data-surface="portal"] .direct-login .login-field input:focus {
   .login-brand { min-height: 22svh; gap: 14px; padding-block: 18px; }
   .login-brand p { font-size: 29px; }
   .login-field + label { margin-top: 14px; }
-  .login-fields button[type=submit] { margin: 21px 0 10px; }
+  .login-fields button[type=submit] { margin: 8px 0 10px; }
 }

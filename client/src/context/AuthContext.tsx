@@ -1,4 +1,6 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { currentPortal, forgetSession, rememberedPortal, saveSession, sessionHeaders, tokenKey } from '../services/session';
 import api from '../services/api';
 import { prepareLogin } from '../services/loginReady';
 
@@ -33,7 +35,7 @@ interface AuthContextType {
   user: UserProfile | null;
   school: SchoolData | null;
   isLoading: boolean;
-  login: (email: string, password: string) => Promise<'admin' | 'staff' | 'agent' | false>;
+  login: (email: string, password: string, remember?: boolean) => Promise<'admin' | 'staff' | 'agent' | false>;
   logout: () => void;
   hasPermission: (perm: string) => boolean;
   refreshSession: () => Promise<void>;
@@ -48,54 +50,51 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [school, setSchool] = useState<SchoolData | null>(null);
   const [isLoading, setIsLoading] = useState<boolean>(true);
 
-  const fetchSession = async () => {
-    const path = window.location.pathname;
-    const isStaffRoute = path.startsWith('/staff');
-    const isAdminRoute = path.startsWith('/admin');
-
-    let activeToken: string | null = null;
-    if (isStaffRoute) {
-      activeToken = localStorage.getItem('school_os_staff_token');
-    } else if (isAdminRoute) {
-      activeToken = localStorage.getItem('school_os_admin_token');
-    } else {
-      activeToken = localStorage.getItem('school_os_admin_token') || localStorage.getItem('school_os_staff_token') || localStorage.getItem('school_os_token');
-    }
-
-    if (!activeToken) {
-      setUser(null);
-      setSchool(null);
+  const navigate = useNavigate();
+  useEffect(() => {
+    const onLogin = window.location.pathname.endsWith('/login');
+    const portal = onLogin ? rememberedPortal() : currentPortal();
+    if (!portal || !localStorage.getItem(tokenKey(portal))) {
       setIsLoading(false);
       return;
     }
-
-    try {
-      const res = await api.get('/auth/me');
-      if (res.data.success) {
-        const fetchedUser = res.data.user;
-        if (isAdminRoute && fetchedUser.role !== 'admin') {
-          setUser(null);
-        } else if (isStaffRoute && fetchedUser.role !== 'staff' && fetchedUser.role !== 'teacher') {
-          setUser(null);
-        } else {
-          setUser(fetchedUser);
-          setSchool(res.data.school);
+    let active = true;
+    async function restore() {
+      if (!portal) return;
+      try {
+        await prepareLogin();
+        if (!active) return;
+        const { data } = await api.get(portal === 'agent' ? '/agent/me' : '/auth/me', {
+          headers: sessionHeaders(portal), timeout: 30000
+        });
+        if (!active || !data.success) return;
+        if (portal !== 'agent') {
+          const expected = portal === 'admin' ? ['admin'] : ['teacher', 'staff'];
+          if (!expected.includes(data.user?.role)) {
+            forgetSession(portal);
+            return;
+          }
+          setUser(data.user);
+          setSchool(data.school);
         }
+        if (onLogin) navigate('/' + portal + '/dashboard', { replace: true });
+      } catch (err: any) {
+        if (active && err.response?.status === 401) forgetSession(portal);
+      } finally {
+        if (active) setIsLoading(false);
       }
-    } catch (err) {
-      console.warn('Failed to load session from token', err);
-      setUser(null);
-    } finally {
-      setIsLoading(false);
     }
-  };
+    void restore();
+    return () => { active = false; };
+  }, []);
 
   useEffect(() => {
-    if (window.location.pathname === '/login' || window.location.pathname.endsWith('/login')) {
-      setIsLoading(false);
-      return;
+    function syncLogout(event: StorageEvent) {
+      const portal = currentPortal();
+      if (portal && event.key === tokenKey(portal) && !event.newValue) window.location.replace('/login');
     }
-    fetchSession();
+    window.addEventListener('storage', syncLogout);
+    return () => window.removeEventListener('storage', syncLogout);
   }, []);
 
   const refreshSession = async (): Promise<void> => {
@@ -123,12 +122,12 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     setSchool(targetSchool);
   };
 
-  const login: AuthContextType['login'] = async (email, password) => {
+  const login: AuthContextType['login'] = async (email, password, remember = false) => {
     await prepareLogin();
-    const { data } = await api.post('/auth/login', { email: email.trim(), password }, { timeout: 30000 });
-    if (!data.success || !data.token) return false;
+    const { data } = await api.post('/auth/login', { email: email.trim(), password, remember }, { timeout: 30000 });
+    if (!data.success || (!data.token && !data.remembered)) return false;
     if (data.agent?.role === 'agent') {
-      localStorage.setItem('agent_token', data.token);
+      saveSession('agent', data.token, data.remembered);
       localStorage.setItem('agent_data', JSON.stringify(data.agent));
       setUser(null);
       setSchool(null);
@@ -137,26 +136,22 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     const role = data.user?.role;
     if (!['admin', 'teacher', 'staff'].includes(role) || !data.school) return false;
     const portal = role === 'admin' ? 'admin' : 'staff';
-    localStorage.setItem('school_os_' + portal + '_token', data.token);
+    saveSession(portal, data.token, data.remembered);
     if (portal === 'admin') localStorage.removeItem('agent_impersonating_school');
     setUser(data.user);
     setSchool(data.school);
     return portal;
   };
 
-  const logout = (targetRole?: 'admin' | 'staff') => {
-    const path = window.location.pathname;
-    if (targetRole === 'staff' || path.startsWith('/staff')) {
-      localStorage.removeItem('school_os_staff_token');
-    } else if (targetRole === 'admin' || path.startsWith('/admin')) {
-      localStorage.removeItem('school_os_admin_token');
-      localStorage.removeItem('agent_impersonating_school');
-    } else {
-      localStorage.removeItem('school_os_admin_token');
-      localStorage.removeItem('school_os_staff_token');
-      localStorage.removeItem('school_os_token');
-      localStorage.removeItem('agent_impersonating_school');
+  const logout = () => {
+    const portal = currentPortal();
+    if (portal) {
+      forgetSession(portal);
+      void fetch('/api/auth/logout', {
+        method: 'POST', headers: { 'X-Vidyut-Portal': portal }, keepalive: true
+      }).catch(() => {});
     }
+    localStorage.removeItem('school_os_token');
     setUser(null);
     setSchool(null);
   };

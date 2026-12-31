@@ -7,6 +7,7 @@ import { AuthService, hashPassword, verifyPassword } from '../services/auth.serv
 import { dbStore, supabaseAdmin } from '../config/supabase';
 import { env, localOnly } from '../config/env';
 import { savePortalHash } from '../services/portalCredentials';
+import { readSession, sendSession, sessionVersion, signSession } from '../services/portalSession';
 import { updateEnquirySchema } from '../validators/enquiry.validator';
 
 const router = Router();
@@ -56,15 +57,15 @@ const saveAgentPasswordHash = async (passwordHash: string) => {
   }
 };
 
-const requireAgentAuth = (req: Request, res: Response, next: NextFunction) => {
-  const authHeader = req.headers.authorization || '';
-  const token = authHeader.startsWith('Bearer ') ? authHeader.slice(7).trim() : '';
+const requireAgentAuth = async (req: Request, res: Response, next: NextFunction) => {
+  const token = readSession(req, ['agent']);
   if (!token) {
     return res.status(401).json({ success: false, message: 'Unauthorized Agent access.' });
   }
   try {
-    const decoded = jwt.verify(token, env.JWT_SECRET) as { isAgent?: boolean };
-    if (!decoded?.isAgent) {
+    const decoded = jwt.verify(token, env.JWT_SECRET) as { isAgent?: boolean; version?: string; schoolId?: string };
+    if (!decoded?.isAgent || decoded.schoolId ||
+        (decoded.version && decoded.version !== sessionVersion(await loadAgentPasswordHash()))) {
       return res.status(401).json({ success: false, message: 'Unauthorized Agent access.' });
     }
     return next();
@@ -92,14 +93,14 @@ export async function loginAgent(req: Request, res: Response) {
       fullName: 'PSSR Authorized Agent',
       role: 'agent'
     };
-    const token = jwt.sign(
+    const remember = req.body.remember === true;
+    const token = signSession(
       { isAgent: true, userId: agentUser.id, email: agentUser.email, fullName: agentUser.fullName, role: 'agent' },
-      env.JWT_SECRET,
-      { expiresIn: env.JWT_EXPIRES_IN as jwt.SignOptions['expiresIn'] }
+      storedSecret, remember
     );
     return res.json({
       success: true,
-      token,
+      ...sendSession(res, 'agent', token, remember),
       agent: agentUser
     });
   }
@@ -109,6 +110,7 @@ export async function loginAgent(req: Request, res: Response) {
 }
 
 router.post('/login', loginAgent);
+router.get('/me', requireAgentAuth, (_req, res) => res.json({ success: true }));
 
 // POST /api/agent/change-password (Edit Agent Password)
 router.post('/change-password', requireAgentAuth, async (req, res) => {
@@ -299,7 +301,7 @@ router.post('/schools/:schoolId/users', requireAgentAuth, async (req, res) => {
   const fullName = String(req.body.fullName || '').trim();
   const email = String(req.body.email || '').trim();
   const phone = String(req.body.phone || '').trim();
-  const password = String(req.body.password || '').trim();
+  const password = String(req.body.password || '');
   const rawRole = String(req.body.role || 'staff').trim().toLowerCase();
   const role: 'admin' | 'staff' = rawRole === 'admin' ? 'admin' : 'staff';
   const designation = String(
@@ -312,7 +314,7 @@ router.post('/schools/:schoolId/users', requireAgentAuth, async (req, res) => {
   if (email.length < 3) {
     return res.status(400).json({ success: false, message: 'Login email / ID must be at least 3 characters.' });
   }
-  if (password.length < 6) {
+  if (password.trim().length < 6) {
     return res.status(400).json({ success: false, message: 'Password must be at least 6 characters.' });
   }
 
@@ -435,23 +437,28 @@ router.patch('/schools/:schoolId/users/:userId', requireAgentAuth, async (req, r
     return res.status(404).json({ success: false, message: 'School not found.' });
   }
 
-  const member = dbStore.schoolMembers.find(
+  const existingMember = dbStore.schoolMembers.find(
     (sm) =>
       (sm.school_id === targetSchool.id || sm.schoolId === targetSchool.id) &&
       (sm.user_id === userId || sm.userId === userId)
   );
 
-  if (!member) {
+  if (!existingMember) {
     return res.status(404).json({ success: false, message: 'User membership not found for this school.' });
   }
 
-  const profile = dbStore.profiles.find((p) => p.id === userId);
-  const staffDetail = dbStore.staffProfiles.find(
+  const existingProfile = dbStore.profiles.find((p) => p.id === userId);
+  const existingStaff = dbStore.staffProfiles.find(
     (sp) =>
       (sp.user_id === userId || sp.userId === userId) &&
       (sp.school_id === targetSchool.id || sp.schoolId === targetSchool.id)
   );
 
+  if (!existingProfile) return res.status(404).json({ success: false, message: 'User profile not found.' });
+  const member = { ...existingMember };
+  const profile = { ...existingProfile };
+  const staffDetail = existingStaff && { ...existingStaff };
+  let newStaff;
   const { fullName, email, phone, role, designation, status, newPassword } = req.body || {};
 
   if (fullName !== undefined) {
@@ -499,7 +506,7 @@ router.patch('/schools/:schoolId/users/:userId', requireAgentAuth, async (req, r
     if ((nextRole === 'staff' || nextRole === 'teacher') && !staffDetail) {
       const codePrefix = (targetSchool.schoolCode || targetSchool.school_code || 'SCH').toUpperCase();
       const empId = `${codePrefix}-STF-${Math.floor(1000 + Math.random() * 9000)}`;
-      dbStore.staffProfiles.push({
+      newStaff = {
         id: crypto.randomUUID(),
         school_id: targetSchool.id,
         schoolId: targetSchool.id,
@@ -514,7 +521,7 @@ router.patch('/schools/:schoolId/users/:userId', requireAgentAuth, async (req, r
         designation: designation ? String(designation).trim() : 'Teacher',
         status: member.status || 'active',
         createdAt: new Date().toISOString()
-      });
+      };
     }
   }
 
@@ -530,38 +537,38 @@ router.patch('/schools/:schoolId/users/:userId', requireAgentAuth, async (req, r
     if (staffDetail) staffDetail.status = status;
   }
 
-  if (newPassword !== undefined && String(newPassword).trim() !== '') {
-    const trimmedPwd = String(newPassword).trim();
-    if (trimmedPwd.length < 6) {
-      return res.status(400).json({ success: false, message: 'New password must be at least 6 characters.' });
+  const reset = typeof newPassword === 'string' && newPassword.trim() !== '';
+  if (reset && newPassword.trim().length < 6) {
+    return res.status(400).json({ success: false, message: 'New password must be at least 6 characters.' });
+  }
+
+  // Only persist deliberate changes. A rejected edit must not change the
+  // password or leave an unconfirmed login ID in the in-memory snapshot.
+  if (!localOnly) {
+    if (['full_name', 'email', 'phone'].some(key => profile[key] !== existingProfile[key])) {
+      const { error, data } = await supabaseAdmin.from('profiles')
+        .update({ full_name: profile.full_name, email: profile.email, phone: profile.phone })
+        .eq('id', userId).select('id').single();
+      if (error || !data) return res.status(503).json({ success: false, message: 'Could not save the login details.' });
     }
-    const hashed = hashPassword(trimmedPwd);
+    if (member.role !== existingMember.role || member.status !== existingMember.status) {
+      const { error, data } = await supabaseAdmin.from('school_members')
+        .update({ role: member.role, status: member.status })
+        .eq('school_id', targetSchool.id).eq('user_id', userId).select('id').single();
+      if (error || !data) return res.status(503).json({ success: false, message: 'Could not save the account status.' });
+    }
+  }
+  if (reset) {
+    const hashed = hashPassword(newPassword);
     await savePortalHash(userId, hashed, 'reset');
-    if (profile) profile.password = localOnly ? hashed : undefined;
+    profile.password = localOnly ? hashed : undefined;
     if (staffDetail) staffDetail.password = localOnly ? hashed : undefined;
   }
-
+  Object.assign(existingProfile, profile);
+  Object.assign(existingMember, member);
+  if (existingStaff) Object.assign(existingStaff, staffDetail);
+  if (newStaff) dbStore.staffProfiles.push(newStaff);
   dbStore.saveToDisk();
-
-  try {
-    if (profile) {
-      await supabaseAdmin
-        .from('profiles')
-        .update({
-          full_name: profile.full_name,
-          email: profile.email,
-          phone: profile.phone
-        })
-        .eq('id', userId);
-    }
-    await supabaseAdmin
-      .from('school_members')
-      .update({ role: member.role, status: member.status })
-      .eq('school_id', targetSchool.id)
-      .eq('user_id', userId);
-  } catch (err) {
-    console.warn('[Supabase Agent User Update Warning]', err);
-  }
 
   return res.json({
     success: true,

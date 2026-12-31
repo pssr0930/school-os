@@ -28,5 +28,6 @@ export const registerSchoolSchema = z.object({
 export const loginSchema = z.object({
   email: z.string().trim().min(1, 'Admin ID / Username / Email is required'),
   password: z.string().min(1, 'Password is required'),
+  remember: z.boolean().optional(),
   role: z.string().optional()
 });

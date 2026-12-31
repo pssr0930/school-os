@@ -106,6 +106,7 @@ const ensureReady = createReadinessCheck(async () => {
 // Do not authenticate against a partial snapshot or accept changes that
 // would be overwritten by a later startup retry.
 app.use('/api', async (_req, res, next) => {
+  if (_req.method === 'POST' && _req.path === '/auth/logout') return next();
   if (!(await ensureReady())) {
     return res.set('Retry-After', '3').status(503).json({
       success: false, message: 'School data is loading. Please try again shortly.'

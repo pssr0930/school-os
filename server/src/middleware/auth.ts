@@ -2,6 +2,8 @@ import { Response, NextFunction } from 'express';
 import jwt from 'jsonwebtoken';
 import { AuthRequest, PermissionKey, UserRole } from '../types';
 import { dbStore } from '../config/supabase';
+import { accountCredential } from '../services/portalCredentials';
+import { readSession, sessionVersion } from '../services/portalSession';
 import { env } from '../config/env';
 
 const DEFAULT_ADMIN_PERMS: PermissionKey[] = [
@@ -14,10 +16,9 @@ const DEFAULT_ADMIN_PERMS: PermissionKey[] = [
   'sms.send'
 ];
 
-export const requireAuth = (req: AuthRequest, res: Response, next: NextFunction) => {
+export const requireAuth = async (req: AuthRequest, res: Response, next: NextFunction) => {
   try {
-    const authHeader = req.headers.authorization;
-    const token = authHeader && authHeader.startsWith('Bearer ') ? authHeader.substring(7).trim() : null;
+    const token = readSession(req, ['admin', 'staff']);
 
     if (!token) {
       return res.status(401).json({ success: false, message: 'Authentication required' });
@@ -31,6 +32,7 @@ export const requireAuth = (req: AuthRequest, res: Response, next: NextFunction)
       role?: UserRole;
       permissions?: PermissionKey[];
       isAgent?: boolean;
+      version?: string;
     };
 
     // Authorized PSSR Agent scoped to a specific school portal
@@ -76,6 +78,13 @@ export const requireAuth = (req: AuthRequest, res: Response, next: NextFunction)
 
     const schoolId = member.school_id || member.schoolId || decoded.schoolId;
     const role: UserRole = (member.role as UserRole) || decoded.role || 'staff';
+    if (decoded.version) {
+      const credential = await accountCredential(profile, role);
+      if (!credential || sessionVersion(credential) !== decoded.version ||
+          (role === 'admin') !== (decoded.role === 'admin')) {
+        return res.status(401).json({ success: false, message: 'Please sign in again.' });
+      }
+    }
 
     const staffPerms = dbStore.staffPermissions
       .filter(sp => (sp.user_id === profile.id || sp.userId === profile.id) && (sp.school_id === schoolId || sp.schoolId === schoolId))
@@ -93,6 +102,7 @@ export const requireAuth = (req: AuthRequest, res: Response, next: NextFunction)
 
     return next();
   } catch (error) {
+    if (!(error instanceof jwt.JsonWebTokenError)) return next(error);
     return res.status(401).json({ success: false, message: 'Invalid or expired authentication token' });
   }
 };

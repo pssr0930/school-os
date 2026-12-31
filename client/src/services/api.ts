@@ -1,5 +1,6 @@
 import axios from 'axios';
 import { inPreview } from '../demo/session';
+import { currentPortal, forgetSession, sessionHeaders } from './session';
 
 const api = inPreview ? axios.create({
   // Never consult token storage or fall back to a network adapter in preview.
@@ -13,27 +14,9 @@ const api = inPreview ? axios.create({
 });
 
 if (!inPreview) api.interceptors.request.use((config) => {
-  const path = window.location.pathname;
-  let token: string | null = null;
-
-  if (path.startsWith('/staff')) {
-    token = localStorage.getItem('school_os_staff_token');
-  } else if (path.startsWith('/admin')) {
-    token = localStorage.getItem('school_os_admin_token');
-  } else if (path.startsWith('/agent')) {
-    token = localStorage.getItem('agent_token');
-  }
-
-  // Fallback if specific portal token is not set
-  if (!token) {
-    token = localStorage.getItem('school_os_admin_token') || 
-            localStorage.getItem('school_os_staff_token') || 
-            localStorage.getItem('agent_token') || 
-            localStorage.getItem('school_os_token');
-  }
-
-  if (token) {
-    config.headers.Authorization = `Bearer ${token}`;
+  const portal = currentPortal();
+  if (portal && config.url !== '/auth/login' && !config.headers['X-Vidyut-Portal'] && !config.headers.Authorization) {
+    Object.assign(config.headers, sessionHeaders(portal));
   }
   return config;
 });
@@ -41,8 +24,10 @@ if (!inPreview) api.interceptors.request.use((config) => {
 api.interceptors.response.use(
   (response) => response,
   (error) => {
-    if (error.response && error.response.status === 401) {
-      console.warn('Unauthorized session');
+    const portal = currentPortal();
+    if (!inPreview && portal && error.response?.status === 401 && error.config?.url !== '/auth/login') {
+      forgetSession(portal);
+      window.location.replace('/login');
     }
     return Promise.reject(error);
   }

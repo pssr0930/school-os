@@ -7,7 +7,7 @@ import { ThemeToggle } from '../components/ThemeToggle';
 import './login.css';
 
 export function LoginPage() {
-  const { login } = useAuth();
+  const { login, isLoading } = useAuth();
   const navigate = useNavigate();
   const [show, setShow] = useState(false);
   const [error, setError] = useState('');
@@ -27,19 +27,19 @@ export function LoginPage() {
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (busy) return;
+    if (busy || isLoading) return;
     const fields = new FormData(event.currentTarget);
     setBusy(true);
     setError('');
     try {
-      const portal = await login(String(fields.get('email')), String(fields.get('password')));
+      const portal = await login(String(fields.get('email')), String(fields.get('password')), fields.has('remember'));
       if (portal) {
         navigate('/' + portal + '/dashboard', { replace: true });
         return;
       }
       setError('Check your login ID and password.');
     } catch (err: any) {
-      setError(err.response?.status === 401 ? 'Check your login ID and password.'
+      setError(err.response?.status === 401 ? 'Check your login ID and password. If you use a shared phone number, enter your assigned Login ID.'
         : err.response?.status === 429 ? 'Too many attempts. Please try again later.'
         : 'Vidyut is temporarily unavailable. Try again shortly with the same password.');
     } finally {
@@ -79,9 +79,13 @@ export function LoginPage() {
                 {show ? <EyeOff size={18} /> : <Eye size={18} />}
               </button>
             </div>
+            <label className="login-remember">
+              <input type="checkbox" name="remember" />
+              Remember me for 1 month
+            </label>
             {error && <p role="alert">{error}</p>}
-            <button type="submit" disabled={busy} aria-live="polite">
-              {waiting ? 'Connecting to Vidyut…' : busy ? 'Signing in…' : 'Sign in to Vidyut'} <ArrowRight size={18} />
+            <button type="submit" disabled={busy || isLoading} aria-live="polite">
+              {isLoading ? 'Checking your session…' : waiting ? 'Connecting to Vidyut…' : busy ? 'Signing in…' : 'Sign in to Vidyut'} <ArrowRight size={18} />
             </button>
             <details>
               <summary><CircleHelp size={16} />Need help signing in?<ChevronDown size={15} /></summary>

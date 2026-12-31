@@ -618,18 +618,8 @@ export const syncAllTablesToSupabase = async () => {
       await supabaseAdmin.from('schools').upsert(formattedSchools, { onConflict: 'id' });
     }
 
-    // 2. Sync Profiles
-    if (dbStore.profiles.length > 0) {
-      const formattedProfiles = dbStore.profiles.map(p => ({
-        id: p.id,
-        auth_user_id: p.auth_user_id || p.authUserId || p.id,
-        full_name: p.full_name || p.fullName || 'User',
-        email: p.email,
-        phone: p.phone || ''
-      }));
-      await supabaseAdmin.from('profiles').upsert(formattedProfiles, { onConflict: 'id' });
-    }
-
+    // Profiles are saved by account operations. A bulk snapshot here could
+    // overwrite a more recent login ID or agent password from another instance.
     // 3. Sync School Members (Staff)
     if (dbStore.schoolMembers.length > 0) {
       const formattedMembers = dbStore.schoolMembers.map(sm => ({

@@ -79,7 +79,8 @@ const normalizeStatus = (raw: string): 'New' | 'In Progress' | 'Completed' => {
 
 export const AgentDashboardPage: React.FC = () => {
   const navigate = useNavigate();
-  const { enterSchoolAsAgent } = useAuth();
+  const { enterSchoolAsAgent, logout, isLoading: checkingSession } = useAuth();
+  const [resetPassword, setResetPassword] = useState(false);
   const [enteringSchoolId, setEnteringSchoolId] = useState<string | null>(null);
   const [addUserSchool, setAddUserSchool] = useState<any | null>(null);
   const [isAddingUser, setIsAddingUser] = useState(false);
@@ -217,6 +218,7 @@ export const AgentDashboardPage: React.FC = () => {
   };
 
   const startEditUser = (u: SchoolUserRecord) => {
+    setResetPassword(false);
     setEditingUser(u);
     setUsersActionError('');
     setUsersActionMsg('');
@@ -246,8 +248,8 @@ export const AgentDashboardPage: React.FC = () => {
         designation: editUserForm.designation,
         status: editUserForm.status
       };
-      if (editUserForm.newPassword.trim()) {
-        payload.newPassword = editUserForm.newPassword.trim();
+      if (resetPassword) {
+        payload.newPassword = editUserForm.newPassword;
       }
       const res = await api.patch(
         `/agent/schools/${manageUsersSchool.id}/users/${editingUser.userId}`,
@@ -342,8 +344,7 @@ export const AgentDashboardPage: React.FC = () => {
       }
     } catch (err: any) {
       if (err?.response?.status === 401) {
-        localStorage.removeItem('agent_token');
-        localStorage.removeItem('agent_data');
+        logout();
         navigate('/login', { replace: true });
         return;
       }
@@ -352,13 +353,14 @@ export const AgentDashboardPage: React.FC = () => {
   };
 
   useEffect(() => {
+    if (checkingSession) return;
     if (!localStorage.getItem('agent_token')) {
       navigate('/login', { replace: true });
       return;
     }
     fetchAgentSchools();
     fetchAgentEnquiries();
-  }, [navigate]);
+  }, [navigate, checkingSession]);
 
   const openEnquiryDetails = (enq: EnquiryRecord) => {
     setSelectedEnquiry(enq);
@@ -640,8 +642,7 @@ export const AgentDashboardPage: React.FC = () => {
           <button
             type="button"
             onClick={() => {
-              localStorage.removeItem('agent_token');
-              localStorage.removeItem('agent_data');
+              logout();
               navigate('/login', { replace: true });
             }}
             className="w-full h-9 px-3 rounded-md text-xs font-medium text-[#9CA3AF] hover:text-red-400 hover:bg-[#1F2937] flex items-center gap-2.5 transition-colors"
@@ -1528,6 +1529,7 @@ export const AgentDashboardPage: React.FC = () => {
               </label>
               <PasswordInput
                 name="adminPassword"
+                autoComplete="new-password"
                 required
                 value={formData.adminPassword}
                 onChange={(e) => setFormData({ ...formData, adminPassword: e.target.value })}
@@ -1540,6 +1542,7 @@ export const AgentDashboardPage: React.FC = () => {
               </label>
               <PasswordInput
                 name="adminConfirmPassword"
+                autoComplete="new-password"
                 required
                 value={formData.adminConfirmPassword}
                 onChange={(e) =>
@@ -1851,17 +1854,22 @@ export const AgentDashboardPage: React.FC = () => {
                   />
                 </div>
                 <div>
-                  <label className="block text-[11px] text-[#9CA3AF] mb-1">
-                    Reset Password (optional)
+                  <label className="flex items-center gap-2 text-xs text-[#9CA3AF] mb-1">
+                    <input type="checkbox" checked={resetPassword} onChange={e => {
+                      setResetPassword(e.target.checked);
+                      setEditUserForm({ ...editUserForm, newPassword: '' });
+                    }} />
+                    Reset password
                   </label>
-                  <PasswordInput
+                  {resetPassword && <PasswordInput
+                    autoComplete="new-password" required minLength={6}
                     value={editUserForm.newPassword}
                     onChange={(e) =>
                       setEditUserForm({ ...editUserForm, newPassword: e.target.value })
                     }
-                    placeholder="Leave blank to keep"
+                    placeholder="New password (6+ characters)"
                     className="w-full h-8 bg-[#243244] border border-[#303B4D] rounded pl-2.5 text-xs text-[#F3F4F6]"
-                  />
+                  />}
                 </div>
               </div>
 

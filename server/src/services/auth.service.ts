@@ -1,10 +1,10 @@
 import { dbStore, supabaseAdmin } from '../config/supabase';
-import { env, localOnly } from '../config/env';
+import { localOnly } from '../config/env';
 import crypto from 'crypto';
-import jwt from 'jsonwebtoken';
+import { signSession } from './portalSession';
 
 import { hashPassword, verifyPassword } from './password.util';
-import { readPortalHash, savePortalHash } from './portalCredentials';
+import { accountCredential, savePortalHash } from './portalCredentials';
 
 export { hashPassword, verifyPassword };
 
@@ -199,7 +199,7 @@ export class AuthService {
     };
   }
 
-  static async authenticateUser(identifier: string, password?: string, role?: string) {
+  static async authenticateUser(identifier: string, password?: string, role?: string, remember = false) {
     const rawTarget = (identifier || '').trim();
     const target = rawTarget.toLowerCase();
 
@@ -210,43 +210,38 @@ export class AuthService {
       return null;
     }
 
-    // 1. Look up staff detail record by Employee ID, Phone, Email, Username, or ID
-    let staffDetail = dbStore.staffProfiles.find(sp => 
-      (sp.employeeId && sp.employeeId.trim().toLowerCase() === target) || 
-      (sp.phone && sp.phone.trim().toLowerCase() === target) ||
-      (sp.id && sp.id.trim().toLowerCase() === target) ||
-      (sp.user_id && sp.user_id.trim().toLowerCase() === target)
-    );
-
-    // 2. Look up profile record by Email, Phone, Full Name, ID, or Username
-    let profile = dbStore.profiles.find(p => 
-      (p.email && p.email.trim().toLowerCase() === target) || 
-      (p.phone && p.phone.trim().toLowerCase() === target) ||
-      (p.full_name && p.full_name.trim().toLowerCase() === target) || 
-      (p.id && p.id.trim().toLowerCase() === target) ||
-      (staffDetail && p.id === staffDetail.user_id)
-    );
-
-    if (!profile && staffDetail) {
-      profile = dbStore.profiles.find(p => p.id === staffDetail.user_id);
+    if (!password) return null;
+    const matches = (value?: string) => value?.trim().toLowerCase() === target;
+    const profiles = dbStore.profiles;
+    // An assigned ID takes priority over another user's name or phone.
+    let candidates = profiles.filter(p => matches(p.email) || matches(p.id));
+    if (!candidates.length) {
+      const staffIds = new Set(dbStore.staffProfiles
+        .filter(sp => matches(sp.employeeId) || matches(sp.employee_id) || matches(sp.id))
+        .map(sp => sp.user_id || sp.userId));
+      candidates = profiles.filter(p => staffIds.has(p.id));
     }
-
-    if (!profile) {
-      return null;
+    if (!candidates.length) {
+      const phones = new Set(dbStore.staffProfiles.filter(sp => matches(sp.phone))
+        .map(sp => sp.user_id || sp.userId));
+      candidates = profiles.filter(p => matches(p.phone) || phones.has(p.id));
     }
-
-    const member: any = dbStore.schoolMembers.find(
-      sm => (sm.user_id === profile.id || sm.userId === profile.id) && (!sm.status || sm.status === 'active')
-    );
-    if (!member) {
-      return null;
-    }
-
-    // Always use the current server-side hash after a restart or an agent reset.
-    const savedHash = await readPortalHash(profile.id);
-    const allowLocal = localOnly || member.role === 'staff' || member.role === 'teacher';
-    const storedPassword = savedHash ?? (allowLocal ? profile.password || staffDetail?.password : undefined);
-    if (!password || !verifyPassword(password, storedPassword)) return null;
+    if (!candidates.length) candidates = profiles.filter(p => matches(p.full_name));
+    // Shared contact numbers must never select a school based on database order.
+    // Bound the work for common names and require an unambiguous match.
+    if (!candidates.length || candidates.length > 4) return null;
+    const verified = await Promise.all(candidates.map(async profile => {
+      const member = dbStore.schoolMembers.find(sm =>
+        (sm.user_id || sm.userId) === profile.id && (!sm.status || sm.status === 'active'));
+      if (!member) return null;
+      const credential = await accountCredential(profile, member.role);
+      if (!credential || !verifyPassword(password, credential)) return null;
+      return { profile, member, credential };
+    }));
+    const valid = verified.filter(entry => entry !== null);
+    if (valid.length !== 1) return null;
+    const { profile, member, credential } = valid[0];
+    const staffDetail = dbStore.staffProfiles.find(sp => (sp.user_id || sp.userId) === profile.id);
 
     const school = dbStore.schools.find(s => s.id === (member.school_id || member.schoolId));
     if (!school) {
@@ -293,11 +288,7 @@ export class AuthService {
       permissions
     };
 
-    const token = jwt.sign(
-      userPayload,
-      env.JWT_SECRET,
-      { expiresIn: env.JWT_EXPIRES_IN as jwt.SignOptions['expiresIn'] }
-    );
+    const token = signSession(userPayload, credential, remember);
 
     return {
       user: userPayload,
